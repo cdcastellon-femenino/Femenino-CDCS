@@ -11,7 +11,7 @@
   var SCOPE = 'https://www.googleapis.com/auth/spreadsheets.readonly';
   var TOKKEY = 'cf_gtoken';
   var nativeOpen = window.open; // index.html define su propia función open(): guardamos la del navegador
-  function conVentana(fn) { var o = window.open; window.open = nativeOpen; try { return fn(); } finally { window.open = o; } }
+  function conVentana(fn) { window.open = nativeOpen; return fn(); }
   var M = null, ctx = null, resolveReady, readyP = new Promise(function (r) { resolveReady = r; });
 
   /* ---------- interfaz: pantalla de acceso y botones ---------- */

@@ -767,7 +767,7 @@ const subirFotos=o=>subirArch(o,'fotos');
 async function subirArch(o,k){const fs=o['_files_'+k]||[];delete o['_files_'+k];o[k]=o[k]||[];if(!fs.length)return;
  const a=ASSETS||(window.claude&&window.claude.use?await window.claude.use('assets').catch(()=>null):null);if(!a){toast('No se pudo subir la foto: hace falta permiso de Editor');return}
  for(const f0 of fs){toast('Subiendo '+f0.name+'…');try{const f=await aJpeg(f0);const r=await a.upload(f);o[k].push({id:r.id,nombre:f0.name,tipo:f.type||r.contentType||''})}catch(e){toast((e&&e.message)||'No se pudo subir '+f0.name)}}}
-function verFoto(id){const r=[...Object.values(S.readap).flatMap(x=>x.fotos||[]),...Object.values(S.fuerza).flatMap(x=>x.docs||[]),...Object.values(S.ext).flatMap(x=>x.docs||[])].find(p=>p.id===id);if(r&&/pdf/.test(r.tipo||r.nombre)){verPdf(id,r.nombre);return}dlg.classList.add('ancho');open(r?r.nombre:'Foto',`<a href="/_blob/${esc(id)}" target="_blank" rel="noopener"><img src="/_blob/${esc(id)}" alt="Hoja de la sesión" style="width:100%;height:auto;display:block"></a><p class="mut small">Pulsa la imagen para abrirla a tamaño completo.</p>`,'pdf')}
+function verFoto(id){const r=[...Object.values(S.readap).flatMap(x=>x.fotos||[]),...Object.values(S.fuerza).flatMap(x=>x.docs||[]),...Object.values(S.ext).flatMap(x=>x.docs||[])].find(p=>p.id===id);if(r&&/pdf/.test(r.tipo||r.nombre)){verPdf(id,r.nombre);return}dlg.classList.add('ancho');abrirDlg(r?r.nombre:'Foto',`<a href="/_blob/${esc(id)}" target="_blank" rel="noopener"><img src="/_blob/${esc(id)}" alt="Hoja de la sesión" style="width:100%;height:auto;display:block"></a><p class="mut small">Pulsa la imagen para abrirla a tamaño completo.</p>`,'pdf')}
 const cDolor=v=>v==null||v===''?'':v<=2?'w-v':v<=4?'w-a':'w-r';
 function lineChart(series,{max,h=180,labels=[]}){const n=Math.max(...series.map(s=>s.v.length));if(n<1)return '';const W2=640,H=h,pl=34,pr=10,pt=10,pb=24;const xs=i=>pl+(n===1?(W2-pl-pr)/2:i*(W2-pl-pr)/(n-1));const ys=v=>pt+(1-v/max)*(H-pt-pb);
  const grid=[0,.25,.5,.75,1].map(f=>`<line class="gl" x1="${pl}" x2="${W2-pr}" y1="${ys(max*f)}" y2="${ys(max*f)}"/><text x="${pl-4}" y="${ys(max*f)+4}" text-anchor="end">${Math.round(max*f)}</text>`).join('');
@@ -864,7 +864,7 @@ function ficha(id){const j=S.jugadoras[id];if(!j)return;const e=estadoJ(j);
  const regs=regsJ(id);const ts=allTests().filter(t=>t.jid===id).sort((a,b)=>b.fecha.localeCompare(a.fecha));
  const h=hoy();const dd=[];for(let i=27;i>=0;i--){const f=addD(h,-i);dd.push([f,regs.filter(r=>r.fecha===f).reduce((s,r)=>s+srpe(r),0),false])}
  const mx=Math.max(1,...dd.map(d=>d[1]));const r=acwr(id),w=ultWell(id);
- open(`${j.dorsal?j.dorsal+' · ':''}${j.nombre}`,`
+ abrirDlg(`${j.dorsal?j.dorsal+' · ':''}${j.nombre}`,`
   <p>${tag(e)} <span class="mut">${esc(j.posicion||'')}</span></p>
   <div class="dat">${[['Nacimiento',fmt(j.nacimiento)],['Altura',j.altura?j.altura+' cm':'—'],['Peso',j.peso?j.peso+' kg':'—'],['Pierna dominante',j.pierna||'—'],['Ratio A:C',n1(r)],['Minutos de partido',MIN[id]?MIN[id].reduce((a,m)=>a+(m.min||0),0)+'′':'—'],['Último wellness',w?n1(w.v)+'/10':'—']].map(([a,b])=>`<div><span>${a}</span><b>${esc(b)}</b></div>`).join('')}</div>
   ${j.notas?`<p><span class="mut small">Observaciones médicas</span><br>${esc(j.notas)}</p>`:''}
@@ -1093,7 +1093,7 @@ function rPrev(){const fj=$('#pJ').value;$('#pJ').innerHTML='<option value="">To
 
 let pdfLib=null;
 function cargarPdfjs(){if(pdfLib)return pdfLib;pdfLib=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=()=>{try{window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}catch{}ok(window.pdfjsLib)};s.onerror=()=>{pdfLib=null;ko(new Error('No se pudo cargar el visor'))};document.head.appendChild(s)});return pdfLib}
-async function verPdf(id,nombre){dlg.classList.add('ancho');open(nombre,'<div id="pdfv"><p class="mut">Cargando PDF…</p></div>','pdf');const box=$('#pdfv');
+async function verPdf(id,nombre){dlg.classList.add('ancho');abrirDlg(nombre,'<div id="pdfv"><p class="mut">Cargando PDF…</p></div>','pdf');const box=$('#pdfv');
  try{const r=await fetch('/_blob/'+encodeURIComponent(id));if(!r.ok)throw new Error('El archivo no está disponible ('+r.status+')');const buf=await r.arrayBuffer();
   const lib=await cargarPdfjs();const doc=await lib.getDocument({data:new Uint8Array(buf),isEvalSupported:false}).promise;box.innerHTML='';
   const w=Math.max(320,box.clientWidth||700),dpr=Math.min(2,window.devicePixelRatio||1);
@@ -1119,7 +1119,7 @@ function adivinar(hd){const used=new Set(),m={};const n=hd.map(x=>String(x).toLo
 function fechaCelda(v){if(!v)return null;const s=String(v).trim();if(/^\d{4}-\d{2}-\d{2}/.test(s))return s.slice(0,10);const a=s.match(/(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/);if(a)return (+a[3]<100?2000+ +a[3]:+a[3])+'-'+pad(+a[2])+'-'+pad(+a[1]);const n=+s;if(n>30000&&n<60000){const d=new Date(Date.UTC(1899,11,30)+n*864e5);return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())}return null}
 function mapaNombres(){const mp={};for(const j of Object.values(S.jugadoras)){mp[norm(j.nombre)]=j.id;(j.alias||[]).forEach(a=>mp[a]=j.id)}return mp}
 let GI=null;
-function gpsImp(tipo){GI={tipo,rows:null};open(tipo==='partido'?'Importar GPS de partido':'Importar GPS de entrenamiento',`
+function gpsImp(tipo){GI={tipo,rows:null};abrirDlg(tipo==='partido'?'Importar GPS de partido':'Importar GPS de entrenamiento',`
  <div class="fg"><div><label for="gF">Fecha (si el archivo no la trae)</label><input type="date" id="gF" value="${hoy()}"></div>
  <div><label for="gN">${tipo==='partido'?'Rival':'Nombre de la sesión'}</label><input id="gN" placeholder="${tipo==='partido'?'p. ej. Levante UD':'p. ej. Tarea técnica'}"></div>
  ${tipo==='entreno'?'<div><label for="gMD">Día respecto al partido</label><select id="gMD">'+['','MD+1','MD+2','MD-5','MD-4','MD-3','MD-2','MD-1','Otro'].map(x=>`<option>${x}</option>`).join('')+'</select></div>':''}
@@ -1336,7 +1336,7 @@ function campo(f,v){const id='f_'+f.k;const val=v[f.k]??f.def??'';let el;
  else if(f.t==='textarea')el=`<textarea id="${id}" name="${f.k}" rows="3">${esc(val)}</textarea>`;
  else el=`<input id="${id}" name="${f.k}" type="${f.t||'text'}" value="${esc(val)}" ${f.req?'required':''} ${f.t==='number'?'step="any"':''}>`;
  return `<div class="${f.full?'full':''}"><label for="${id}">${f.l}</label>${el}</div>`}
-function formu(titulo,fields,v,onOk,onDel){open(titulo,`<form id="frm"><div class="fg">${fields.map(f=>campo(f,v)).join('')}</div><div class="fa"><button class="pri" type="submit">Guardar</button>${onDel?'<button type="button" id="fDel">Borrar</button>':''}</div></form>`,'form');
+function formu(titulo,fields,v,onOk,onDel){abrirDlg(titulo,`<form id="frm"><div class="fg">${fields.map(f=>campo(f,v)).join('')}</div><div class="fa"><button class="pri" type="submit">Guardar</button>${onDel?'<button type="button" id="fDel">Borrar</button>':''}</div></form>`,'form');
  $('#frm').onsubmit=e=>{e.preventDefault();const o={...v};fields.forEach(f=>{if(f.t==='nota')return;if(f.t==='ejer'){const fm=$('#frm');const g=n=>[...fm.querySelectorAll(`[name="${f.k}_${n}"]`)].map(x=>x.value.trim());const N=g('n'),Ss=g('s'),Rr=g('r'),K=g('kg');o[f.k]=N.map((n,i)=>({n,s:Ss[i]===''?null:+Ss[i],r:Rr[i]===''?null:+Rr[i],kg:K[i]===''?null:+K[i]})).filter(e=>e.n||e.s!=null||e.r!=null||e.kg!=null);return}if(f.t==='file'){const keep=new Set([...$('#frm').querySelectorAll(`input[name=${f.k}_keep]:checked`)].map(i=>i.value));o[f.k]=(v[f.k]||[]).filter(p=>keep.has(p.id));o[f.k==='pdfs'?'_files':'_files_'+f.k]=[...($('#frm').elements[f.k].files||[])];return}if(f.t==='rtp'){const p=v.rtp||{},o2={};$('#frm').querySelectorAll('input[name=rtp]:checked').forEach(i=>o2[i.value]=p[i.value]||hoy());o.rtp=o2;return}if(f.t==='checks'||f.t==='tags'){o[f.k]=[...$('#frm').querySelectorAll('input[name='+f.k+']:checked')].map(i=>i.value);return}let x=$('#frm').elements[f.k].value.trim();if(f.t==='number')x=x===''?null:+x.replace(',','.');o[f.k]=x});onOk(o);close()};
  if(onDel){const b=$('#fDel');b.onclick=()=>{if(b.dataset.s){onDel();close()}else{b.dataset.s=1;b.textContent='Pulsa otra vez para borrar';b.style.color='var(--red)'}}}}
 const jOpts=()=>J().map(j=>[j.id,(j.dorsal?j.dorsal+'. ':'')+j.nombre]);
@@ -1389,19 +1389,19 @@ function editJ(id){const v=id?{...S.jugadoras[id]}:{};formu(id?'Editar jugadora'
 function editL(id,jid){if(!J().length){toast('Primero añade jugadoras');return}const v=id?{...S.lesiones[id]}:{jid:jid||'',fase:'baja'};
  formu(id?'Editar lesión':'Registrar lesión',FL(),v,o=>{if(o.fase==='alta'&&!o.altaReal)o.altaReal=hoy();save('lesiones',o)},id?()=>del('lesiones',id):null)}
 function editT(id,jid){if(id&&String(id).startsWith('sync:')){toast('Este test viene de la hoja TESTS: cámbialo allí');return}if(!J().length){toast('Primero añade jugadoras');return}const v=id?{...S.tests[id]}:{jid:jid||''};formu(id?'Editar test':'Registrar test',FT(),v,o=>save('tests',o),id?()=>del('tests',id):null)}
-function importar(){open('Importar lista',`<p class="mut small" style="margin-top:0">Una jugadora por línea: <b>Nombre; dorsal; posición</b>. Dorsal y posición son opcionales. Puedes pegarlo desde Excel (columnas separadas por tabulador).</p><textarea id="imp" rows="10" placeholder="Nombre Apellido; 1; Portera"></textarea><div class="fa"><button class="pri" id="bImpOk">Añadir jugadoras</button></div>`,'form');
+function importar(){abrirDlg('Importar lista',`<p class="mut small" style="margin-top:0">Una jugadora por línea: <b>Nombre; dorsal; posición</b>. Dorsal y posición son opcionales. Puedes pegarlo desde Excel (columnas separadas por tabulador).</p><textarea id="imp" rows="10" placeholder="Nombre Apellido; 1; Portera"></textarea><div class="fa"><button class="pri" id="bImpOk">Añadir jugadoras</button></div>`,'form');
  $('#bImpOk').onclick=()=>{const ls=$('#imp').value.split('\n').map(l=>l.split(/[;\t]/).map(x=>x.trim())).filter(p=>p[0]);let n=0;
   ls.forEach(([nombre,dorsal,pos])=>{const p=POS.find(x=>pos&&x.toLowerCase().startsWith(pos.toLowerCase().slice(0,4)))||'';save('jugadoras',{nombre,dorsal:dorsal?+dorsal||null:null,posicion:p});n++});close();toast(n+' jugadoras añadidas')}}
 
 /* ---------- dialog ---------- */
 let dlgCtx='';const dlg=$('#dlg');
-function open(t,html,ctx){dlgCtx=ctx;$('#dT').textContent=t;$('#dB').innerHTML=html;if(!dlg.open){try{dlg.showModal()}catch{dlg.setAttribute('open','')}}}
+function abrirDlg(t,html,ctx){dlgCtx=ctx;$('#dT').textContent=t;$('#dB').innerHTML=html;if(!dlg.open){try{dlg.showModal()}catch{dlg.setAttribute('open','')}}}
 function close(){dlgCtx='';try{dlg.close()}catch{dlg.removeAttribute('open')}}
 $('#dX').onclick=close;dlg.addEventListener('close',()=>{dlgCtx='';dlg.classList.remove('ancho')});
 
 /* ---------- csv ---------- */
 function csv(rows){return rows.map(r=>r.map(v=>{v=v==null?'':String(v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(';')).join('\n')}
-async function copiar(t){try{await navigator.clipboard.writeText(t);toast('Copiado. Pégalo en Excel o Sheets.')}catch{open('Copiar datos',`<textarea rows="12" readonly>${esc(t)}</textarea>`,'form')}}
+async function copiar(t){try{await navigator.clipboard.writeText(t);toast('Copiado. Pégalo en Excel o Sheets.')}catch{abrirDlg('Copiar datos',`<textarea rows="12" readonly>${esc(t)}</textarea>`,'form')}}
 $('#bCsvJ').onclick=()=>copiar(csv([['Dorsal','Nombre','Posición','Estado','Nacimiento','Altura','Peso','Pierna','Ratio A:C','Observaciones']].concat(J().map(j=>[j.dorsal,j.nombre,j.posicion,EST[estadoJ(j)][0],j.nacimiento,j.altura,j.peso,j.pierna,acwr(j.id)?.toFixed(2),j.notas]))));
 $('#bCsvL').onclick=()=>copiar(csv([['Jugadora','Fecha','Zona','Lado','Tipo','Mecanismo','Contexto','Diagnóstico','Fase','Días','Gravedad','Alta prevista','Alta real','Notas']].concat(Object.values(S.lesiones).filter(l=>S.jugadoras[l.jid]).map(l=>[nom(l.jid),l.fecha,l.zona,l.lado,l.tipo,l.mecanismo,l.contexto,l.diagnostico,l.fase,diasBaja(l),grav(l),l.altaPrevista,l.altaReal,l.notas]))));
 $('#bCsvR').onclick=()=>copiar(csv([['Fecha','Jugadora','RPE','Dolor post','Duración','Carga UA','Notas']].concat(R.slice().sort((a,b)=>a.fecha.localeCompare(b.fecha)).map(r=>[r.fecha,nom(r.jid),r.rpe,r.dolor,dur(r.fecha),srpe(r),r.notas]))));
