@@ -7,14 +7,16 @@ Plataforma interna del CD Castellón Femenino (Femenino A y Femenino B) para el 
 ## Estructura
 
 ```
-castellon-femenino/
-├── index.html      # Toda la aplicación (HTML + CSS + JavaScript en un solo archivo)
-├── escudo.png      # Escudo del club
+Femenino-CDCS/
+├── index.html           # Toda la aplicación (HTML + CSS + JavaScript en un solo archivo)
+├── firebase-config.js   # Configuración pública del proyecto de Firebase
+├── firebase-adapter.js  # Conexión de la web con Firebase (base de datos, archivos y Google Sheets)
+├── firestore.rules      # Copia de referencia de las reglas de seguridad de Firestore
+├── escudo.png           # Escudo del club
+├── DOCUMENTACION.md     # Documentación técnica de la base de datos
 ├── README.md
 ├── .gitignore
-└── datos/          # Copia de seguridad de los datos (NO se sube a GitHub)
-    ├── femenino-a/
-    └── femenino-b/
+└── datos/               # Copias de seguridad con datos de jugadoras (NO se sube a GitHub)
 ```
 
 ## Secciones
@@ -28,28 +30,14 @@ El selector **Femenino A / Femenino B** de la cabecera cambia de equipo. Tambié
 
 ## Cómo funciona
 
-La aplicación está pensada para ejecutarse como artifact de Claude, que le da:
+La aplicación usa tres servicios a través de `window.claude.use(...)`:
 
-- **Base de datos** (`window.claude.use('db')`): cada equipo guarda sus datos en colecciones propias (`jugadoras`, `lesiones`, `gps`… para el B y `a_jugadoras`, `a_lesiones`, `a_gps`… para el A).
-- **Google Sheets** (`window.claude.use('mcp')`): lectura de las respuestas de los formularios de wellness y RPE (pestañas WELLNES, RPE, MINUTOS FSB, CARGAS FSB y TESTS).
-- **Archivos** (`window.claude.use('assets')`): fotos y PDF de sesiones.
+- **Base de datos** (`db`): cada equipo guarda sus datos en colecciones propias (`jugadoras`, `lesiones`, `gps`… para el B y `a_jugadoras`, `a_lesiones`, `a_gps`… para el A).
+- **Google Sheets** (`mcp`): lectura de las respuestas de los formularios de wellness y RPE (pestañas WELLNES, RPE, MINUTOS FSB, CARGAS FSB y TESTS).
+- **Archivos** (`assets`): fotos y PDF de sesiones.
 
-Fuera de Claude (por ejemplo en GitHub Pages) la página se abre y se puede navegar, pero no guarda datos ni sincroniza con Google Sheets. Para usarla de forma independiente habría que sustituir esas tres funciones por un servicio propio (por ejemplo Firebase o Supabase para la base de datos y la API de Google Sheets).
+Dentro de Claude los da la propia plataforma. En GitHub Pages (https://meritxellnos-png.github.io/Femenino-CDCS/) los da `firebase-adapter.js` usando Firebase: hay que entrar con un usuario y contraseña o con una cuenta de Google autorizados. Los detalles están en [DOCUMENTACION.md](DOCUMENTACION.md).
 
 ## Datos
 
-La carpeta `datos/` contiene una exportación en JSON de lo guardado en la plataforma a fecha 21/12/2026. Incluye datos de salud de jugadoras, algunas menores de edad, por eso está excluida en `.gitignore` y **no debe subirse a un repositorio público**.
-
-## Subir a GitHub
-
-```bash
-cd ~/Documents/castellon-femenino   # o tu copia clonada de Femenino-CDCS
-git init
-git add .
-git commit -m "Plataforma Castellón Femenino"
-git branch -M main
-git remote add origin https://github.com/meritxellnos-png/Femenino-CDCS.git
-git push -u origin main
-```
-
-Se recomienda crear el repositorio como **privado**.
+Los datos viven en Cloud Firestore, no en GitHub. La carpeta `datos/` es solo para copias de seguridad locales (botón **Exportar copia de seguridad**, abajo a la derecha). Incluyen datos de salud de jugadoras, algunas menores de edad, por eso está excluida en `.gitignore` y **nunca debe subirse al repositorio**.

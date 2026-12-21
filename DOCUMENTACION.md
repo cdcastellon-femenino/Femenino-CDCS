@@ -96,11 +96,11 @@ Para no reescribir la aplicación, `firebase-adapter.js` **ofrece esos mismos tr
 En `index.html` se cargan, antes que el resto del código:
 
 ```html
-<script src="firebase-config.js?v=5"></script>
-<script src="firebase-adapter.js?v=5"></script>
+<script src="firebase-config.js?v=7"></script>
+<script src="firebase-adapter.js?v=7"></script>
 ```
 
-El `?v=5` sirve para obligar a los navegadores a descargar la versión nueva cuando se cambian estos archivos (hay que subir el número en cada cambio, ver apartado 8).
+El `?v=7` sirve para obligar a los navegadores a descargar la versión nueva cuando se cambian estos archivos (hay que subir el número en cada cambio, ver apartado 8).
 
 El SDK de Firebase (versión 10.12.2) se descarga desde `https://www.gstatic.com/firebasejs/` al abrir la página; no hay que instalar nada.
 
@@ -108,11 +108,17 @@ El SDK de Firebase (versión 10.12.2) se descarga desde `https://www.gstatic.com
 1. Se muestra una pantalla de acceso con el escudo y el mensaje de la etapa en curso («Descargando Firebase…», «Comprobando la sesión…», «Conectando con la base de datos…»).
 2. Si no hay sesión, aparece el botón **Iniciar sesión con Google**.
 3. Al iniciar sesión, Google pide además permiso de **solo lectura de hojas de cálculo** (`spreadsheets.readonly`).
-4. El adaptador comprueba que la cuenta tiene permiso leyendo el documento `cfg/main`. Si las reglas lo rechazan, muestra «La cuenta … no tiene permiso para entrar».
+4. El adaptador comprueba que la cuenta tiene permiso leyendo el documento `cfg/main`. Si las reglas lo rechazan, muestra «La cuenta … no tiene permiso para entrar». Si falla por otro motivo (sin conexión, Firestore no disponible), muestra «No se pudo conectar con la base de datos» y el botón **Reintentar**.
 5. Si tiene permiso, se oculta la pantalla de acceso y la aplicación se suscribe en tiempo real a todas sus colecciones. Arriba aparece **«Datos sincronizados»**.
-6. Abajo a la derecha quedan los botones **Cerrar sesión** y, cuando haga falta, **Renovar acceso a Google Sheets**.
+6. Abajo a la derecha quedan los botones **Exportar copia de seguridad**, **Cerrar sesión** y, según el tipo de acceso, **Cambiar contraseña** (usuario y contraseña) o, cuando haga falta, **Renovar acceso a Google Sheets** (cuenta de Google).
 
-Si una etapa tarda más de 25 segundos, se muestra en qué etapa se ha quedado y los botones **Reintentar** y **Cerrar sesión**.
+Si una etapa tarda más de 25 segundos, se muestra en qué etapa se ha quedado y los botones **Reintentar** y **Cerrar sesión**. El reloj empieza de nuevo en cada etapa, también en las que van después de iniciar sesión.
+
+### 4.2 bis Copias de seguridad (botón «Exportar copia de seguridad»)
+- Descarga un archivo `copia-castellon-femenino-AAAA-MM-DD-HHMM.json` con **todas** las colecciones del Femenino A y del Femenino B y todos los archivos (PDF y fotos) de `blobs`.
+- Tiene el mismo formato que lee el importador, así que para restaurar basta con abrir la web con `?importar` y elegir ese archivo. Restaurar sobrescribe los registros con el mismo identificador; no borra los que se hayan creado después de la copia.
+- El archivo contiene datos de salud: se guarda en la carpeta `datos/` (excluida de GitHub) o en otro lugar privado, nunca en el repositorio.
+- Cada copia hace unas 500 lecturas de Firestore con el volumen actual, muy por debajo del límite diario del plan gratuito (50.000).
 
 ### 4.3 Base de datos (servicio `db`)
 - `db.collection(nombre).onSnapshot(...)`: escucha en tiempo real. Si otra persona cambia un dato, se ve al momento sin recargar.
@@ -239,6 +245,8 @@ Aparece al iniciar sesión porque la app pide permiso de lectura de hojas de cá
 | La pantalla de «Cargando…» no desaparecía aunque los datos sí cargaban | El estilo de la pantalla de acceso anulaba el atributo `hidden` | Se añadió la regla CSS que la oculta de verdad |
 | En Safari se quedaba en «Conectando con la base de datos…» | Safari tiene problemas con la conexión en streaming de Firestore | Se fuerza el modo *long polling* (`experimentalForceLongPolling`) |
 | Safari seguía usando versiones antiguas | GitHub Pages permite a los navegadores guardar los archivos en caché unos 10 minutos | Se añadió `?v=5` a los scripts para forzar la descarga de la versión nueva |
+| Sin conexión, decía «La cuenta no tiene permiso» | Cualquier error al leer `cfg/main` se trataba como falta de permiso | Solo el error `permission-denied` muestra ese mensaje; el resto muestra «No se pudo conectar» y **Reintentar** |
+| Si se iniciaba sesión pasados 25 s, un atasco posterior no se avisaba | El aviso de etapa atascada era un único reloj desde que se abría la página | El reloj se reinicia en cada etapa |
 
 ---
 
@@ -278,7 +286,9 @@ Aparece al iniciar sesión porque la app pide permiso de lectura de hojas de cá
 - [ ] **Añadir los correos o usuarios del cuerpo técnico** que vayan a usar la web (reglas de Firestore y `firestore.rules`).
 - [ ] **Probar la sincronización de Google Forms** desde la web nueva (botón «Sincronizar ahora» en Wellness o RPE).
 - [ ] **Decidir qué versión se usa en el día a día.** La versión dentro de Claude y la de GitHub ya **no comparten datos**: lo que se registre en una no aparece en la otra. Recomendado: usar solo la de GitHub.
-- [ ] **Copias de seguridad**: el plan gratuito no las hace automáticamente. Falta añadir a la web un botón «Exportar copia de seguridad» (descarga un archivo con todos los datos) y acordar cada cuánto se hace.
+- [x] Botón **Exportar copia de seguridad** en la web (apartado 4.2 bis).
+- [ ] **Copias de seguridad**: el plan gratuito no las hace automáticamente. Falta acordar quién descarga la copia, cada cuánto (recomendado: una vez por semana) y dónde se guarda.
+- [ ] **Archivos huérfanos**: al borrar un registro con PDF o fotos, el archivo sigue en `blobs`. No molesta, pero ocupa espacio; si un día se acerca al límite del plan gratuito (1 GB) habrá que limpiarlos.
 - [ ] **Femenino A**: conectar su hoja de Google Forms, cargar sus PDF de GPS y los datos de su liga en la federación (FFCV) cuando estén disponibles.
 - [ ] **Federación (FFCV)**: la actualización de clasificación, actas y rivales sigue siendo manual (la hace Claude con el navegador). Valorar automatizarla.
 - [ ] **Protección de datos (RGPD)**: hay datos de salud de jugadoras, algunas menores. Revisar con el club el consentimiento de las familias, quién tiene acceso, cuánto tiempo se guardan los datos y aceptar los términos de tratamiento de datos de Google Cloud / Firebase para el proyecto.

@@ -62,6 +62,10 @@
       r.onclick = function () { conVentana(function () { return M.auth.reauthenticateWithPopup(ctx.user, provider()); }).then(guardaCred).catch(function (e) { alertMsg(e); }); };
       bar.appendChild(r);
     }
+    var x = document.createElement('button'); x.className = 'sec'; x.textContent = 'Exportar copia de seguridad';
+    x.title = 'Descarga un archivo con todos los datos y archivos del Femenino A y del Femenino B' + (ultimaCopia() ? ' · Última copia en este navegador: ' + ultimaCopia() : '');
+    x.onclick = function () { exportar(x); };
+    bar.appendChild(x);
     var s = document.createElement('button'); s.className = 'sec'; s.textContent = 'Cerrar sesión (' + nombreUsu(ctx.user.email || '') + ')';
     s.onclick = function () { setTok(null); M.auth.signOut(ctx.auth).then(function () { location.reload(); }); };
     bar.appendChild(s);
@@ -69,9 +73,16 @@
   function alertMsg(e) { var t = (e && (e.code || e.message)) || String(e); if (/popup-blocked/.test(t)) t = 'El navegador ha bloqueado la ventana de Google: permite las ventanas emergentes para esta web.'; if (!/popup-closed|cancelled/.test(t)) window.alert(t); }
 
   /* ---------- arranque ---------- */
-  var etapa = 'Descargando Firebase…';
-  setTimeout(function(){ if(!gate.hidden && /…$/.test(etapa)) { msg('Se ha quedado en: ' + etapa + ' Revisa la conexión y vuelve a intentarlo.', true); btns([['Reintentar', function(){ location.reload(); }],['Cerrar sesión', function(){ setTok(null); if(M&&ctx) M.auth.signOut(ctx.auth).then(function(){location.reload();}); else location.reload(); }, 1]]); } }, 25000);
-  function etapaMsg(t){ etapa = t; msg(t); }
+  // Si una etapa tarda más de 25 s se avisa de en cuál se ha quedado. El reloj se reinicia en cada etapa,
+  // también en las que empiezan después de iniciar sesión.
+  var etapa = 'Descargando Firebase…', vigia = null;
+  function atascada() {
+    if (gate.hidden || !etapa) return;
+    msg('Se ha quedado en: ' + etapa + ' Revisa la conexión y vuelve a intentarlo.', true);
+    btns([['Reintentar', function () { location.reload(); }], ['Cerrar sesión', function () { setTok(null); if (M && ctx) M.auth.signOut(ctx.auth).then(function () { location.reload(); }); else location.reload(); }, 1]]);
+  }
+  function etapaMsg(t) { etapa = t; msg(t); clearTimeout(vigia); vigia = setTimeout(atascada, 25000); }
+  function finEtapa() { etapa = ''; clearTimeout(vigia); }
   etapaMsg(etapa);
   Promise.all([import(B + 'firebase-app.js'), import(B + 'firebase-auth.js'), import(B + 'firebase-firestore.js')]).then(function (m) {
     M = { app: m[0], auth: m[1], fs: m[2] };
@@ -81,7 +92,7 @@
     var fdb = M.fs.initializeFirestore(app, { experimentalForceLongPolling: true });
     M.auth.onAuthStateChanged(auth, function (user) {
       if (!user) {
-        etapa = ''; ctx = null; pintaBar(); gate.hidden = false;
+        finEtapa(); ctx = null; pintaBar(); gate.hidden = false;
         pantallaLogin(auth);
         return;
       }
@@ -89,16 +100,22 @@
       etapaMsg('Conectando con la base de datos (' + nombreUsu(user.email) + ')…');
       // comprobar permiso leyendo un documento
       M.fs.getDoc(M.fs.doc(fdb, 'cfg', 'main')).then(function () {
-        etapa = '';
+        finEtapa();
         if (/[?&]importar\b/.test(location.search)) { msg('Importar la copia de seguridad a Firebase'); btns([]); importador(); return; }
         gate.hidden = true; pintaBar(); resolveReady();
       }).catch(function (e) {
-        etapa = ''; gate.hidden = false;
-        msg('La cuenta ' + nombreUsu(user.email) + ' no tiene permiso para entrar. Pide que la añadan a la lista de correos autorizados.', true);
-        btns([['Entrar con otra cuenta', function () { setTok(null); M.auth.signOut(auth); }, 1]]);
+        finEtapa(); gate.hidden = false;
+        if (e && e.code === 'permission-denied') {
+          msg('La cuenta ' + nombreUsu(user.email) + ' no tiene permiso para entrar. Pide que la añadan a la lista de correos autorizados.', true);
+          btns([['Entrar con otra cuenta', function () { setTok(null); M.auth.signOut(auth); }, 1]]);
+        } else {
+          // sin conexión o Firestore no disponible: no es un problema de permisos
+          msg('No se pudo conectar con la base de datos (' + ((e && (e.code || e.message)) || e) + '). Revisa la conexión y vuelve a intentarlo.', true);
+          btns([['Reintentar', function () { location.reload(); }], ['Cerrar sesión', function () { setTok(null); M.auth.signOut(auth); }, 1]]);
+        }
       });
     });
-  }).catch(function (e) { msg('No se pudo cargar Firebase: ' + ((e && e.message) || e), true); });
+  }).catch(function (e) { finEtapa(); msg('No se pudo cargar Firebase: ' + ((e && e.message) || e), true); btns([['Reintentar', function () { location.reload(); }]]); });
 
   /* ---------- acceso con usuario y contraseña ---------- */
   function errTxt(e) {
@@ -250,10 +267,53 @@
     }
   };
 
+  /* ---------- exportar copia de seguridad ---------- */
+  // Mismo formato que lee el importador (?importar):
+  // { colecciones: { nombre: [registros] }, archivos: { id: { b64, nombre, tipo, size } } }
+  var COLS = ['jugadoras', 'lesiones', 'readap', 'fw', 'fr', 'fx', 'fuerza', 'ext', 'preventivos', 'tests', 'gps', 'dev', 'riv', 'scout', 'cfg'];
+  var COPKEY = 'cf_ultima_copia';
+  function ultimaCopia() { try { var t = localStorage.getItem(COPKEY); return t ? new Date(t).toLocaleString('es-ES', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''; } catch (e) { return ''; } }
+  var exportando = false;
+  async function exportar(boton) {
+    if (exportando) return;
+    exportando = true; boton.disabled = true;
+    try {
+      var out = { exportado: new Date().toISOString(), proyecto: CFG.projectId, por: ctx.user.email || '', colecciones: {}, archivos: {} };
+      var nombres = COLS.concat(COLS.map(function (c) { return 'a_' + c; })), nReg = 0;
+      for (var i = 0; i < nombres.length; i++) {
+        boton.textContent = 'Exportando datos… ' + (i + 1) + '/' + nombres.length;
+        var s = await M.fs.getDocs(M.fs.collection(ctx.fdb, nombres[i]));
+        if (!s.size) continue;
+        // el id del documento manda: es el que usa el importador para escribir en el mismo sitio
+        out.colecciones[nombres[i]] = s.docs.map(function (d) { return Object.assign({}, dec(d.data()), { id: d.id }); });
+        nReg += s.size;
+      }
+      var metas = await M.fs.getDocs(M.fs.collection(ctx.fdb, 'blobs'));
+      for (var k = 0; k < metas.docs.length; k++) {
+        boton.textContent = 'Exportando archivos… ' + (k + 1) + '/' + metas.docs.length;
+        var md = metas.docs[k], m = md.data(), parts = [];
+        for (var j = 0; j < m.n; j++) {
+          var c = await M.fs.getDoc(M.fs.doc(ctx.fdb, 'blobs', md.id, 'c', String(j)));
+          if (!c.exists()) throw new Error('falta un trozo del archivo ' + (m.nombre || md.id));
+          parts.push(c.data().d);
+        }
+        out.archivos[md.id] = { b64: parts.join(''), nombre: m.nombre || '', tipo: m.tipo || '', size: m.size || 0 };
+      }
+      var f = new Date(), pad = function (n) { return String(n).padStart(2, '0'); };
+      var nombre = 'copia-castellon-femenino-' + f.getFullYear() + '-' + pad(f.getMonth() + 1) + '-' + pad(f.getDate()) + '-' + pad(f.getHours()) + pad(f.getMinutes()) + '.json';
+      var url = URL.createObjectURL(new Blob([JSON.stringify(out)], { type: 'application/json' }));
+      var a = document.createElement('a'); a.href = url; a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 60e3);
+      try { localStorage.setItem(COPKEY, f.toISOString()); } catch (e) {}
+      window.alert('Copia descargada: ' + nombre + '\n' + nReg + ' registros y ' + metas.size + ' archivos.\n\nContiene datos de salud de jugadoras: guárdala en un lugar privado y nunca la subas a GitHub.');
+    } catch (e) { window.alert('No se pudo exportar la copia: ' + ((e && (e.code || e.message)) || e)); }
+    exportando = false; pintaBar();
+  }
+
   /* ---------- importar copia de seguridad (abrir la web con ?importar) ---------- */
   function importador() {
     var box = gate.querySelector('#fbImp');
-    box.innerHTML = '<p>Elige el archivo <b>importar-firebase.json</b> de la carpeta <b>datos</b>.</p><input type="file" accept=".json,application/json"><p id="fbSt"></p><progress value="0" max="1" hidden></progress>';
+    box.innerHTML = '<p>Elige el archivo <b>importar-firebase.json</b> de la carpeta <b>datos</b> o una copia descargada con <b>Exportar copia de seguridad</b>.</p><input type="file" accept=".json,application/json"><p id="fbSt"></p><progress value="0" max="1" hidden></progress>';
     var inp = box.querySelector('input'), st = box.querySelector('#fbSt'), pg = box.querySelector('progress');
     inp.onchange = async function () {
       try {
