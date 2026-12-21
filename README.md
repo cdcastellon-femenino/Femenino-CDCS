@@ -2,6 +2,8 @@
 
 Plataforma interna del CD Castellón Femenino (Femenino A y Femenino B) para el control de salud, rendimiento, desarrollo individual y estadísticas propias y de rivales.
 
+> Documentación técnica de la base de datos (Firebase) y su integración con la web: [DOCUMENTACION.md](DOCUMENTACION.md)
+
 ## Estructura
 
 ```

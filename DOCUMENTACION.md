@@ -1,0 +1,272 @@
+# Castellón Femenino · Documentación técnica de la base de datos y su integración con la web
+
+Última actualización: 21/12/2026
+
+Este documento explica cómo está montada la plataforma **Castellón Femenino** (Femenino A y Femenino B): dónde vive la web, dónde se guardan los datos, cómo se conectan, cómo se protege el acceso y qué queda pendiente.
+
+---
+
+## 1. Resumen
+
+| Pieza | Dónde está | Para qué sirve |
+|---|---|---|
+| Web (código) | GitHub: `meritxellnos-png/Femenino-CDCS` | Contiene la aplicación (HTML, CSS y JavaScript) |
+| Publicación de la web | GitHub Pages: https://meritxellnos-png.github.io/Femenino-CDCS/ | Sirve la web a quien la abra |
+| Base de datos | Firebase, proyecto `femeninocdcs-4e603` → Cloud Firestore | Guarda jugadoras, lesiones, wellness, RPE, GPS, fuerza, rivales, etc. |
+| Archivos (PDF y fotos) | Dentro de Firestore, en la colección `blobs` | PDF de preventivos, sesiones de fuerza, fotos de readaptación |
+| Inicio de sesión | Firebase Authentication con Google | Solo entran las cuentas autorizadas |
+| Formularios de wellness y RPE | Google Sheets (respuestas de Google Forms) | La web los lee con la cuenta de Google de quien ha iniciado sesión |
+
+En GitHub solo está el **código**. **Los datos de las jugadoras no están en GitHub**: viven en Firebase y solo los pueden leer las cuentas autorizadas.
+
+```
+ Navegador (Safari / Chrome)
+        │  1. abre la web
+        ▼
+ GitHub Pages ──► index.html + firebase-config.js + firebase-adapter.js + escudo.png
+        │
+        │  2. inicio de sesión con Google
+        ▼
+ Firebase Authentication ──► devuelve la identidad (correo) y un permiso de lectura de Google Sheets
+        │
+        │  3. lectura y escritura de datos (solo si el correo está autorizado)
+        ▼
+ Cloud Firestore (proyecto femeninocdcs-4e603)
+        │
+        │  4. sincronización de formularios (botón «Sincronizar ahora»)
+        ▼
+ Google Sheets API ──► hoja de respuestas de wellness / RPE / minutos / cargas / tests
+```
+
+---
+
+## 2. Archivos del repositorio
+
+| Archivo | Contenido |
+|---|---|
+| `index.html` | Toda la aplicación: secciones de Salud y Rendimiento, Desarrollo individual, Estadísticas propias y rivales, selector Femenino A / B |
+| `escudo.png` | Escudo del club |
+| `firebase-config.js` | Datos públicos del proyecto de Firebase (`apiKey`, `projectId`, etc.). **No son secretos**: identifican el proyecto, pero no dan acceso a los datos; el acceso lo controlan las reglas de seguridad |
+| `firebase-adapter.js` | Capa que conecta la web con Firebase (ver apartado 4) |
+| `firestore.rules` | Copia de referencia de las reglas de seguridad de Firestore. **Las reglas que se aplican son las publicadas en la consola de Firebase**; este archivo hay que mantenerlo igual a mano |
+| `README.md` | Descripción general del proyecto |
+| `.gitignore` | Impide subir la carpeta `datos/` (copias de seguridad con datos de jugadoras) |
+
+---
+
+## 3. Configuración de Firebase
+
+### 3.1 Proyecto
+- Nombre: **FemeninoCdcs** · ID: `femeninocdcs-4e603`
+- Plan: **Spark (gratuito)**. No hay tarjeta asociada, así que no puede generar cargos.
+- Google Analytics: **desactivado** (no se recoge analítica de uso).
+
+### 3.2 Cloud Firestore
+- Base de datos `(default)`, edición Standard, creada en **modo producción** (todo cerrado salvo lo que permitan las reglas).
+- Ubicación elegida al crearla: europe-west1 (Bélgica). **Pendiente de confirmar** en Firestore → pestaña Configuración (ver apartado 9).
+- Copias de seguridad automáticas: **no activadas** (requieren el plan de pago Blaze).
+
+### 3.3 Authentication
+- Proveedor activado: **Google**.
+- Dominio autorizado añadido: `meritxellnos-png.github.io` (sin él, Google rechaza el inicio de sesión desde la web).
+
+### 3.4 App web registrada
+- Alias `web`, sin Firebase Hosting (la web se publica con GitHub Pages).
+- De aquí sale el bloque `firebaseConfig` copiado en `firebase-config.js`.
+
+### 3.5 Google Sheets API
+- Habilitada en Google Cloud para el mismo proyecto, para que la web pueda leer la hoja de respuestas de los formularios.
+
+---
+
+## 4. Cómo se integra la base de datos con la web
+
+### 4.1 Idea general
+La aplicación (`index.html`) se construyó primero dentro de Claude, donde la plataforma le da tres servicios a través de `window.claude.use(...)`:
+
+- `db` → base de datos
+- `assets` → subida de archivos
+- `mcp` → lectura de Google Sheets
+
+Para no reescribir la aplicación, `firebase-adapter.js` **ofrece esos mismos tres servicios pero usando Firebase**. Así el mismo `index.html` funciona igual dentro de Claude y en GitHub Pages:
+
+- Si la web se abre dentro de Claude, existe `window.claude` y el adaptador no hace nada.
+- Si se abre en GitHub Pages, no existe `window.claude`; el adaptador lo crea y lo conecta a Firebase.
+
+En `index.html` se cargan, antes que el resto del código:
+
+```html
+<script src="firebase-config.js?v=5"></script>
+<script src="firebase-adapter.js?v=5"></script>
+```
+
+El `?v=5` sirve para obligar a los navegadores a descargar la versión nueva cuando se cambian estos archivos (hay que subir el número en cada cambio, ver apartado 8).
+
+El SDK de Firebase (versión 10.12.2) se descarga desde `https://www.gstatic.com/firebasejs/` al abrir la página; no hay que instalar nada.
+
+### 4.2 Secuencia de arranque
+1. Se muestra una pantalla de acceso con el escudo y el mensaje de la etapa en curso («Descargando Firebase…», «Comprobando la sesión…», «Conectando con la base de datos…»).
+2. Si no hay sesión, aparece el botón **Iniciar sesión con Google**.
+3. Al iniciar sesión, Google pide además permiso de **solo lectura de hojas de cálculo** (`spreadsheets.readonly`).
+4. El adaptador comprueba que la cuenta tiene permiso leyendo el documento `cfg/main`. Si las reglas lo rechazan, muestra «La cuenta … no tiene permiso para entrar».
+5. Si tiene permiso, se oculta la pantalla de acceso y la aplicación se suscribe en tiempo real a todas sus colecciones. Arriba aparece **«Datos sincronizados»**.
+6. Abajo a la derecha quedan los botones **Cerrar sesión** y, cuando haga falta, **Renovar acceso a Google Sheets**.
+
+Si una etapa tarda más de 25 segundos, se muestra en qué etapa se ha quedado y los botones **Reintentar** y **Cerrar sesión**.
+
+### 4.3 Base de datos (servicio `db`)
+- `db.collection(nombre).onSnapshot(...)`: escucha en tiempo real. Si otra persona cambia un dato, se ve al momento sin recargar.
+- `db.doc('coleccion/id').set(objeto)`: guarda o actualiza.
+- `db.doc('coleccion/id').delete()`: borra.
+
+**Formato de cada documento en Firestore**: cada registro se guarda como texto JSON en un único campo:
+
+```
+{ j: "<el registro completo en JSON>", mod: "<fecha de la última modificación>" }
+```
+
+Se hace así porque Firestore no admite algunos tipos de datos que usa la aplicación (por ejemplo, listas dentro de listas en los datos de GPS y de la federación). Guardándolo como texto se conserva exactamente igual que en la versión original.
+
+Límite a tener en cuenta: **cada documento puede ocupar como máximo 1 MB**. Hoy el más grande (datos de la liga y plantillas rivales) está muy por debajo, pero conviene vigilarlo si se añaden muchas temporadas en un mismo documento.
+
+### 4.4 Archivos (servicio `assets`)
+Los PDF y fotos se guardan **dentro de Firestore** (no en Firebase Storage, que en proyectos nuevos exige el plan de pago):
+
+- `blobs/{id}` → datos del archivo: `{ n: número de trozos, nombre, tipo, size }`
+- `blobs/{id}/c/0`, `blobs/{id}/c/1`, … → el contenido en base64, en trozos de 700.000 caracteres
+
+Límite: 8 MB por archivo (las fotos se comprimen a JPEG antes de subirse).
+
+La aplicación pide los archivos con rutas del tipo `/_blob/{id}`. El adaptador intercepta esas rutas (tanto en `fetch` como en imágenes y enlaces), reconstruye el archivo desde Firestore y lo muestra.
+
+### 4.5 Google Sheets (servicio `mcp`)
+- La sincronización de wellness, RPE, minutos, cargas y tests lee la hoja de respuestas mediante la **API de Google Sheets**, con el permiso que la persona dio al iniciar sesión.
+- La persona que sincroniza tiene que tener acceso a esa hoja en Google Drive.
+- Ese permiso de Google **dura una hora**. Cuando caduca, aparece el botón **Renovar acceso a Google Sheets** (abajo a la derecha); al pulsarlo se vuelve a conceder y ya se puede sincronizar.
+- El Femenino B usa la hoja ya configurada. El Femenino A tiene el botón **Conectar hoja de Google** para pegar el enlace de su hoja cuando exista.
+
+---
+
+## 5. Modelo de datos (colecciones)
+
+Las colecciones del **Femenino B** no llevan prefijo. Las del **Femenino A** son las mismas con el prefijo `a_` (por ejemplo `a_jugadoras`, `a_lesiones`). El selector Femenino A / B de la cabecera decide cuáles se leen.
+
+| Colección | Contenido |
+|---|---|
+| `jugadoras` | Ficha de cada jugadora: nombre, dorsal, posición, fecha de nacimiento, pierna, altura, peso, notas |
+| `lesiones` | Lesiones y estado (disponible, limited, lesionada) |
+| `readap` | Sesiones de readaptación, con fotos de la hoja de sesión |
+| `fw` | Respuestas de wellness sincronizadas del formulario |
+| `fr` | Respuestas de RPE sincronizadas del formulario |
+| `fx` | Datos complementarios de la hoja (minutos, cargas planificadas, tests) |
+| `fuerza` | Sesiones de fuerza: ejercicios con series, repeticiones y kilos, y PDF de la sesión |
+| `ext` | Trabajo externo (tecnificación o fuerza fuera del club) con duración y RPE |
+| `preventivos` | Programas preventivos individuales, con su PDF |
+| `tests` | Tests físicos |
+| `gps` | Datos GPS de entrenamientos y partidos |
+| `dev` | Plan de desarrollo individual |
+| `riv` | Datos de la FFCV: clasificación, calendario, actas, plantillas rivales, estadísticas propias |
+| `scout` | Informes de scouting |
+| `cfg` | Configuración (por ejemplo, última sincronización, partidos añadidos a mano, hoja del Femenino A) |
+| `blobs` | Archivos (PDF y fotos), ver apartado 4.4 |
+
+### Datos importados el 21/12/2026
+Se importaron desde la copia de seguridad (`datos/importar-firebase.json`, que **no** está en GitHub):
+
+- **Femenino B**: 28 jugadoras, 1 lesión, 29 sesiones de fuerza, 65 registros de wellness, 90 de RPE, 3 de datos complementarios, 1 de configuración, 20 preventivos, 54 registros GPS y 3 documentos de la federación.
+- **Femenino A**: 19 jugadoras y 1 lesión.
+- **21 archivos PDF** (20 preventivos y 1 sesión de fuerza).
+
+En total, 314 registros y 21 archivos.
+
+La importación se hace abriendo la web con `?importar` al final de la dirección (https://meritxellnos-png.github.io/Femenino-CDCS/?importar), iniciando sesión y eligiendo el archivo. Se puede repetir sin duplicar nada: cada registro conserva su identificador y se sobrescribe.
+
+---
+
+## 6. Seguridad y protección de datos
+
+### 6.1 Quién puede entrar
+Las reglas de Firestore solo permiten leer y escribir a cuentas de Google **con el correo verificado** y que estén **en la lista de autorizadas**:
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function autorizada() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in [
+          'meritxellnos@gmail.com'
+        ];
+    }
+    match /{document=**} {
+      allow read, write: if autorizada();
+    }
+  }
+}
+```
+
+Para dar acceso a otra persona: Firebase → Firestore → pestaña **Reglas** → añadir su correo a la lista (entre comillas simples, separado por comas) → **Publicar**. Conviene actualizar también `firestore.rules` en el repositorio.
+
+La seguridad está en el **servidor de Google**: aunque alguien tenga el enlace de la web o vea el código en GitHub, sin una cuenta autorizada no puede leer ni un dato.
+
+### 6.2 Qué es público y qué no
+- **Público** (repositorio y web): el código, el escudo, la configuración pública de Firebase y el identificador de la hoja de Google.
+- **No público**: todos los datos de jugadoras y los PDF (en Firestore, protegidos por las reglas) y la copia de seguridad local (`datos/`, excluida por `.gitignore`).
+- La hoja de Google está compartida como **Restringida**, así que conocer su identificador no da acceso a ella.
+
+### 6.3 Pantalla «Google no ha verificado esta aplicación»
+Aparece al iniciar sesión porque la app pide permiso de lectura de hojas de cálculo y no ha pasado la verificación de Google. Es esperable en una herramienta interna: se continúa con **Configuración avanzada → Ir a femeninocdcs-4e603.firebaseapp.com**.
+
+---
+
+## 7. Incidencias resueltas durante la puesta en marcha
+
+| Problema | Causa | Solución |
+|---|---|---|
+| Error 400 `invalid_scope` al iniciar sesión | `index.html` tenía una función propia llamada `open()` que sustituía a la función del navegador que usa Google para abrir la ventana de inicio de sesión | Se renombró a `abrirDlg()` y el adaptador guarda la función original del navegador |
+| La pantalla de «Cargando…» no desaparecía aunque los datos sí cargaban | El estilo de la pantalla de acceso anulaba el atributo `hidden` | Se añadió la regla CSS que la oculta de verdad |
+| En Safari se quedaba en «Conectando con la base de datos…» | Safari tiene problemas con la conexión en streaming de Firestore | Se fuerza el modo *long polling* (`experimentalForceLongPolling`) |
+| Safari seguía usando versiones antiguas | GitHub Pages permite a los navegadores guardar los archivos en caché unos 10 minutos | Se añadió `?v=5` a los scripts para forzar la descarga de la versión nueva |
+
+---
+
+## 8. Mantenimiento
+
+**Cambiar algo de la web**
+1. Editar los archivos del repositorio (desde GitHub o con Claude).
+2. Si se cambia `firebase-adapter.js` o `firebase-config.js`, subir el número `?v=` en las dos líneas de `index.html`.
+3. Guardar (commit). GitHub Pages publica el cambio en 1 o 2 minutos.
+
+**Ver o corregir datos a mano**: Firebase → Firestore → pestaña **Datos**. Cada documento tiene el campo `j` con el registro en JSON.
+
+**Límites del plan gratuito**: Spark tiene cuotas diarias de lecturas y escrituras y un máximo de almacenamiento; con el volumen actual (un club, pocas personas usando la web) se queda muy lejos. El consumo se puede ver en Firestore → pestaña **Uso**.
+
+---
+
+## 9. Estado: qué está hecho y qué falta
+
+### Hecho
+- [x] Repositorio en GitHub con el código, público y sin datos de jugadoras.
+- [x] Web publicada con GitHub Pages.
+- [x] Proyecto de Firebase creado (plan gratuito, sin Analytics).
+- [x] Base de datos Firestore creada en modo producción.
+- [x] Inicio de sesión con Google activado y dominio de GitHub Pages autorizado.
+- [x] App web registrada y configuración pública en `firebase-config.js`.
+- [x] Reglas de seguridad publicadas (acceso solo para `meritxellnos@gmail.com`).
+- [x] Adaptador que conecta la web con Firestore, archivos y Google Sheets.
+- [x] Importación completa de los datos del Femenino A y del Femenino B, incluidos los 21 PDF.
+- [x] Comprobado en el navegador: carga de los datos («Datos sincronizados», plantilla del Femenino B) y apertura de los PDF.
+- [x] Corregidos los fallos de inicio de sesión, de la pantalla de carga y de la caché.
+
+### Falta por hacer
+- [ ] **Confirmar que la web carga bien en Safari** después de los últimos cambios (en el navegador de la app de Claude ya funciona).
+- [ ] **Confirmar la ubicación de Firestore** (Firestore → Configuración): debe ser `europe-west1` o otra región europea, por tratarse de datos de salud.
+- [ ] **Añadir los correos del cuerpo técnico** que vayan a usar la web (reglas de Firestore y `firestore.rules`).
+- [ ] **Probar la sincronización de Google Forms** desde la web nueva (botón «Sincronizar ahora» en Wellness o RPE).
+- [ ] **Decidir qué versión se usa en el día a día.** La versión dentro de Claude y la de GitHub ya **no comparten datos**: lo que se registre en una no aparece en la otra. Recomendado: usar solo la de GitHub.
+- [ ] **Copias de seguridad**: el plan gratuito no las hace automáticamente. Falta añadir a la web un botón «Exportar copia de seguridad» (descarga un archivo con todos los datos) y acordar cada cuánto se hace.
+- [ ] **Femenino A**: conectar su hoja de Google Forms, cargar sus PDF de GPS y los datos de su liga en la federación (FFCV) cuando estén disponibles.
+- [ ] **Federación (FFCV)**: la actualización de clasificación, actas y rivales sigue siendo manual (la hace Claude con el navegador). Valorar automatizarla.
+- [ ] **Protección de datos (RGPD)**: hay datos de salud de jugadoras, algunas menores. Revisar con el club el consentimiento de las familias, quién tiene acceso, cuánto tiempo se guardan los datos y aceptar los términos de tratamiento de datos de Google Cloud / Firebase para el proyecto.
+- [ ] **Opcional**: activar la Verificación de aplicaciones (App Check) de Firebase como protección extra frente a abusos, y valorar la verificación de la app en Google para quitar el aviso «Google no ha verificado esta aplicación».
