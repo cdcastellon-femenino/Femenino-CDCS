@@ -186,7 +186,7 @@ La importación se hace abriendo la web con `?importar` al final de la direcció
 ## 6. Seguridad y protección de datos
 
 ### 6.1 Quién puede entrar
-Las reglas de Firestore solo permiten leer y escribir a cuentas de Google **con el correo verificado** y que estén **en la lista de autorizadas**:
+Las reglas de Firestore solo permiten leer y escribir a cuentas que estén **en la lista de autorizadas** (cuentas de Google con el correo verificado, o usuarios con contraseña creados por la administradora):
 
 ```
 rules_version = '2';
@@ -194,7 +194,8 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function autorizada() {
       return request.auth != null
-        && request.auth.token.email_verified == true
+        && (request.auth.token.email_verified == true
+            || request.auth.token.firebase.sign_in_provider == 'password')
         && request.auth.token.email.lower() in [
           'meritxellnos@gmail.com'
         ];
@@ -209,6 +210,16 @@ service cloud.firestore {
 Para dar acceso a otra persona: Firebase → Firestore → pestaña **Reglas** → añadir su correo a la lista (entre comillas simples, separado por comas) → **Publicar**. Conviene actualizar también `firestore.rules` en el repositorio.
 
 La seguridad está en el **servidor de Google**: aunque alguien tenga el enlace de la web o vea el código en GitHub, sin una cuenta autorizada no puede leer ni un dato.
+
+### 6.1 bis Acceso con usuario y contraseña
+Además de «Entrar con Google», la pantalla de acceso tiene **Usuario** y **Contraseña** (Firebase Authentication, proveedor «Correo electrónico/contraseña»).
+
+- Las cuentas **solo las crea la administradora** en Firebase → Authentication → Usuarios → Agregar usuario. El registro libre está desactivado.
+- Un usuario sin «@» (por ejemplo `fisio`) se guarda en Firebase como `fisio@femeninocdcs-4e603.firebaseapp.com`. En la web basta con escribir `fisio`.
+- Para que pueda ver datos, ese correo completo tiene que estar también en la lista de las reglas de Firestore.
+- Cada persona puede cambiar su contraseña con el botón **Cambiar contraseña** (abajo a la derecha). Si alguien la olvida, la administradora borra el usuario y lo vuelve a crear con una contraseña nueva.
+- Firebase bloquea temporalmente los inicios de sesión tras muchos intentos fallidos.
+- Los usuarios con contraseña ven todos los datos, pero la **sincronización de Google Forms** la tiene que hacer una cuenta de Google con acceso a la hoja.
 
 ### 6.2 Qué es público y qué no
 - **Público** (repositorio y web): el código, el escudo, la configuración pública de Firebase y el identificador de la hoja de Google.
@@ -262,7 +273,9 @@ Aparece al iniciar sesión porque la app pide permiso de lectura de hojas de cá
 ### Falta por hacer
 - [ ] **Confirmar que la web carga bien en Safari** después de los últimos cambios (en el navegador de la app de Claude ya funciona).
 - [ ] **Confirmar la ubicación de Firestore** (Firestore → Configuración): debe ser `europe-west1` o otra región europea, por tratarse de datos de salud.
-- [ ] **Añadir los correos del cuerpo técnico** que vayan a usar la web (reglas de Firestore y `firestore.rules`).
+- [x] Acceso con usuario y contraseña programado en la web.
+- [ ] **Activar «Correo electrónico/contraseña» en Firebase, desactivar el registro libre y crear los usuarios del cuerpo técnico.**
+- [ ] **Añadir los correos o usuarios del cuerpo técnico** que vayan a usar la web (reglas de Firestore y `firestore.rules`).
 - [ ] **Probar la sincronización de Google Forms** desde la web nueva (botón «Sincronizar ahora» en Wellness o RPE).
 - [ ] **Decidir qué versión se usa en el día a día.** La versión dentro de Claude y la de GitHub ya **no comparten datos**: lo que se registre en una no aparece en la otra. Recomendado: usar solo la de GitHub.
 - [ ] **Copias de seguridad**: el plan gratuito no las hace automáticamente. Falta añadir a la web un botón «Exportar copia de seguridad» (descarga un archivo con todos los datos) y acordar cada cuánto se hace.
