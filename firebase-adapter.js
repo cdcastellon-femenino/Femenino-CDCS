@@ -69,7 +69,7 @@
     etapaMsg('Comprobando la sesión…');
     var app = M.app.initializeApp(CFG);
     var auth = M.auth.getAuth(app);
-    var fdb = M.fs.initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
+    var fdb = M.fs.initializeFirestore(app, { experimentalForceLongPolling: true });
     M.auth.onAuthStateChanged(auth, function (user) {
       if (!user) {
         etapa = ''; ctx = null; pintaBar(); gate.hidden = false;
