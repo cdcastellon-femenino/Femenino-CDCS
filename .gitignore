@@ -1,0 +1,5 @@
+# Datos de jugadoras (salud, menores): no subir
+datos/
+
+# Sistema
+.DS_Store
