@@ -10,6 +10,10 @@
   var B = 'https://www.gstatic.com/firebasejs/10.12.2/';
   var SCOPE = 'https://www.googleapis.com/auth/spreadsheets.readonly';
   var TOKKEY = 'cf_gtoken';
+  var DOM_USU = '@' + (CFG.projectId || 'castellon') + '.firebaseapp.com'; // los usuarios sin @ se convierten en usuario@<proyecto>.firebaseapp.com
+  function aCorreo(u) { u = String(u || '').trim().toLowerCase(); return u.indexOf('@') >= 0 ? u : u + DOM_USU; }
+  function nombreUsu(e) { e = String(e || ''); return e.slice(-DOM_USU.length) === DOM_USU ? e.slice(0, -DOM_USU.length) : e; }
+  function esPass() { return ctx && ctx.user && ctx.user.providerData.some(function (p) { return p.providerId === 'password'; }) && !ctx.user.providerData.some(function (p) { return p.providerId === 'google.com'; }); }
   var nativeOpen = window.open; // index.html define su propia función open(): guardamos la del navegador
   function conVentana(fn) { window.open = nativeOpen; return fn(); }
   var M = null, ctx = null, resolveReady, readyP = new Promise(function (r) { resolveReady = r; });
@@ -24,7 +28,10 @@
     '#fbGate button.sec{background:#fff;color:#111;margin-top:10px}#fbGate .err{color:#b00020;font-weight:600}' +
     '#fbBar{position:fixed;right:12px;bottom:12px;z-index:9998;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}' +
     '#fbBar button{font-size:13px;padding:8px 12px;min-height:36px}#fbBar button.sec{background:#fff;color:#111}' +
-    '#fbImp{margin-top:14px;text-align:left}#fbImp progress{width:100%}#fbGate[hidden],#fbBar[hidden]{display:none!important}';
+    '#fbImp{margin-top:14px;text-align:left}#fbImp progress{width:100%}#fbGate[hidden],#fbBar[hidden]{display:none!important}' +
+    '#fbForm{display:grid;gap:10px;text-align:left;margin:0 auto 14px;max-width:320px}#fbForm label{font-size:14px;font-weight:600;color:#333}' +
+    '#fbForm input{font:16px system-ui,sans-serif;padding:11px 12px;border:1px solid #999;border-radius:4px;width:100%;box-sizing:border-box}' +
+    '#fbForm button{width:100%}#fbGate .sep{color:#777;font-size:13px;margin:6px 0 10px}#fbGate .lnk{background:none;border:0;color:#111;text-decoration:underline;font-weight:500;padding:6px;min-height:0;cursor:pointer}';
   document.head.appendChild(css);
 
   function el(h) { var d = document.createElement('div'); d.innerHTML = h; return d.firstElementChild; }
@@ -47,13 +54,15 @@
   function pintaBar() {
     if (!ctx) { bar.hidden = true; return; }
     bar.hidden = false; bar.innerHTML = '';
-    if (!getTok()) {
+    if (esPass()) {
+      var cp = document.createElement('button'); cp.className = 'sec'; cp.textContent = 'Cambiar contraseña'; cp.onclick = cambiarPass; bar.appendChild(cp);
+    } else if (!getTok()) {
       var r = document.createElement('button'); r.textContent = 'Renovar acceso a Google Sheets';
       r.title = 'El permiso para leer los formularios dura una hora';
       r.onclick = function () { conVentana(function () { return M.auth.reauthenticateWithPopup(ctx.user, provider()); }).then(guardaCred).catch(function (e) { alertMsg(e); }); };
       bar.appendChild(r);
     }
-    var s = document.createElement('button'); s.className = 'sec'; s.textContent = 'Cerrar sesión (' + (ctx.user.email || '') + ')';
+    var s = document.createElement('button'); s.className = 'sec'; s.textContent = 'Cerrar sesión (' + nombreUsu(ctx.user.email || '') + ')';
     s.onclick = function () { setTok(null); M.auth.signOut(ctx.auth).then(function () { location.reload(); }); };
     bar.appendChild(s);
   }
@@ -73,12 +82,11 @@
     M.auth.onAuthStateChanged(auth, function (user) {
       if (!user) {
         etapa = ''; ctx = null; pintaBar(); gate.hidden = false;
-        msg('Plataforma interna del cuerpo técnico. Entra con tu cuenta de Google autorizada.');
-        btns([['Iniciar sesión con Google', function () { conVentana(function () { return M.auth.signInWithPopup(auth, provider()); }).then(guardaCred).catch(alertMsg); }]]);
+        pantallaLogin(auth);
         return;
       }
       ctx = { auth: auth, fdb: fdb, user: user };
-      etapaMsg('Conectando con la base de datos (' + user.email + ')…');
+      etapaMsg('Conectando con la base de datos (' + nombreUsu(user.email) + ')…');
       // comprobar permiso leyendo un documento
       M.fs.getDoc(M.fs.doc(fdb, 'cfg', 'main')).then(function () {
         etapa = '';
@@ -86,11 +94,60 @@
         gate.hidden = true; pintaBar(); resolveReady();
       }).catch(function (e) {
         etapa = ''; gate.hidden = false;
-        msg('La cuenta ' + user.email + ' no tiene permiso para entrar. Pide que la añadan a la lista de correos autorizados.', true);
+        msg('La cuenta ' + nombreUsu(user.email) + ' no tiene permiso para entrar. Pide que la añadan a la lista de correos autorizados.', true);
         btns([['Entrar con otra cuenta', function () { setTok(null); M.auth.signOut(auth); }, 1]]);
       });
     });
   }).catch(function (e) { msg('No se pudo cargar Firebase: ' + ((e && e.message) || e), true); });
+
+  /* ---------- acceso con usuario y contraseña ---------- */
+  function errTxt(e) {
+    var c = (e && e.code) || '';
+    if (/invalid-credential|wrong-password|user-not-found|invalid-email|invalid-login/.test(c)) return 'Usuario o contraseña incorrectos.';
+    if (/too-many-requests/.test(c)) return 'Demasiados intentos seguidos. Espera unos minutos y vuelve a probar.';
+    if (/user-disabled/.test(c)) return 'Este usuario está desactivado.';
+    if (/operation-not-allowed/.test(c)) return 'El acceso con usuario y contraseña no está activado en Firebase.';
+    if (/network/.test(c)) return 'Sin conexión a internet.';
+    if (/weak-password/.test(c)) return 'La contraseña debe tener al menos 6 caracteres.';
+    if (/requires-recent-login/.test(c)) return 'Por seguridad, cierra sesión, vuelve a entrar y cambia la contraseña enseguida.';
+    return (e && (e.message || c)) || String(e);
+  }
+  function pantallaLogin(auth) {
+    msg('Plataforma interna del cuerpo técnico.');
+    var b = gate.querySelector('#fbBtns'); b.innerHTML = '';
+    var f = el('<form id="fbForm" autocomplete="on"><label for="fbU">Usuario</label><input id="fbU" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>' +
+      '<label for="fbP">Contraseña</label><input id="fbP" name="password" type="password" autocomplete="current-password" required>' +
+      '<button type="submit">Entrar</button><p class="err" id="fbE" role="alert" style="margin:0"></p></form>');
+    f.onsubmit = function (ev) {
+      ev.preventDefault(); var e = f.querySelector('#fbE'), k = f.querySelector('button'); e.textContent = ''; k.disabled = true; k.textContent = 'Entrando…';
+      M.auth.signInWithEmailAndPassword(auth, aCorreo(f.fbU.value), f.fbP.value).catch(function (x) { e.textContent = errTxt(x); k.disabled = false; k.textContent = 'Entrar'; });
+    };
+    b.appendChild(f);
+    var sep = el('<p class="sep">o bien</p>'); b.appendChild(sep);
+    var g = document.createElement('button'); g.className = 'sec'; g.textContent = 'Entrar con Google';
+    g.onclick = function () { conVentana(function () { return M.auth.signInWithPopup(auth, provider()); }).then(guardaCred).catch(alertMsg); };
+    b.appendChild(g);
+    setTimeout(function () { try { f.fbU.focus(); } catch (x) {} }, 50);
+  }
+  function cambiarPass() {
+    gate.hidden = false; msg('Cambiar la contraseña de ' + nombreUsu(ctx.user.email)); var imp = gate.querySelector('#fbImp'); imp.innerHTML = '';
+    var b = gate.querySelector('#fbBtns'); b.innerHTML = '';
+    var f = el('<form id="fbForm"><label for="fbA">Contraseña actual</label><input id="fbA" type="password" autocomplete="current-password" required>' +
+      '<label for="fbN">Nueva contraseña (mínimo 8 caracteres)</label><input id="fbN" type="password" autocomplete="new-password" minlength="8" required>' +
+      '<label for="fbN2">Repite la nueva contraseña</label><input id="fbN2" type="password" autocomplete="new-password" minlength="8" required>' +
+      '<button type="submit">Guardar</button><button type="button" class="sec" id="fbC">Cancelar</button><p class="err" id="fbE" role="alert" style="margin:0"></p></form>');
+    f.querySelector('#fbC').onclick = function () { gate.hidden = true; };
+    f.onsubmit = async function (ev) {
+      ev.preventDefault(); var e = f.querySelector('#fbE'); e.textContent = '';
+      if (f.fbN.value !== f.fbN2.value) { e.textContent = 'Las dos contraseñas nuevas no coinciden.'; return; }
+      try {
+        await M.auth.reauthenticateWithCredential(ctx.user, M.auth.EmailAuthProvider.credential(ctx.user.email, f.fbA.value));
+        await M.auth.updatePassword(ctx.user, f.fbN.value);
+        msg('Contraseña cambiada.'); b.innerHTML = ''; setTimeout(function () { gate.hidden = true; }, 1500);
+      } catch (x) { e.textContent = errTxt(x); }
+    };
+    b.appendChild(f);
+  }
 
   /* ---------- base de datos ---------- */
   function enc(o) { return { j: JSON.stringify(o), mod: new Date().toISOString() }; }
@@ -172,6 +229,7 @@
     callTool: async function (server, tool, input) {
       if (tool !== 'get_values') throw new Error('Herramienta no disponible: ' + tool);
       var t = getTok();
+      if (!t && esPass()) throw { code: 'no_token', message: 'La sincronización con Google Forms la hace una cuenta de Google con acceso a la hoja. Los datos sincronizados se ven igualmente.' };
       if (!t) { pintaBar(); throw { code: 'no_token', message: 'Falta permiso de Google: pulsa «Renovar acceso a Google Sheets» (abajo a la derecha) y vuelve a sincronizar.' }; }
       var r = await oFetch('https://sheets.googleapis.com/v4/spreadsheets/' + encodeURIComponent(input.spreadsheetId) + '/values/' + encodeURIComponent(input.range), { headers: { Authorization: 'Bearer ' + t } });
       if (r.status === 401) { setTok(null); throw { code: 'no_token', message: 'El permiso de Google ha caducado: pulsa «Renovar acceso a Google Sheets» (abajo a la derecha).' }; }

@@ -1,10 +1,12 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Solo pueden leer y escribir las cuentas de Google de esta lista
+    // Solo pueden leer y escribir las cuentas de esta lista.
+    // Cuentas de Google: su correo. Usuarios con contraseña: usuario@femeninocdcs-4e603.firebaseapp.com
     function autorizada() {
       return request.auth != null
-        && request.auth.token.email_verified == true
+        && (request.auth.token.email_verified == true
+            || request.auth.token.firebase.sign_in_provider == 'password')
         && request.auth.token.email.lower() in [
           'meritxellnos@gmail.com'
         ];
