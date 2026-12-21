@@ -60,25 +60,32 @@
   function alertMsg(e) { var t = (e && (e.code || e.message)) || String(e); if (/popup-blocked/.test(t)) t = 'El navegador ha bloqueado la ventana de Google: permite las ventanas emergentes para esta web.'; if (!/popup-closed|cancelled/.test(t)) window.alert(t); }
 
   /* ---------- arranque ---------- */
+  var etapa = 'Descargando Firebase…';
+  setTimeout(function(){ if(!gate.hidden && /…$/.test(etapa)) { msg('Se ha quedado en: ' + etapa + ' Revisa la conexión y vuelve a intentarlo.', true); btns([['Reintentar', function(){ location.reload(); }],['Cerrar sesión', function(){ setTok(null); if(M&&ctx) M.auth.signOut(ctx.auth).then(function(){location.reload();}); else location.reload(); }, 1]]); } }, 25000);
+  function etapaMsg(t){ etapa = t; msg(t); }
+  etapaMsg(etapa);
   Promise.all([import(B + 'firebase-app.js'), import(B + 'firebase-auth.js'), import(B + 'firebase-firestore.js')]).then(function (m) {
     M = { app: m[0], auth: m[1], fs: m[2] };
+    etapaMsg('Comprobando la sesión…');
     var app = M.app.initializeApp(CFG);
     var auth = M.auth.getAuth(app);
-    var fdb = M.fs.getFirestore(app);
+    var fdb = M.fs.initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
     M.auth.onAuthStateChanged(auth, function (user) {
       if (!user) {
-        ctx = null; pintaBar(); gate.hidden = false;
+        etapa = ''; ctx = null; pintaBar(); gate.hidden = false;
         msg('Plataforma interna del cuerpo técnico. Entra con tu cuenta de Google autorizada.');
         btns([['Iniciar sesión con Google', function () { conVentana(function () { return M.auth.signInWithPopup(auth, provider()); }).then(guardaCred).catch(alertMsg); }]]);
         return;
       }
       ctx = { auth: auth, fdb: fdb, user: user };
+      etapaMsg('Conectando con la base de datos (' + user.email + ')…');
       // comprobar permiso leyendo un documento
       M.fs.getDoc(M.fs.doc(fdb, 'cfg', 'main')).then(function () {
+        etapa = '';
         if (/[?&]importar\b/.test(location.search)) { msg('Importar la copia de seguridad a Firebase'); btns([]); importador(); return; }
         gate.hidden = true; pintaBar(); resolveReady();
       }).catch(function (e) {
-        gate.hidden = false;
+        etapa = ''; gate.hidden = false;
         msg('La cuenta ' + user.email + ' no tiene permiso para entrar. Pide que la añadan a la lista de correos autorizados.', true);
         btns([['Entrar con otra cuenta', function () { setTok(null); M.auth.signOut(auth); }, 1]]);
       });
