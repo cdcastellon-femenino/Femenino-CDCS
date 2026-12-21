@@ -24,7 +24,7 @@
     '#fbGate button.sec{background:#fff;color:#111;margin-top:10px}#fbGate .err{color:#b00020;font-weight:600}' +
     '#fbBar{position:fixed;right:12px;bottom:12px;z-index:9998;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}' +
     '#fbBar button{font-size:13px;padding:8px 12px;min-height:36px}#fbBar button.sec{background:#fff;color:#111}' +
-    '#fbImp{margin-top:14px;text-align:left}#fbImp progress{width:100%}';
+    '#fbImp{margin-top:14px;text-align:left}#fbImp progress{width:100%}#fbGate[hidden],#fbBar[hidden]{display:none!important}';
   document.head.appendChild(css);
 
   function el(h) { var d = document.createElement('div'); d.innerHTML = h; return d.firstElementChild; }
