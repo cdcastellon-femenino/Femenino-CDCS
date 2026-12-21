@@ -10,6 +10,8 @@
   var B = 'https://www.gstatic.com/firebasejs/10.12.2/';
   var SCOPE = 'https://www.googleapis.com/auth/spreadsheets.readonly';
   var TOKKEY = 'cf_gtoken';
+  var nativeOpen = window.open; // index.html define su propia función open(): guardamos la del navegador
+  function conVentana(fn) { var o = window.open; window.open = nativeOpen; try { return fn(); } finally { window.open = o; } }
   var M = null, ctx = null, resolveReady, readyP = new Promise(function (r) { resolveReady = r; });
 
   /* ---------- interfaz: pantalla de acceso y botones ---------- */
@@ -48,7 +50,7 @@
     if (!getTok()) {
       var r = document.createElement('button'); r.textContent = 'Renovar acceso a Google Sheets';
       r.title = 'El permiso para leer los formularios dura una hora';
-      r.onclick = function () { M.auth.reauthenticateWithPopup(ctx.user, provider()).then(guardaCred).catch(function (e) { alertMsg(e); }); };
+      r.onclick = function () { conVentana(function () { return M.auth.reauthenticateWithPopup(ctx.user, provider()); }).then(guardaCred).catch(function (e) { alertMsg(e); }); };
       bar.appendChild(r);
     }
     var s = document.createElement('button'); s.className = 'sec'; s.textContent = 'Cerrar sesión (' + (ctx.user.email || '') + ')';
@@ -67,7 +69,7 @@
       if (!user) {
         ctx = null; pintaBar(); gate.hidden = false;
         msg('Plataforma interna del cuerpo técnico. Entra con tu cuenta de Google autorizada.');
-        btns([['Iniciar sesión con Google', function () { M.auth.signInWithPopup(auth, provider()).then(guardaCred).catch(alertMsg); }]]);
+        btns([['Iniciar sesión con Google', function () { conVentana(function () { return M.auth.signInWithPopup(auth, provider()); }).then(guardaCred).catch(alertMsg); }]]);
         return;
       }
       ctx = { auth: auth, fdb: fdb, user: user };
