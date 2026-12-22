@@ -1,0 +1,23 @@
+# Registro de cambios · Castellón Femenino
+
+Todos los cambios de la plataforma, del más reciente al más antiguo. El detalle técnico está en [DOCUMENTACION.md](DOCUMENTACION.md).
+
+## 22/12/2026
+
+- **15:08 · Contraseñas solo para la administradora.** Las cuentas de equipo ya no tienen el botón «Cambiar contraseña»; las contraseñas se cambian solo en Firebase → Authentication → Usuarios.
+- **14:49 · Panel «Control de acceso».** Botón solo para la cuenta de Google de la administradora con tres interruptores (cerrar Femenino A, cerrar Femenino B, cerrar todo) que se aplican al momento, y registro de los últimos 40 accesos de las cuentas de equipo (cuenta, fecha y dispositivo). Reglas de Firestore actualizadas y publicadas (15:04).
+- **14:40 · Icono con el escudo.** La pestaña, los favoritos, la pestaña fijada, el Dock del Mac y la pantalla de inicio del móvil muestran el escudo del CD Castellón.
+- **14:35 · Apartado «Big Data».** Siete secciones para el Femenino A y el B: calidad de los datos, carga y bienestar del equipo (sRPE, monotonía, strain), correlaciones intra-jugadora, perfil individual con z-scores, lesiones y exposición (incidencia por 1.000 h), partidos según actas FFCV (goles por tramos, local/visitante, sistemas, aportación por jugadora) y exportación a CSV para Excel/Power BI.
+- **13:52 · Cuentas de equipo definitivas.** Usuarios `femeninoa` y `femeninob` (también se acepta `femenino-a` / `femenino-b`).
+- **13:21 · Cuentas de equipo.** Cada cuenta ve solo su equipo; el selector A/B se oculta y las reglas de Firestore imponen la separación en el servidor. Sin exportar, importar ni sincronizar Google Forms.
+- **13:16 · Datos de la federación hasta la jornada 13** (Levante D 1–1 Castellón B): clasificación, goleadoras, calendario J14–J30, plantillas y estadísticas de los 16 equipos y estadísticas propias, comprobados con la tabla oficial de goleadoras (20/20).
+- Carpeta local `Documentos/castellon-femenino` sincronizada con el repositorio tras cada cambio.
+
+## 21/12/2026
+
+- **19:04 · Copia de seguridad.** Botón «Exportar copia de seguridad» y mensajes de error más claros al entrar (aportación de otra colaboradora del repositorio).
+- **18:46 · Acceso con usuario y contraseña** además de «Entrar con Google».
+- **18:34 · Documentación técnica** de la base de datos y su integración con la web.
+- **17:40–18:26 · Correcciones de puesta en marcha:** conflicto con la ventana de inicio de sesión de Google, pantalla de carga que no se ocultaba, conexión compatible con Safari y forzado de la versión nueva de los scripts.
+- **16:42–17:18 · Conexión con Firebase.** Base de datos Firestore, inicio de sesión con Google, archivos (PDF y fotos) dentro de Firestore y lectura de Google Sheets. Importación de los datos del Femenino A y B y de 21 PDF.
+- **16:06 · Primera versión en GitHub** de la plataforma Castellón Femenino (Femenino A y B), publicada con GitHub Pages.
