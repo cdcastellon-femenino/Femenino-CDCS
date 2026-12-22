@@ -219,7 +219,7 @@ service cloud.firestore {
         && (request.auth.token.email_verified == true
             || request.auth.token.firebase.sign_in_provider == 'password')
         && request.auth.token.email.lower() in [
-          'meritxellnos@gmail.com'
+          'CORREO_DE_LA_ADMINISTRADORA'
         ];
     }
     match /{document=**} {
@@ -323,7 +323,7 @@ Los datos de la federación son públicos, pero **se guardan solo en Firebase**,
 - [x] Base de datos Firestore creada en modo producción.
 - [x] Inicio de sesión con Google activado y dominio de GitHub Pages autorizado.
 - [x] App web registrada y configuración pública en `firebase-config.js`.
-- [x] Reglas de seguridad publicadas (acceso solo para `meritxellnos@gmail.com`).
+- [x] Reglas de seguridad publicadas (acceso solo para la cuenta de Google de la administradora).
 - [x] Adaptador que conecta la web con Firestore, archivos y Google Sheets.
 - [x] Importación completa de los datos del Femenino A y del Femenino B, incluidos los 21 PDF.
 - [x] Comprobado en el navegador: carga de los datos («Datos sincronizados», plantilla del Femenino B) y apertura de los PDF.

@@ -2,11 +2,13 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     // Administradoras (cuenta de Google): acceso a todo
+    // En el repositorio público el correo está sustituido por CORREO_DE_LA_ADMINISTRADORA.
+    // Las reglas publicadas en Firebase llevan el correo real: no publiques este archivo tal cual.
     function esAdmin() {
       return request.auth != null
         && request.auth.token.email_verified == true
         && request.auth.token.email.lower() in [
-          'meritxellnos@gmail.com'
+          'CORREO_DE_LA_ADMINISTRADORA'
         ];
     }
     // Cuentas de equipo (usuario y contraseña)
