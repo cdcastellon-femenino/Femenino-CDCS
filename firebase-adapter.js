@@ -60,7 +60,7 @@
     if (!ctx) { bar.hidden = true; return; }
     bar.hidden = false; bar.innerHTML = '';
     if (esPass()) {
-      var cp = document.createElement('button'); cp.className = 'sec'; cp.textContent = 'Cambiar contraseña'; cp.onclick = cambiarPass; bar.appendChild(cp);
+      // las cuentas de equipo no pueden cambiar su contraseña desde la web: solo la administradora, en Firebase
     } else if (!getTok()) {
       var r = document.createElement('button'); r.textContent = 'Renovar acceso a Google Sheets';
       r.title = 'El permiso para leer los formularios dura una hora';

@@ -239,7 +239,7 @@ Además de «Entrar con Google», la pantalla de acceso tiene **Usuario** y **Co
 - Las cuentas **solo las crea la administradora** en Firebase → Authentication → Usuarios → Agregar usuario. El registro libre está desactivado.
 - Un usuario sin «@» (por ejemplo `fisio`) se guarda en Firebase como `fisio@femeninocdcs-4e603.firebaseapp.com`. En la web basta con escribir `fisio`.
 - Para que pueda ver datos, ese correo completo tiene que estar también en la lista de las reglas de Firestore.
-- Cada persona puede cambiar su contraseña con el botón **Cambiar contraseña** (abajo a la derecha). Si alguien la olvida, la administradora borra el usuario y lo vuelve a crear con una contraseña nueva.
+- Las contraseñas **solo las cambia la administradora**, en Firebase → Authentication → Usuarios (o borrando y volviendo a crear la cuenta). La web no muestra ninguna opción para cambiarlas.
 - Firebase bloquea temporalmente los inicios de sesión tras muchos intentos fallidos.
 - Los usuarios con contraseña ven todos los datos, pero la **sincronización de Google Forms** la tiene que hacer una cuenta de Google con acceso a la hoja.
 
@@ -254,7 +254,7 @@ Para no compartir la cuenta de Google de la administradora hay dos cuentas de eq
 - Al entrar con una cuenta de equipo, la web abre directamente su equipo y oculta el selector Femenino A / B.
 - Las reglas de Firestore imponen la misma separación en el servidor: aunque alguien manipule la web, la cuenta del A no puede leer datos del B ni al revés.
 - Las cuentas de equipo no ven el botón «Exportar copia de seguridad» ni pueden importar datos, y no sincronizan Google Forms (eso lo hace la administradora).
-- Las contraseñas **no** se guardan en el repositorio. Si una contraseña circula de más, se cambia con «Cambiar contraseña» (dentro de la web) o en Firebase → Authentication → Usuarios.
+- Las contraseñas **no** se guardan en el repositorio. Si una contraseña circula de más, la administradora la cambia en Firebase → Authentication → Usuarios.
 
 ### 6.1 quater Control de acceso (solo administradora)
 Con la cuenta de Google de la administradora aparece abajo a la derecha el botón **Control de acceso**:
