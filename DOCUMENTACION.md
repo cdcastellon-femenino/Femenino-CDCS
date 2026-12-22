@@ -1,6 +1,6 @@
 # Castellón Femenino · Documentación técnica de la base de datos y su integración con la web
 
-Última actualización: 21/12/2026
+Última actualización: 22/12/2026
 
 Este documento explica cómo está montada la plataforma **Castellón Femenino** (Femenino A y Femenino B): dónde vive la web, dónde se guardan los datos, cómo se conectan, cómo se protege el acceso y qué queda pendiente.
 
@@ -263,6 +263,19 @@ Aparece al iniciar sesión porque la app pide permiso de lectura de hojas de cá
 
 ---
 
+## 8 bis. Cómo se actualizan los datos de la federación
+
+La FFCV no permite consultar sus datos desde otra web, así que la actualización la hace Claude desde el navegador del Mac:
+
+1. Se descargan de la web de la FFCV los resultados de las jornadas 1 a 30, las actas de todos los partidos jugados y la tabla de goleadoras.
+2. En la propia web de la plataforma (con la sesión iniciada) se recalculan los tres documentos de la colección `riv`:
+   - `riv/liga`: resultados, clasificación (calculada a partir de los resultados), calendario con fecha y campo, y las 10 máximas goleadoras.
+   - `riv/plantillas`: jugadoras de cada equipo con partidos, minutos, goles, tarjetas, posición habitual, probabilidad de ser titular e historial jornada a jornada.
+   - `riv/propias`: detalle de cada partido del Castellón B (once, banquillo, cambios, goles, tarjetas).
+3. Antes de guardar se comprueba que el resultado es idéntico al calculado por separado y que las goleadoras coinciden con la tabla oficial.
+
+Los datos de la federación son públicos, pero **se guardan solo en Firebase**, igual que el resto: el repositorio no contiene datos.
+
 ## 9. Estado: qué está hecho y qué falta
 
 ### Hecho
@@ -277,6 +290,8 @@ Aparece al iniciar sesión porque la app pide permiso de lectura de hojas de cá
 - [x] Importación completa de los datos del Femenino A y del Femenino B, incluidos los 21 PDF.
 - [x] Comprobado en el navegador: carga de los datos («Datos sincronizados», plantilla del Femenino B) y apertura de los PDF.
 - [x] Corregidos los fallos de inicio de sesión, de la pantalla de carga y de la caché.
+- [x] **22/12/2026 · Datos de la federación (FFCV) actualizados hasta la jornada 13** (Levante D 1–1 Castellón B): clasificación, goleadoras, calendario de las jornadas 14–30 (18 partidos con fecha o campo nuevos), plantillas y estadísticas de los 16 equipos y estadísticas propias. Comprobado con la tabla oficial de goleadoras de la FFCV (20 de 20 coinciden en goles, penaltis y partidos jugados).
+- [x] 22/12/2026 · Carpeta local del portátil (`Documentos/castellon-femenino`) sincronizada con la última versión del repositorio.
 
 ### Falta por hacer
 - [ ] **Confirmar que la web carga bien en Safari** después de los últimos cambios (en el navegador de la app de Claude ya funciona).
@@ -284,7 +299,8 @@ Aparece al iniciar sesión porque la app pide permiso de lectura de hojas de cá
 - [x] Acceso con usuario y contraseña programado en la web.
 - [ ] **Activar «Correo electrónico/contraseña» en Firebase, desactivar el registro libre y crear los usuarios del cuerpo técnico.**
 - [ ] **Añadir los correos o usuarios del cuerpo técnico** que vayan a usar la web (reglas de Firestore y `firestore.rules`).
-- [ ] **Probar la sincronización de Google Forms** desde la web nueva (botón «Sincronizar ahora» en Wellness o RPE).
+- [ ] **Probar la sincronización de Google Forms** desde la web nueva: pulsar «Renovar acceso a Google Sheets» y luego «Sincronizar ahora» en Wellness o RPE. Ese paso lo tiene que hacer una persona: el navegador no deja abrir la ventana de permiso de Google de forma automática.
+- [ ] **Wellness**: hay un nombre en el formulario, «T. JUEGO», sin asignar a ninguna jugadora (aviso en la sección Wellness).
 - [ ] **Decidir qué versión se usa en el día a día.** La versión dentro de Claude y la de GitHub ya **no comparten datos**: lo que se registre en una no aparece en la otra. Recomendado: usar solo la de GitHub.
 - [x] Botón **Exportar copia de seguridad** en la web (apartado 4.2 bis).
 - [ ] **Copias de seguridad**: el plan gratuito no las hace automáticamente. Falta acordar quién descarga la copia, cada cuánto (recomendado: una vez por semana) y dónde se guarda.
