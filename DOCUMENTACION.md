@@ -227,6 +227,19 @@ Además de «Entrar con Google», la pantalla de acceso tiene **Usuario** y **Co
 - Firebase bloquea temporalmente los inicios de sesión tras muchos intentos fallidos.
 - Los usuarios con contraseña ven todos los datos, pero la **sincronización de Google Forms** la tiene que hacer una cuenta de Google con acceso a la hoja.
 
+### 6.1 ter Cuentas de equipo (Femenino A y Femenino B)
+Para no compartir la cuenta de Google de la administradora hay dos cuentas de equipo con usuario y contraseña:
+
+| Usuario (en la web) | Correo en Firebase | Ve |
+|---|---|---|
+| `femenino-a` | `femenino-a@femeninocdcs-4e603.firebaseapp.com` | Solo el Femenino A (colecciones `a_…`) y sus archivos |
+| `femenino-b` | `femenino-b@femeninocdcs-4e603.firebaseapp.com` | Solo el Femenino B y sus archivos |
+
+- Al entrar con una cuenta de equipo, la web abre directamente su equipo y oculta el selector Femenino A / B.
+- Las reglas de Firestore imponen la misma separación en el servidor: aunque alguien manipule la web, la cuenta del A no puede leer datos del B ni al revés.
+- Las cuentas de equipo no ven el botón «Exportar copia de seguridad» ni pueden importar datos, y no sincronizan Google Forms (eso lo hace la administradora).
+- Las contraseñas **no** se guardan en el repositorio. Si una contraseña circula de más, se cambia con «Cambiar contraseña» (dentro de la web) o en Firebase → Authentication → Usuarios.
+
 ### 6.2 Qué es público y qué no
 - **Público** (repositorio y web): el código, el escudo, la configuración pública de Firebase y el identificador de la hoja de Google.
 - **No público**: todos los datos de jugadoras y los PDF (en Firestore, protegidos por las reglas) y la copia de seguridad local (`datos/`, excluida por `.gitignore`).
@@ -297,7 +310,8 @@ Los datos de la federación son públicos, pero **se guardan solo en Firebase**,
 - [ ] **Confirmar que la web carga bien en Safari** después de los últimos cambios (en el navegador de la app de Claude ya funciona).
 - [ ] **Confirmar la ubicación de Firestore** (Firestore → Configuración): debe ser `europe-west1` o otra región europea, por tratarse de datos de salud.
 - [x] Acceso con usuario y contraseña programado en la web.
-- [ ] **Activar «Correo electrónico/contraseña» en Firebase, desactivar el registro libre y crear los usuarios del cuerpo técnico.**
+- [x] Cuentas de equipo `femenino-a` y `femenino-b` programadas en la web y en las reglas (apartado 6.1 ter).
+- [ ] **Activar «Correo electrónico/contraseña» en Firebase, desactivar el registro libre, crear las cuentas `femenino-a` y `femenino-b` y publicar las reglas nuevas de `firestore.rules`.**
 - [ ] **Añadir los correos o usuarios del cuerpo técnico** que vayan a usar la web (reglas de Firestore y `firestore.rules`).
 - [ ] **Probar la sincronización de Google Forms** desde la web nueva: pulsar «Renovar acceso a Google Sheets» y luego «Sincronizar ahora» en Wellness o RPE. Ese paso lo tiene que hacer una persona: el navegador no deja abrir la ventana de permiso de Google de forma automática.
 - [ ] **Wellness**: hay un nombre en el formulario, «T. JUEGO», sin asignar a ninguna jugadora (aviso en la sección Wellness).

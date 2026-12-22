@@ -1,18 +1,33 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Solo pueden leer y escribir las cuentas de esta lista.
-    // Cuentas de Google: su correo. Usuarios con contraseña: usuario@femeninocdcs-4e603.firebaseapp.com
-    function autorizada() {
+    // Administradoras (cuenta de Google): acceso a todo
+    function esAdmin() {
       return request.auth != null
-        && (request.auth.token.email_verified == true
-            || request.auth.token.firebase.sign_in_provider == 'password')
+        && request.auth.token.email_verified == true
         && request.auth.token.email.lower() in [
           'meritxellnos@gmail.com'
         ];
     }
+    // Cuentas de equipo (usuario y contraseña)
+    function cuenta() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider == 'password'
+        ? request.auth.token.email.lower() : '';
+    }
+    function equipoA() { return cuenta() == 'femenino-a@femeninocdcs-4e603.firebaseapp.com'; }
+    function equipoB() { return cuenta() == 'femenino-b@femeninocdcs-4e603.firebaseapp.com'; }
+
     match /{document=**} {
-      allow read, write: if autorizada();
+      allow read, write: if esAdmin();
+    }
+    // Archivos (PDF y fotos): los dos equipos
+    match /blobs/{resto=**} {
+      allow read, write: if equipoA() || equipoB();
+    }
+    // Femenino A: colecciones que empiezan por a_ · Femenino B: el resto
+    match /{coleccion}/{doc} {
+      allow read, write: if (equipoA() && coleccion.matches('a_.*'))
+                         || (equipoB() && !coleccion.matches('a_.*') && coleccion != 'blobs');
     }
   }
 }

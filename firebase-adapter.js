@@ -13,6 +13,10 @@
   var DOM_USU = '@' + (CFG.projectId || 'castellon') + '.firebaseapp.com'; // los usuarios sin @ se convierten en usuario@<proyecto>.firebaseapp.com
   function aCorreo(u) { u = String(u || '').trim().toLowerCase(); return u.indexOf('@') >= 0 ? u : u + DOM_USU; }
   function nombreUsu(e) { e = String(e || ''); return e.slice(-DOM_USU.length) === DOM_USU ? e.slice(0, -DOM_USU.length) : e; }
+  // Cuentas de equipo: solo ven su equipo (las reglas de Firestore también lo imponen)
+  var CUENTAS_EQUIPO = { 'femenino-a': 'A', 'femenino-b': 'B' };
+  function equipoCuenta() { return ctx && ctx.user ? (CUENTAS_EQUIPO[nombreUsu(ctx.user.email)] || null) : null; }
+  function eqActual() { try { var q = new URLSearchParams(location.search).get('eq'); if (q === 'A' || q === 'B') return q; return localStorage.getItem('cf_eq') === 'A' ? 'A' : 'B'; } catch (e) { return 'B'; } }
   function esPass() { return ctx && ctx.user && ctx.user.providerData.some(function (p) { return p.providerId === 'password'; }) && !ctx.user.providerData.some(function (p) { return p.providerId === 'google.com'; }); }
   var nativeOpen = window.open; // index.html define su propia función open(): guardamos la del navegador
   function conVentana(fn) { window.open = nativeOpen; return fn(); }
@@ -28,7 +32,7 @@
     '#fbGate button.sec{background:#fff;color:#111;margin-top:10px}#fbGate .err{color:#b00020;font-weight:600}' +
     '#fbBar{position:fixed;right:12px;bottom:12px;z-index:9998;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}' +
     '#fbBar button{font-size:13px;padding:8px 12px;min-height:36px}#fbBar button.sec{background:#fff;color:#111}' +
-    '#fbImp{margin-top:14px;text-align:left}#fbImp progress{width:100%}#fbGate[hidden],#fbBar[hidden]{display:none!important}' +
+    '#fbImp{margin-top:14px;text-align:left}#fbImp progress{width:100%}#fbGate[hidden],#fbBar[hidden]{display:none!important}.fbEqFijo .eqsw{display:none!important}' +
     '#fbForm{display:grid;gap:10px;text-align:left;margin:0 auto 14px;max-width:320px}#fbForm label{font-size:14px;font-weight:600;color:#333}' +
     '#fbForm input{font:16px system-ui,sans-serif;padding:11px 12px;border:1px solid #999;border-radius:4px;width:100%;box-sizing:border-box}' +
     '#fbForm button{width:100%}#fbGate .sep{color:#777;font-size:13px;margin:6px 0 10px}#fbGate .lnk{background:none;border:0;color:#111;text-decoration:underline;font-weight:500;padding:6px;min-height:0;cursor:pointer}';
@@ -62,10 +66,12 @@
       r.onclick = function () { conVentana(function () { return M.auth.reauthenticateWithPopup(ctx.user, provider()); }).then(guardaCred).catch(function (e) { alertMsg(e); }); };
       bar.appendChild(r);
     }
+    if (!equipoCuenta()) {
     var x = document.createElement('button'); x.className = 'sec'; x.textContent = 'Exportar copia de seguridad';
     x.title = 'Descarga un archivo con todos los datos y archivos del Femenino A y del Femenino B' + (ultimaCopia() ? ' · Última copia en este navegador: ' + ultimaCopia() : '');
     x.onclick = function () { exportar(x); };
     bar.appendChild(x);
+    }
     var s = document.createElement('button'); s.className = 'sec'; s.textContent = 'Cerrar sesión (' + nombreUsu(ctx.user.email || '') + ')';
     s.onclick = function () { setTok(null); M.auth.signOut(ctx.auth).then(function () { location.reload(); }); };
     bar.appendChild(s);
@@ -98,9 +104,16 @@
       }
       ctx = { auth: auth, fdb: fdb, user: user };
       etapaMsg('Conectando con la base de datos (' + nombreUsu(user.email) + ')…');
+      // cuenta de equipo: forzar su equipo y ocultar el selector
+      var eqC = equipoCuenta();
+      if (eqC) {
+        document.documentElement.classList.add('fbEqFijo');
+        if (eqActual() !== eqC) { try { localStorage.setItem('cf_eq', eqC); } catch (e) {} var u = new URL(location.href); u.searchParams.set('eq', eqC); location.replace(u.toString()); return; }
+      }
       // comprobar permiso leyendo un documento
-      M.fs.getDoc(M.fs.doc(fdb, 'cfg', 'main')).then(function () {
+      M.fs.getDoc(eqC === 'A' ? M.fs.doc(fdb, 'a_cfg', 'main') : M.fs.doc(fdb, 'cfg', 'main')).then(function () {
         finEtapa();
+        if (eqC && /[?&]importar\b/.test(location.search)) { gate.hidden = true; pintaBar(); resolveReady(); return; }
         if (/[?&]importar\b/.test(location.search)) { msg('Importar la copia de seguridad a Firebase'); btns([]); importador(); return; }
         gate.hidden = true; pintaBar(); resolveReady();
       }).catch(function (e) {
