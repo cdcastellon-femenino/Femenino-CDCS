@@ -232,8 +232,8 @@ Para no compartir la cuenta de Google de la administradora hay dos cuentas de eq
 
 | Usuario (en la web) | Correo en Firebase | Ve |
 |---|---|---|
-| `femenino-a` | `femenino-a@femeninocdcs-4e603.firebaseapp.com` | Solo el Femenino A (colecciones `a_…`) y sus archivos |
-| `femenino-b` | `femenino-b@femeninocdcs-4e603.firebaseapp.com` | Solo el Femenino B y sus archivos |
+| `femeninoa` (también vale `femenino-a`) | `femeninoa@femeninocdcs-4e603.firebaseapp.com` | Solo el Femenino A (colecciones `a_…`) y sus archivos |
+| `femeninob` (también vale `femenino-b`) | `femeninob@femeninocdcs-4e603.firebaseapp.com` | Solo el Femenino B y sus archivos |
 
 - Al entrar con una cuenta de equipo, la web abre directamente su equipo y oculta el selector Femenino A / B.
 - Las reglas de Firestore imponen la misma separación en el servidor: aunque alguien manipule la web, la cuenta del A no puede leer datos del B ni al revés.
@@ -311,7 +311,7 @@ Los datos de la federación son públicos, pero **se guardan solo en Firebase**,
 - [ ] **Confirmar la ubicación de Firestore** (Firestore → Configuración): debe ser `europe-west1` o otra región europea, por tratarse de datos de salud.
 - [x] Acceso con usuario y contraseña programado en la web.
 - [x] Cuentas de equipo `femenino-a` y `femenino-b` programadas en la web y en las reglas (apartado 6.1 ter).
-- [ ] **Activar «Correo electrónico/contraseña» en Firebase, desactivar el registro libre, crear las cuentas `femenino-a` y `femenino-b` y publicar las reglas nuevas de `firestore.rules`.**
+- [ ] **Activar «Correo electrónico/contraseña» en Firebase, desactivar el registro libre, crear las cuentas `femeninoa` y `femeninob` y publicar las reglas nuevas de `firestore.rules`.**
 - [ ] **Añadir los correos o usuarios del cuerpo técnico** que vayan a usar la web (reglas de Firestore y `firestore.rules`).
 - [ ] **Probar la sincronización de Google Forms** desde la web nueva: pulsar «Renovar acceso a Google Sheets» y luego «Sincronizar ahora» en Wellness o RPE. Ese paso lo tiene que hacer una persona: el navegador no deja abrir la ventana de permiso de Google de forma automática.
 - [ ] **Wellness**: hay un nombre en el formulario, «T. JUEGO», sin asignar a ninguna jugadora (aviso en la sección Wellness).

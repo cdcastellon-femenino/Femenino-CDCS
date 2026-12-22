@@ -11,10 +11,10 @@
   var SCOPE = 'https://www.googleapis.com/auth/spreadsheets.readonly';
   var TOKKEY = 'cf_gtoken';
   var DOM_USU = '@' + (CFG.projectId || 'castellon') + '.firebaseapp.com'; // los usuarios sin @ se convierten en usuario@<proyecto>.firebaseapp.com
-  function aCorreo(u) { u = String(u || '').trim().toLowerCase(); return u.indexOf('@') >= 0 ? u : u + DOM_USU; }
+  function aCorreo(u) { u = String(u || '').trim().toLowerCase(); if (/^femenino[-\s]?[ab]$/.test(u)) u = u.replace(/[-\s]/g, ''); return u.indexOf('@') >= 0 ? u : u + DOM_USU; }
   function nombreUsu(e) { e = String(e || ''); return e.slice(-DOM_USU.length) === DOM_USU ? e.slice(0, -DOM_USU.length) : e; }
   // Cuentas de equipo: solo ven su equipo (las reglas de Firestore también lo imponen)
-  var CUENTAS_EQUIPO = { 'femenino-a': 'A', 'femenino-b': 'B' };
+  var CUENTAS_EQUIPO = { 'femeninoa': 'A', 'femeninob': 'B', 'femenino-a': 'A', 'femenino-b': 'B' };
   function equipoCuenta() { return ctx && ctx.user ? (CUENTAS_EQUIPO[nombreUsu(ctx.user.email)] || null) : null; }
   function eqActual() { try { var q = new URLSearchParams(location.search).get('eq'); if (q === 'A' || q === 'B') return q; return localStorage.getItem('cf_eq') === 'A' ? 'A' : 'B'; } catch (e) { return 'B'; } }
   function esPass() { return ctx && ctx.user && ctx.user.providerData.some(function (p) { return p.providerId === 'password'; }) && !ctx.user.providerData.some(function (p) { return p.providerId === 'google.com'; }); }

@@ -14,8 +14,8 @@ service cloud.firestore {
       return request.auth != null && request.auth.token.firebase.sign_in_provider == 'password'
         ? request.auth.token.email.lower() : '';
     }
-    function equipoA() { return cuenta() == 'femenino-a@femeninocdcs-4e603.firebaseapp.com'; }
-    function equipoB() { return cuenta() == 'femenino-b@femeninocdcs-4e603.firebaseapp.com'; }
+    function equipoA() { return cuenta() == 'femeninoa@femeninocdcs-4e603.firebaseapp.com'; }
+    function equipoB() { return cuenta() == 'femeninob@femeninocdcs-4e603.firebaseapp.com'; }
 
     match /{document=**} {
       allow read, write: if esAdmin();
