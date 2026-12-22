@@ -14,11 +14,28 @@ service cloud.firestore {
       return request.auth != null && request.auth.token.firebase.sign_in_provider == 'password'
         ? request.auth.token.email.lower() : '';
     }
-    function equipoA() { return cuenta() == 'femeninoa@femeninocdcs-4e603.firebaseapp.com'; }
-    function equipoB() { return cuenta() == 'femeninob@femeninocdcs-4e603.firebaseapp.com'; }
+    // Interruptores del panel «Control de acceso» (documento control/acceso)
+    function ctrl() { return /databases/$(database)/documents/control/acceso; }
+    function abierto(k) {
+      return !exists(ctrl())
+        || (get(ctrl()).data.get('todo', false) == false && get(ctrl()).data.get(k, false) == false);
+    }
+    function esEquipo() {
+      return cuenta() in ['femeninoa@femeninocdcs-4e603.firebaseapp.com', 'femeninob@femeninocdcs-4e603.firebaseapp.com'];
+    }
+    function equipoA() { return cuenta() == 'femeninoa@femeninocdcs-4e603.firebaseapp.com' && abierto('cerradoA'); }
+    function equipoB() { return cuenta() == 'femeninob@femeninocdcs-4e603.firebaseapp.com' && abierto('cerradoB'); }
 
     match /{document=**} {
       allow read, write: if esAdmin();
+    }
+    // Las cuentas de equipo pueden leer si el acceso está abierto (solo lectura)
+    match /control/acceso {
+      allow read: if esEquipo();
+    }
+    // Registro de accesos: las cuentas de equipo solo pueden añadir su propia entrada
+    match /accesos/{id} {
+      allow create: if (equipoA() || equipoB()) && request.resource.data.cuenta == cuenta();
     }
     // Archivos (PDF y fotos): los dos equipos
     match /blobs/{resto=**} {
@@ -27,7 +44,8 @@ service cloud.firestore {
     // Femenino A: colecciones que empiezan por a_ · Femenino B: el resto
     match /{coleccion}/{doc} {
       allow read, write: if (equipoA() && coleccion.matches('a_.*'))
-                         || (equipoB() && !coleccion.matches('a_.*') && coleccion != 'blobs');
+                         || (equipoB() && !coleccion.matches('a_.*')
+                             && !(coleccion in ['blobs', 'control', 'accesos']));
     }
   }
 }

@@ -14,6 +14,7 @@
   function aCorreo(u) { u = String(u || '').trim().toLowerCase(); if (/^femenino[-\s]?[ab]$/.test(u)) u = u.replace(/[-\s]/g, ''); return u.indexOf('@') >= 0 ? u : u + DOM_USU; }
   function nombreUsu(e) { e = String(e || ''); return e.slice(-DOM_USU.length) === DOM_USU ? e.slice(0, -DOM_USU.length) : e; }
   // Cuentas de equipo: solo ven su equipo (las reglas de Firestore también lo imponen)
+  function esAdminCta() { return ctx && ctx.user && !esPass() && !equipoCuenta(); }
   var CUENTAS_EQUIPO = { 'femeninoa': 'A', 'femeninob': 'B', 'femenino-a': 'A', 'femenino-b': 'B' };
   function equipoCuenta() { return ctx && ctx.user ? (CUENTAS_EQUIPO[nombreUsu(ctx.user.email)] || null) : null; }
   function eqActual() { try { var q = new URLSearchParams(location.search).get('eq'); if (q === 'A' || q === 'B') return q; return localStorage.getItem('cf_eq') === 'A' ? 'A' : 'B'; } catch (e) { return 'B'; } }
@@ -66,6 +67,7 @@
       r.onclick = function () { conVentana(function () { return M.auth.reauthenticateWithPopup(ctx.user, provider()); }).then(guardaCred).catch(function (e) { alertMsg(e); }); };
       bar.appendChild(r);
     }
+    if (esAdminCta()) { var cb = document.createElement('button'); cb.className = 'sec'; cb.textContent = 'Control de acceso'; cb.onclick = panelControl; bar.appendChild(cb); }
     if (!equipoCuenta()) {
     var x = document.createElement('button'); x.className = 'sec'; x.textContent = 'Exportar copia de seguridad';
     x.title = 'Descarga un archivo con todos los datos y archivos del Femenino A y del Femenino B' + (ultimaCopia() ? ' · Última copia en este navegador: ' + ultimaCopia() : '');
@@ -111,13 +113,20 @@
         if (eqActual() !== eqC) { try { localStorage.setItem('cf_eq', eqC); } catch (e) {} var u = new URL(location.href); u.searchParams.set('eq', eqC); location.replace(u.toString()); return; }
       }
       // comprobar permiso leyendo un documento
-      M.fs.getDoc(eqC === 'A' ? M.fs.doc(fdb, 'a_cfg', 'main') : M.fs.doc(fdb, 'cfg', 'main')).then(function () {
+      (eqC ? M.fs.getDoc(M.fs.doc(fdb, 'control', 'acceso')).then(function (c) {
+        var d = c.exists() ? c.data() : {};
+        if (d.todo || d['cerrado' + eqC]) { var er = new Error('cerrado'); er.code = 'acceso-cerrado'; throw er; }
+      }) : Promise.resolve()).then(function () {
+        return M.fs.getDoc(eqC === 'A' ? M.fs.doc(fdb, 'a_cfg', 'main') : M.fs.doc(fdb, 'cfg', 'main'));
+      }).then(function () {
         finEtapa();
+        if (eqC) registrarAcceso();
         if (eqC && /[?&]importar\b/.test(location.search)) { gate.hidden = true; pintaBar(); resolveReady(); return; }
         if (/[?&]importar\b/.test(location.search)) { msg('Importar la copia de seguridad a Firebase'); btns([]); importador(); return; }
         gate.hidden = true; pintaBar(); resolveReady();
       }).catch(function (e) {
         finEtapa(); gate.hidden = false;
+        if (e && e.code === 'acceso-cerrado') { msg('El acceso a la plataforma está cerrado temporalmente por la administradora.', true); btns([['Cerrar sesión', function () { M.auth.signOut(auth); }, 1]]); return; }
         if (e && e.code === 'permission-denied') {
           msg('La cuenta ' + nombreUsu(user.email) + ' no tiene permiso para entrar. Pide que la añadan a la lista de correos autorizados.', true);
           btns([['Entrar con otra cuenta', function () { setTok(null); M.auth.signOut(auth); }, 1]]);
@@ -129,6 +138,39 @@
       });
     });
   }).catch(function (e) { finEtapa(); msg('No se pudo cargar Firebase: ' + ((e && e.message) || e), true); btns([['Reintentar', function () { location.reload(); }]]); });
+
+  /* ---------- control de acceso (solo administradora) ---------- */
+  function registrarAcceso() {
+    try { if (sessionStorage.getItem('cf_acc') === ctx.user.uid) return; sessionStorage.setItem('cf_acc', ctx.user.uid); } catch (e) {}
+    M.fs.addDoc(M.fs.collection(ctx.fdb, 'accesos'), { cuenta: String(ctx.user.email || '').toLowerCase(), fecha: M.fs.serverTimestamp(), navegador: String(navigator.userAgent || '').slice(0, 160) }).catch(function () {});
+  }
+  function navCorto(ua) { ua = ua || ''; var so = /iPhone|iPad/.test(ua) ? 'iPhone/iPad' : /Android/.test(ua) ? 'Android' : /Mac OS X/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : 'Otro';
+    var nv = /Edg\//.test(ua) ? 'Edge' : /Chrome\//.test(ua) ? 'Chrome' : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : ''; return so + (nv ? ' · ' + nv : ''); }
+  async function panelControl() {
+    gate.hidden = false; gate.querySelector('#fbImp').innerHTML = ''; msg('Control de acceso');
+    var b = gate.querySelector('#fbBtns'); b.innerHTML = '<p class="sep">Cargando…</p>';
+    var ref = M.fs.doc(ctx.fdb, 'control', 'acceso'); var d = {};
+    try { var c = await M.fs.getDoc(ref); d = c.exists() ? c.data() : {}; } catch (e) { b.innerHTML = '<p class="err">' + errTxt(e) + '</p>'; return; }
+    var accs = [];
+    try { var q = await M.fs.getDocs(M.fs.query(M.fs.collection(ctx.fdb, 'accesos'), M.fs.orderBy('fecha', 'desc'), M.fs.limit(40))); accs = q.docs.map(function (x) { return x.data(); }); } catch (e) {}
+    var est = function (cerr) { return cerr ? '<b style="color:#b00020">Cerrado</b>' : '<b style="color:#2e7d32">Abierto</b>'; };
+    var fila = function (k, t) { return '<label style="display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #ddd;font-weight:500"><span>' + t + ' · ' + est(d[k]) + '</span><input type="checkbox" data-k="' + k + '" ' + (d[k] ? 'checked' : '') + ' style="width:22px;height:22px"></label>'; };
+    var lista = accs.length ? accs.map(function (a) { var f = a.fecha && a.fecha.toDate ? a.fecha.toDate() : null; return '<tr><td>' + nombreUsu(a.cuenta) + '</td><td>' + (f ? f.toLocaleString('es-ES', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—') + '</td><td>' + navCorto(a.navegador) + '</td></tr>'; }).join('') : '<tr><td colspan="3">Todavía no ha entrado ninguna cuenta de equipo.</td></tr>';
+    b.innerHTML = '';
+    var f = el('<form id="fbForm"><p class="small" style="margin:0;color:#555">Marca la casilla para <b>cerrar</b> el acceso. El cambio es inmediato: quien esté dentro deja de ver los datos en ese momento. Tu cuenta de Google siempre puede entrar.</p>' +
+      fila('cerradoA', 'Femenino A (femeninoa)') + fila('cerradoB', 'Femenino B (femeninob)') + fila('todo', '<b>Cerrar todo</b> (solo entras tú)') +
+      '<button type="submit">Guardar</button><button type="button" class="sec" id="fbC">Volver</button><p class="err" id="fbE" role="alert" style="margin:0"></p>' +
+      '<h3 style="margin:18px 0 6px;font-size:16px">Últimos accesos de las cuentas de equipo</h3><div style="max-height:260px;overflow:auto"><table style="width:100%;font-size:13px;border-collapse:collapse"><thead><tr><th style="text-align:left">Cuenta</th><th style="text-align:left">Fecha</th><th style="text-align:left">Dispositivo</th></tr></thead><tbody>' + lista + '</tbody></table></div></form>');
+    f.querySelector('#fbC').onclick = function () { gate.hidden = true; };
+    f.onsubmit = async function (ev) {
+      ev.preventDefault(); var e = f.querySelector('#fbE'); e.textContent = '';
+      var nd = { mod: new Date().toISOString() };
+      f.querySelectorAll('input[data-k]').forEach(function (i) { nd[i.dataset.k] = i.checked; });
+      try { await M.fs.setDoc(ref, nd); e.style.color = '#2e7d32'; e.textContent = 'Guardado. ' + (nd.todo ? 'Acceso cerrado para todas las cuentas de equipo.' : 'Femenino A ' + (nd.cerradoA ? 'cerrado' : 'abierto') + ' · Femenino B ' + (nd.cerradoB ? 'cerrado' : 'abierto') + '.'); d = nd; }
+      catch (x) { e.style.color = ''; e.textContent = errTxt(x); }
+    };
+    b.appendChild(f);
+  }
 
   /* ---------- acceso con usuario y contraseña ---------- */
   function errTxt(e) {

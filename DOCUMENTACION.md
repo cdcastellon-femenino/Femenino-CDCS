@@ -256,6 +256,15 @@ Para no compartir la cuenta de Google de la administradora hay dos cuentas de eq
 - Las cuentas de equipo no ven el botón «Exportar copia de seguridad» ni pueden importar datos, y no sincronizan Google Forms (eso lo hace la administradora).
 - Las contraseñas **no** se guardan en el repositorio. Si una contraseña circula de más, se cambia con «Cambiar contraseña» (dentro de la web) o en Firebase → Authentication → Usuarios.
 
+### 6.1 quater Control de acceso (solo administradora)
+Con la cuenta de Google de la administradora aparece abajo a la derecha el botón **Control de acceso**:
+
+- Tres interruptores: **cerrar Femenino A**, **cerrar Femenino B** y **cerrar todo**. Se guardan en el documento `control/acceso` y las reglas de Firestore los aplican al momento: quien esté dentro deja de ver datos y quien intente entrar ve «El acceso está cerrado temporalmente».
+- **Registro de accesos**: cada vez que entra una cuenta de equipo se guarda en `accesos` la cuenta, la fecha y el tipo de dispositivo. El panel muestra los 40 últimos.
+- Las cuentas de equipo solo pueden leer `control/acceso` y añadir su propia entrada en `accesos`; no pueden cambiar los interruptores ni ver el registro.
+
+Medidas de emergencia fuera de la web: en Firebase → Authentication → Usuarios, los tres puntos de una cuenta → **Inhabilitar cuenta** (o **Borrar cuenta**); o cambiar su contraseña.
+
 ### 6.2 Qué es público y qué no
 - **Público** (repositorio y web): el código, el escudo, la configuración pública de Firebase y el identificador de la hoja de Google.
 - **No público**: todos los datos de jugadoras y los PDF (en Firestore, protegidos por las reglas) y la copia de seguridad local (`datos/`, excluida por `.gitignore`).
@@ -328,6 +337,7 @@ Los datos de la federación son públicos, pero **se guardan solo en Firebase**,
 - [x] Acceso con usuario y contraseña programado en la web.
 - [x] Cuentas de equipo `femenino-a` y `femenino-b` programadas en la web y en las reglas (apartado 6.1 ter).
 - [ ] **Activar «Correo electrónico/contraseña» en Firebase, desactivar el registro libre, crear las cuentas `femeninoa` y `femeninob` y publicar las reglas nuevas de `firestore.rules`.**
+- [x] Panel «Control de acceso» y registro de accesos (apartado 6.1 quater). Requiere publicar las reglas nuevas de `firestore.rules`.
 - [ ] **Añadir los correos o usuarios del cuerpo técnico** que vayan a usar la web (reglas de Firestore y `firestore.rules`).
 - [ ] **Probar la sincronización de Google Forms** desde la web nueva: pulsar «Renovar acceso a Google Sheets» y luego «Sincronizar ahora» en Wellness o RPE. Ese paso lo tiene que hacer una persona: el navegador no deja abrir la ventana de permiso de Google de forma automática.
 - [ ] **Wellness**: hay un nombre en el formulario, «T. JUEGO», sin asignar a ninguna jugadora (aviso en la sección Wellness).
