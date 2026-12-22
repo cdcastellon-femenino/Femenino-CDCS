@@ -10,8 +10,8 @@ Este documento explica cómo está montada la plataforma **Castellón Femenino**
 
 | Pieza | Dónde está | Para qué sirve |
 |---|---|---|
-| Web (código) | GitHub: `meritxellnos-png/Femenino-CDCS` | Contiene la aplicación (HTML, CSS y JavaScript) |
-| Publicación de la web | GitHub Pages: https://meritxellnos-png.github.io/Femenino-CDCS/ | Sirve la web a quien la abra |
+| Web (código) | GitHub: `cdcastellon-femenino/Femenino-CDCS` | Contiene la aplicación (HTML, CSS y JavaScript) |
+| Publicación de la web | GitHub Pages: https://cdcastellon-femenino.github.io/Femenino-CDCS/ | Sirve la web a quien la abra |
 | Base de datos | Firebase, proyecto `femeninocdcs-4e603` → Cloud Firestore | Guarda jugadoras, lesiones, wellness, RPE, GPS, fuerza, rivales, etc. |
 | Archivos (PDF y fotos) | Dentro de Firestore, en la colección `blobs` | PDF de preventivos, sesiones de fuerza, fotos de readaptación |
 | Inicio de sesión | Firebase Authentication con Google | Solo entran las cuentas autorizadas |
@@ -68,7 +68,7 @@ En GitHub solo está el **código**. **Los datos de las jugadoras no están en G
 
 ### 3.3 Authentication
 - Proveedor activado: **Google**.
-- Dominio autorizado añadido: `meritxellnos-png.github.io` (sin él, Google rechaza el inicio de sesión desde la web).
+- Dominio autorizado añadido: `cdcastellon-femenino.github.io` (sin él, Google rechaza el inicio de sesión desde la web).
 
 ### 3.4 App web registrada
 - Alias `web`, sin Firebase Hosting (la web se publica con GitHub Pages).
@@ -201,7 +201,7 @@ Se importaron desde la copia de seguridad (`datos/importar-firebase.json`, que *
 
 En total, 314 registros y 21 archivos.
 
-La importación se hace abriendo la web con `?importar` al final de la dirección (https://meritxellnos-png.github.io/Femenino-CDCS/?importar), iniciando sesión y eligiendo el archivo. Se puede repetir sin duplicar nada: cada registro conserva su identificador y se sobrescribe.
+La importación se hace abriendo la web con `?importar` al final de la dirección (https://cdcastellon-femenino.github.io/Femenino-CDCS/?importar), iniciando sesión y eligiendo el archivo. Se puede repetir sin duplicar nada: cada registro conserva su identificador y se sobrescribe.
 
 ---
 

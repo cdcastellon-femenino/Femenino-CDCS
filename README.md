@@ -37,7 +37,7 @@ La aplicación usa tres servicios a través de `window.claude.use(...)`:
 - **Google Sheets** (`mcp`): lectura de las respuestas de los formularios de wellness y RPE (pestañas WELLNES, RPE, MINUTOS FSB, CARGAS FSB y TESTS).
 - **Archivos** (`assets`): fotos y PDF de sesiones.
 
-Dentro de Claude los da la propia plataforma. En GitHub Pages (https://meritxellnos-png.github.io/Femenino-CDCS/) los da `firebase-adapter.js` usando Firebase: hay que entrar con un usuario y contraseña o con una cuenta de Google autorizados. Los detalles están en [DOCUMENTACION.md](DOCUMENTACION.md).
+Dentro de Claude los da la propia plataforma. En GitHub Pages (https://cdcastellon-femenino.github.io/Femenino-CDCS/) los da `firebase-adapter.js` usando Firebase: hay que entrar con un usuario y contraseña o con una cuenta de Google autorizados. Los detalles están en [DOCUMENTACION.md](DOCUMENTACION.md).
 
 ## Datos
 

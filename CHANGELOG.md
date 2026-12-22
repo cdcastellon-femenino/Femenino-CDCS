@@ -4,6 +4,7 @@ Todos los cambios de la plataforma, del más reciente al más antiguo. El detall
 
 ## 22/12/2026
 
+- **15:33 · Repositorio traspasado a la organización `cdcastellon-femenino`.** La web pasa a https://cdcastellon-femenino.github.io/Femenino-CDCS/ (la dirección anterior deja de funcionar). Dominio nuevo autorizado en Firebase.
 - **15:08 · Contraseñas solo para la administradora.** Las cuentas de equipo ya no tienen el botón «Cambiar contraseña»; las contraseñas se cambian solo en Firebase → Authentication → Usuarios.
 - **14:49 · Panel «Control de acceso».** Botón solo para la cuenta de Google de la administradora con tres interruptores (cerrar Femenino A, cerrar Femenino B, cerrar todo) que se aplican al momento, y registro de los últimos 40 accesos de las cuentas de equipo (cuenta, fecha y dispositivo). Reglas de Firestore actualizadas y publicadas (15:04).
 - **14:40 · Icono con el escudo.** La pestaña, los favoritos, la pestaña fijada, el Dock del Mac y la pantalla de inicio del móvil muestran el escudo del CD Castellón.
