@@ -153,6 +153,22 @@ La aplicación pide los archivos con rutas del tipo `/_blob/{id}`. El adaptador 
 
 ---
 
+## 4 bis. Apartado «Big Data»
+
+Desplegable del menú lateral con análisis sobre todos los datos del equipo seleccionado (funciona igual para el Femenino A y el Femenino B; cada uno ve solo sus datos):
+
+| Sección | Qué muestra |
+|---|---|
+| Calidad de los datos | Registros, jugadoras cubiertas y antigüedad del último dato de cada fuente; % de respuesta a wellness y RPE y cobertura GPS por jugadora (28 días); nombres del formulario sin asignar y fichas incompletas |
+| Carga y bienestar del equipo | Por semana (12 semanas): carga interna media (sRPE), cambio semanal, monotonía y strain de Foster, wellness medio, distancia y HSR medias |
+| Correlaciones | Correlación de Pearson intra-jugadora entre carga, GPS, sueño, wellness, RPE y dolor (mínimo 15 pares) |
+| Perfil individual | z-scores de wellness, carga y distancia de los últimos 7 días frente a las 5 semanas anteriores de cada jugadora |
+| Lesiones y exposición | Incidencia por 1.000 h, días de baja, reparto por zona/tipo/mecanismo/contexto, ACWR y wellness previos a cada lesión |
+| Partidos (actas FFCV) | Goles a favor y en contra por tramos de 15', rendimiento local/visitante, por sistema y aportación por jugadora |
+| Exportar para BI | Descarga en CSV (Excel, Power BI, Tableau) de jugadoras, wellness, RPE, GPS, lesiones, tests, carga semanal y partidos, con diccionario de campos |
+
+Todo se calcula en el navegador a partir de los datos ya guardados; no añade colecciones nuevas a Firestore.
+
 ## 5. Modelo de datos (colecciones)
 
 Las colecciones del **Femenino B** no llevan prefijo. Las del **Femenino A** son las mismas con el prefijo `a_` (por ejemplo `a_jugadoras`, `a_lesiones`). El selector Femenino A / B de la cabecera decide cuáles se leen.

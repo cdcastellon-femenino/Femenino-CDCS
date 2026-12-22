@@ -78,6 +78,7 @@ header{background:var(--bg);color:var(--ink);border-bottom:6px solid var(--inv)}
   <div class="grp" data-g="desarrollo"><button class="gt" type="button" aria-expanded="false">Área de Desarrollo Individual</button><div class="gl"><a href="#desarrollo">Plan de cada jugadora</a></div></div>
   <div class="grp" data-g="propias"><button class="gt" type="button" aria-expanded="false">Estadísticas propias</button><div class="gl"><a href="#propias">Análisis propio</a></div></div>
   <div class="grp" data-g="rivales"><button class="gt" type="button" aria-expanded="false">Estadísticas rivales Autonómica</button><div class="gl"><a href="#rivales">Análisis rival</a></div></div>
+  <div class="grp" data-g="bigdata"><button class="gt" type="button" aria-expanded="false">Big Data</button><div class="gl"><a href="#bd-calidad">Calidad de los datos</a><a href="#bd-carga">Carga y bienestar del equipo</a><a href="#bd-correl">Correlaciones</a><a href="#bd-indiv">Perfil individual (z-scores)</a><a href="#bd-lesiones">Lesiones y exposición</a><a href="#bd-partidos">Partidos (actas FFCV)</a><a href="#bd-exportar">Exportar para BI</a></div></div>
  </aside>
 <div id="aviso"></div>
 
@@ -411,6 +412,34 @@ td.com{font-size:14px;max-width:320px}
   <div><h3 style="margin-top:0" id="rankT">Ranking</h3><div id="rank"></div></div>
   <div><h3 style="margin-top:0">Último test por jugadora</h3><div id="ultT"></div></div>
  </div>
+</section>
+<section class="v" id="v-bd-calidad">
+ <div class="bar-tools"><h2 style="margin:0;flex:1 1 100%">Big Data · Calidad de los datos</h2></div>
+ <div id="bdCalBody"></div>
+</section>
+<section class="v" id="v-bd-carga">
+ <div class="bar-tools"><h2 style="margin:0;flex:1 1 100%">Big Data · Carga y bienestar del equipo</h2></div>
+ <div id="bdCargaBody"></div>
+</section>
+<section class="v" id="v-bd-correl">
+ <div class="bar-tools"><h2 style="margin:0;flex:1 1 100%">Big Data · Correlaciones</h2></div>
+ <div id="bdCorBody"></div>
+</section>
+<section class="v" id="v-bd-indiv">
+ <div class="bar-tools"><h2 style="margin:0;flex:1 1 100%">Big Data · Perfil individual</h2></div>
+ <div id="bdIndBody"></div>
+</section>
+<section class="v" id="v-bd-lesiones">
+ <div class="bar-tools"><h2 style="margin:0;flex:1 1 100%">Big Data · Lesiones y exposición</h2></div>
+ <div id="bdLesBody"></div>
+</section>
+<section class="v" id="v-bd-partidos">
+ <div class="bar-tools"><h2 style="margin:0;flex:1 1 100%">Big Data · Partidos (actas FFCV)</h2></div>
+ <div id="bdParBody"></div>
+</section>
+<section class="v" id="v-bd-exportar">
+ <div class="bar-tools"><h2 style="margin:0;flex:1 1 100%">Big Data · Exportar para BI</h2></div>
+ <div id="bdExpBody"></div>
 </section>
 </main>
 </div>
@@ -1426,6 +1455,7 @@ document.addEventListener('change',e=>{const s=e.target.closest('select[data-sin
 document.addEventListener('click',e=>{const t=e.target.closest('[data-j],[data-a]');if(!t)return;
   const a=t.dataset.a,id=t.dataset.id;
  if(a==='sync')return sincronizar();
+ if(a==='bdCsv')return bdCsv(id);
  if(a==='noDisp')return copiar(textoNoDisp());
  if(a==='crearTodas'){const ks=Object.keys(SIN);ks.forEach(k=>save('jugadoras',{nombre:SIN[k].n},true));render();toast(ks.length+' fichas creadas');return}
  if(!a&&t.dataset.j){if(dlg.open)close();location.hash='jugadora-'+t.dataset.j;return}
@@ -1435,12 +1465,144 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-j],[data-a
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr.click'))e.target.click()});
 
 let jSel=null;
-const VIEWS=['externo','desarrollo','propias','rivales','panel','semaforo','readaptacion','jugadoras','lesiones','wellness','rpe','fuerza','gps-partidos','gps-entrenos','riesgo','preventivos','informe','tests'];
+/* ================= BIG DATA ================= */
+const BD={};
+const bdMean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const bdSd=a=>{if(a.length<2)return null;const m=bdMean(a);return Math.sqrt(a.reduce((t,x)=>t+(x-m)*(x-m),0)/(a.length-1))};
+const bdR=(v,d=1)=>v==null||isNaN(v)?'—':(+v).toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d});
+const bdPct=v=>v==null||isNaN(v)?'—':Math.round(v*100)+' %';
+const bdLun=f=>{const d=pd(f);d.setDate(d.getDate()-((d.getDay()+6)%7));return ds(d)};
+const bdMin=r=>{const m=minJ(r.jid,r.fecha);return m>0?m:dur(r.fecha)};
+const bdVacio=t=>`<p class="mut">${t}</p>`;
+const bdKpis=a=>`<div class="kpis">${a.map(([v,l,k])=>`<div class="kpi ${k||''}"><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
+const bdTabla=(cab,filas,cls='')=>`<div class="scroll"><table class="stack ${cls}"><thead><tr>${cab.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${filas.join('')}</tbody></table></div>`;
+function bdGpsFilas(){return gpsAll().flatMap(x=>(x.filas||[]).filter(f=>S.jugadoras[f.jid]).map(f=>({...f,fecha:x.fecha,tipo:x.tipo,ses:x.nombre||x.jornada||'',md:x.md||'',jornada:x.jornada||'',rival:x.rival||''})))}
+function bdCargaDia(){const m={};for(const r of R){const k=r.jid+'|'+r.fecha;m[k]=(m[k]||0)+srpe(r)}for(const e of Object.values(S.ext||{})){if(!S.jugadoras[e.jid])continue;const k=e.jid+'|'+e.fecha;m[k]=(m[k]||0)+uaExt(e)}return m}
+
+/* ---- 1. Calidad de los datos ---- */
+function rBdCalidad(){const ref=hoy(),V=28,js=J();const enV=f=>{const d=dias(f,ref);return d>=0&&d<V};
+ const G=bdGpsFilas();const T=allTests();const fu=Object.values(S.fuerza||{}),ex=Object.values(S.ext||{}),pv=Object.values(S.preventivos||{}),ra=Object.values(S.readap||{}),ls=Object.values(S.lesiones||{});
+ const P=S.riv&&S.riv.propias;
+ const src=[['Wellness (Google Forms)',W],['RPE (Google Forms)',R],['GPS (sesiones y partidos)',G],['Tests físicos',T],['Lesiones',ls],['Readaptación',ra],['Fuerza',fu],['Trabajo externo',ex],['Preventivos',pv]].map(([n,a])=>{const fs=a.map(x=>x.fecha).filter(Boolean).sort();const jg=new Set(a.map(x=>x.jid).filter(Boolean));
+  return `<tr><td><b>${n}</b></td><td class="num">${a.length}</td><td class="num">${jg.size}</td><td>${fs.length?fmt(fs[0]):'—'}</td><td>${fs.length?fmt(fs[fs.length-1]):'—'}</td><td class="num">${fs.length?(()=>{const d=dias(fs[fs.length-1],ref);return `<b class="${d>7?'w-r':d>3?'w-a':'w-v'}">${d}</b>`})():'—'}</td></tr>`});
+ if(P&&P.partidos)src.push(`<tr><td><b>Federación (actas FFCV)</b></td><td class="num">${P.partidos.length} partidos</td><td class="num">${Object.keys(P.nombres||{}).length}</td><td>${fmt((P.partidos[0]||{}).f)}</td><td>${fmt((P.partidos[P.partidos.length-1]||{}).f)}</td><td class="num">${P.actualizado?dias(P.actualizado,ref):'—'}</td></tr>`);
+ // cumplimiento
+ const diasW=new Set(W.filter(w=>enV(w.fecha)).map(w=>w.fecha)),diasR=new Set(R.filter(r=>enV(r.fecha)).map(r=>r.fecha));const sesG=gpsAll().filter(x=>enV(x.fecha));
+ const cum=js.map(j=>{const les=lesActiva(j.id);const w=new Set(W.filter(x=>x.jid===j.id&&enV(x.fecha)).map(x=>x.fecha)).size,r=new Set(R.filter(x=>x.jid===j.id&&enV(x.fecha)).map(x=>x.fecha)).size,g=sesG.filter(x=>(x.filas||[]).some(f=>f.jid===j.id)).length;
+  return {j,les,w:diasW.size?w/diasW.size:null,r:diasR.size?r/diasR.size:null,g:sesG.length?g/sesG.length:null}});
+ const cc=v=>v==null?'':v>=.8?'w-v':v>=.6?'w-a':'w-r';
+ const medW=bdMean(cum.filter(c=>!c.les&&c.w!=null).map(c=>c.w)),medR=bdMean(cum.filter(c=>!c.les&&c.r!=null).map(c=>c.r)),medG=bdMean(cum.filter(c=>!c.les&&c.g!=null).map(c=>c.g));
+ const falt=js.map(j=>({j,f:[['nacimiento','fecha de nacimiento'],['posicion','posición'],['dorsal','dorsal'],['peso','peso'],['altura','altura']].filter(([k])=>j[k]==null||j[k]==='').map(x=>x[1])})).filter(o=>o.f.length);
+ const sin=Object.values(SIN||{}).sort((a,b)=>b.c-a.c);
+ $('#bdCalBody').innerHTML=bdKpis([[bdPct(medW),'Respuesta media a wellness (28 días)',medW!=null&&medW<.8?'ka':''],[bdPct(medR),'Respuesta media a RPE (28 días)',medR!=null&&medR<.8?'ka':''],[bdPct(medG),'Sesiones con GPS por jugadora (28 días)',''],[sin.length,'Nombres del formulario sin asignar',sin.length?'kr':''],[falt.length,'Fichas con datos incompletos',falt.length?'ka':'']])+
+ `<h3>Fuentes de datos</h3><p class="mut small" style="margin-top:-6px">Cuántos registros hay de cada fuente, a cuántas jugadoras cubren y cuántos días hace del último dato (verde hasta 3, amarillo hasta 7, rojo más de 7).</p>`+
+ bdTabla(['Fuente','Registros','Jugadoras','Primer dato','Último dato','Días sin datos'],src)+
+ `<h3>Cumplimiento por jugadora (últimos 28 días)</h3><p class="mut small" style="margin-top:-6px">Wellness y RPE: días que respondió sobre los días en que el equipo respondió (${diasW.size} y ${diasR.size} días). GPS: sesiones con datos sobre las ${sesG.length} sesiones registradas. Verde 80 % o más, amarillo 60–79 %, rojo menos del 60 %. Las lesionadas no cuentan en la media.</p>`+
+ (js.length?bdTabla(['Jugadora','Wellness','RPE','GPS','Estado'],cum.sort((a,b)=>(a.w??2)-(b.w??2)).map(c=>`<tr class="click" data-j="${esc(c.j.id)}" tabindex="0"><td><b>${esc(c.j.nombre)}</b></td><td class="num"><b class="${cc(c.w)}">${bdPct(c.w)}</b></td><td class="num"><b class="${cc(c.r)}">${bdPct(c.r)}</b></td><td class="num">${bdPct(c.g)}</td><td>${c.les?'Lesionada':'Disponible'}</td></tr>`)):bdVacio('Todavía no hay jugadoras en este equipo.'))+
+ `<h3>Datos que faltan</h3>`+(sin.length?`<p><b>Nombres del formulario sin ficha:</b> ${sin.map(s=>esc(s.n)+' ('+s.c+')').join(', ')}. Asígnalos en Wellness o RPE para no perder sus datos.</p>`:'')+
+ (falt.length?bdTabla(['Jugadora','Falta en la ficha'],falt.map(o=>`<tr class="click" data-j="${esc(o.j.id)}" tabindex="0"><td><b>${esc(o.j.nombre)}</b></td><td>${o.f.join(', ')}</td></tr>`)):bdVacio('Todas las fichas tienen nacimiento, posición, dorsal, peso y altura.'))}
+
+/* ---- 2. Carga y bienestar del equipo ---- */
+function bdSemanas(n=12){const C=bdCargaDia();const G=bdGpsFilas();const js=J().map(j=>j.id);const fin=bdLun(hoy());const sem=[];for(let i=n-1;i>=0;i--)sem.push(addD(fin,-7*i));
+ return sem.map(l=>{const d7=[...Array(7)].map((_,i)=>addD(l,i));const por=js.map(jid=>{const v=d7.map(f=>C[jid+'|'+f]||0);const tot=v.reduce((a,b)=>a+b,0);if(!tot)return null;const m=bdMean(v),s=bdSd(v);const mono=s?m/s:null;return {tot,mono,strain:mono!=null?tot*mono:null}}).filter(Boolean);
+  const ws=W.filter(w=>w.fecha>=l&&w.fecha<=d7[6]).map(well).filter(v=>v!=null);const gs=G.filter(g=>g.fecha>=l&&g.fecha<=d7[6]);
+  return {l,n:por.length,ua:bdMean(por.map(p=>p.tot)),mono:bdMean(por.map(p=>p.mono).filter(v=>v!=null)),strain:bdMean(por.map(p=>p.strain).filter(v=>v!=null)),well:bdMean(ws),nW:ws.length,dist:bdMean(gs.map(g=>g.dist||0)),hsr:bdMean(gs.map(g=>g.hsr||0)),nG:gs.length}})}
+function rBdCarga(){const s=bdSemanas(12);BD.sem=s;const con=s.filter(x=>x.n||x.nW||x.nG);
+ if(!con.length){$('#bdCargaBody').innerHTML=bdVacio('Todavía no hay datos de RPE, wellness ni GPS en las últimas 12 semanas.');return}
+ const iU=(()=>{for(let i=s.length-1;i>=0;i--)if(s[i].n)return i;return s.length-1})();const ult=s[iU],prev=s[iU-1]||{};const lab=s.map(x=>fmt(x.l).replace(/ de \d{4}|\s\d{4}$/,''));
+ const mxU=Math.max(100,...s.map(x=>x.ua||0))*1.1;const mxD=Math.max(1000,...s.map(x=>x.dist||0))*1.1;
+ $('#bdCargaBody').innerHTML=bdKpis([[bdR(ult.ua,0),'Carga media por jugadora · semana del '+fmt(ult.l)+' (UA)',''],[ult.ua&&prev.ua?((ult.ua/prev.ua-1)*100>0?'+':'')+Math.round((ult.ua/prev.ua-1)*100)+' %':'—','Cambio respecto a la semana anterior',ult.ua&&prev.ua&&Math.abs(ult.ua/prev.ua-1)>.3?'ka':''],[bdR(ult.mono,2),'Monotonía media (alerta si > 2)',ult.mono>2?'kr':''],[bdR(ult.well,1),'Wellness medio · semana del '+fmt(ult.l),ult.well!=null&&ult.well<6?'ka':'']])+
+ `<h3>Carga interna (sRPE) por semana</h3><p class="mut small" style="margin-top:-6px">Media de unidades arbitrarias (RPE × minutos, más el trabajo externo) por jugadora y semana. Cambios de más del 30 % de una semana a otra aumentan el riesgo de lesión.</p>`+
+ lineChart([{n:'Carga media (UA)',c:'var(--ink,#111)',v:s.map(x=>x.ua)}],{max:mxU,labels:lab})+
+ `<h3>Bienestar y carga externa</h3>`+lineChart([{n:'Wellness medio (×100)',c:'#2e7d32',v:s.map(x=>x.well!=null?x.well*100:null)},{n:'Distancia media por sesión (m)',c:'#c62828',v:s.map(x=>x.dist)}],{max:Math.max(mxD,1100),labels:lab})+
+ `<h3>Tabla semanal</h3><p class="mut small" style="margin-top:-6px"><b>Monotonía</b> (Foster): carga media diaria ÷ desviación típica de la semana; por encima de 2 la semana es demasiado uniforme. <b>Strain</b>: carga semanal × monotonía; picos de strain suelen preceder a lesiones y enfermedades.</p>`+
+ bdTabla(['Semana del','Jugadoras con RPE','Carga media (UA)','Monotonía','Strain','Wellness medio','Distancia media (m)','HSR media (m)','Registros GPS'],s.slice().reverse().map(x=>`<tr><td><b>${fmt(x.l)}</b></td><td class="num">${x.n||'—'}</td><td class="num">${bdR(x.ua,0)}</td><td class="num"><b class="${x.mono>2?'w-r':x.mono>1.5?'w-a':''}">${bdR(x.mono,2)}</b></td><td class="num">${bdR(x.strain,0)}</td><td class="num">${bdR(x.well,1)}</td><td class="num">${bdR(x.dist,0)}</td><td class="num">${bdR(x.hsr,0)}</td><td class="num">${x.nG||'—'}</td></tr>`))}
+
+/* ---- 3. Correlaciones ---- */
+function bdPearsonIntra(pares){// pares: [{jid,x,y}] centrados por jugadora (correlación intra-jugadora)
+ const by={};pares.forEach(p=>(by[p.jid]=by[p.jid]||[]).push(p));const xs=[],ys=[];for(const k in by){const a=by[k];if(a.length<3)continue;const mx=bdMean(a.map(p=>p.x)),my=bdMean(a.map(p=>p.y));a.forEach(p=>{xs.push(p.x-mx);ys.push(p.y-my)})}
+ const n=xs.length;if(n<15)return {n,r:null};let sxy=0,sx=0,sy=0;for(let i=0;i<n;i++){sxy+=xs[i]*ys[i];sx+=xs[i]*xs[i];sy+=ys[i]*ys[i]}return {n,r:sx&&sy?sxy/Math.sqrt(sx*sy):null}}
+function rBdCorrel(){const C=bdCargaDia();const wb={},sb={},db={},rb={},gd={},gh={};
+ W.forEach(w=>{const k=w.jid+'|'+w.fecha;const v=well(w);if(v!=null)wb[k]=v;if(w.sueno!=null&&w.sueno!=='')sb[k]=+w.sueno;if(w.dolor!=null&&w.dolor!=='')db[k]=+w.dolor});
+ R.forEach(r=>{if(r.rpe!=null&&r.rpe!=='')rb[r.jid+'|'+r.fecha]=+r.rpe});bdGpsFilas().forEach(g=>{const k=g.jid+'|'+g.fecha;gd[k]=(gd[k]||0)+(g.dist||0);gh[k]=(gh[k]||0)+(g.hsr||0)});
+ const sig=k=>{const [j,f]=k.split('|');return j+'|'+addD(f,1)};
+ const par=(A,B,desfase)=>Object.keys(A).map(k=>{const k2=desfase?sig(k):k;return B[k2]!=null?{jid:k.split('|')[0],x:A[k],y:B[k2]}:null}).filter(Boolean);
+ const filas=[['Carga del día (sRPE)','Wellness del día siguiente',par(C,wb,1),'Cuanto más carga, ¿peor se encuentran al día siguiente? Lo esperable es una relación negativa.'],
+  ['Distancia GPS del día','Wellness del día siguiente',par(gd,wb,1),'Relación entre el volumen de carrera y la recuperación.'],
+  ['Alta velocidad (HSR) del día','Dolor muscular del día siguiente',par(gh,db,1),'Si es positiva, las sesiones con mucha alta velocidad dejan más dolor.'],
+  ['Horas/calidad de sueño','RPE de ese día',par(sb,rb,0),'Si es negativa, dormir mejor hace que la sesión se perciba más fácil.'],
+  ['Wellness antes de entrenar','RPE de ese día',par(wb,rb,0),'Si es negativa, llegar mejor hace que la sesión cueste menos.'],
+  ['Carga del día (sRPE)','Dolor muscular del día siguiente',par(C,db,1),'Relación entre la carga interna y el dolor posterior.']].map(([a,b,p,txt])=>{const o=bdPearsonIntra(p);const r=o.r;const fz=r==null?'Pocos datos':Math.abs(r)<.1?'Sin relación':Math.abs(r)<.3?'Débil':Math.abs(r)<.5?'Moderada':'Fuerte';
+  return `<tr><td><b>${a}</b></td><td>${b}</td><td class="num"><b class="${r==null?'':Math.abs(r)>=.3?'w-r':Math.abs(r)>=.1?'w-a':''}">${r==null?'—':bdR(r,2)}</b></td><td>${fz}${r!=null&&Math.abs(r)>=.1?(r>0?' · positiva':' · negativa'):''}</td><td class="num">${o.n}</td><td class="mut small">${txt}</td></tr>`});
+ $('#bdCorBody').innerHTML=`<p class="mut small" style="margin-top:-6px">Correlación de Pearson calculada <b>dentro de cada jugadora</b> (se resta su media personal), para comparar cada jugadora consigo misma y no con las demás. Va de −1 a 1: cerca de 0 no hay relación; a partir de ±0,3 empieza a ser relevante. Hacen falta al menos 15 pares de datos. Una correlación no demuestra causa-efecto: sirve para hacer preguntas, no para sacar conclusiones solas.</p>`+
+ bdTabla(['Variable','Comparada con','r','Relación','Pares','Qué mide'],filas)}
+
+/* ---- 4. Perfil individual (z-scores) ---- */
+function rBdIndiv(){const ref=hoy(),C=bdCargaDia(),G=bdGpsFilas();const js=J();
+ const z=(x,base)=>{if(x==null||base.length<3)return null;const m=bdMean(base),s=bdSd(base);return s?(x-m)/s:null};
+ const rows=js.map(j=>{const wd={};W.filter(w=>w.jid===j.id).forEach(w=>{const v=well(w);if(v!=null)(wd[w.fecha]=wd[w.fecha]||[]).push(v)});
+  const wAct=bdMean(Object.keys(wd).filter(f=>{const d=dias(f,ref);return d>=0&&d<7}).flatMap(f=>wd[f]));const wBase=Object.keys(wd).filter(f=>{const d=dias(f,ref);return d>=7&&d<42}).map(f=>bdMean(wd[f]));
+  const sem=k=>[...Array(7)].reduce((t,_,i)=>t+(C[j.id+'|'+addD(ref,-(7*k+i))]||0),0);const lAct=sem(0);const lBase=[1,2,3,4,5].map(sem).filter(v=>v>0);
+  const gj=G.filter(g=>g.jid===j.id);const gAct=bdMean(gj.filter(g=>{const d=dias(g.fecha,ref);return d>=0&&d<7}).map(g=>g.dist||0));const gBase=gj.filter(g=>{const d=dias(g.fecha,ref);return d>=7&&d<42}).map(g=>g.dist||0);
+  return {j,w:wAct,zw:z(wAct,wBase),l:lAct||null,zl:lAct?z(lAct,lBase):null,g:gAct,zg:z(gAct,gBase),les:lesActiva(j.id)}});
+ const cz=(v,neg)=>{if(v==null)return '';const x=neg?-v:v;return x>=2?'w-r':x>=1?'w-a':x<=-2?'w-a':''};
+ const fz=v=>v==null?'—':(v>0?'+':'')+bdR(v,1);
+ const alert=rows.filter(o=>!o.les&&((o.zw!=null&&o.zw<=-1.5)||(o.zl!=null&&o.zl>=1.5)));
+ $('#bdIndBody').innerHTML=bdKpis([[alert.length,'Jugadoras fuera de su rango habitual',alert.length?'kr':''],[rows.filter(o=>o.zw!=null).length,'Con base de wellness suficiente',''],[rows.filter(o=>o.zl!=null).length,'Con base de carga suficiente','']])+
+ `<p class="mut small" style="margin-top:-6px">Cada jugadora se compara <b>con ella misma</b>: últimos 7 días frente a sus 5 semanas anteriores. El <b>z-score</b> dice cuántas desviaciones típicas se aleja de lo habitual: entre −1 y +1 es normal; más allá de ±1,5 conviene revisarlo; más allá de ±2 es un cambio claro. Wellness bajo (z negativo) y carga alta (z positivo) son las señales de alerta.</p>`+
+ (js.length?bdTabla(['Jugadora','Wellness 7 días','z wellness','Carga 7 días (UA)','z carga','Distancia media (m)','z distancia','Estado'],rows.sort((a,b)=>((a.zw??0)-(a.zl??0))-((b.zw??0)-(b.zl??0))).map(o=>`<tr class="click" data-j="${esc(o.j.id)}" tabindex="0"><td><b>${esc(o.j.nombre)}</b></td><td class="num">${bdR(o.w,1)}</td><td class="num"><b class="${cz(o.zw,1)}">${fz(o.zw)}</b></td><td class="num">${bdR(o.l,0)}</td><td class="num"><b class="${cz(o.zl)}">${fz(o.zl)}</b></td><td class="num">${bdR(o.g,0)}</td><td class="num">${fz(o.zg)}</td><td>${o.les?'Lesionada':''}</td></tr>`)):bdVacio('Todavía no hay jugadoras en este equipo.'))}
+
+/* ---- 5. Lesiones y exposición ---- */
+function rBdLes(){const ls=Object.values(S.lesiones||{}).filter(l=>S.jugadoras[l.jid]);const minTot=R.reduce((t,r)=>t+bdMin(r),0);const hTot=minTot/60;
+ const club=ls.filter(l=>l.contexto!=='Fuera del club');const inc=hTot>0?club.length/hTot*1000:null;const bajas=ls.map(diasBaja);
+ const grupo=k=>{const m={};ls.forEach(l=>{const v=l[k]||'Sin dato';(m[v]=m[v]||{n:0,d:0}).n++;m[v].d+=diasBaja(l)});return Object.entries(m).sort((a,b)=>b[1].n-a[1].n)};
+ const tg=(t,k)=>`<div><h3 style="margin-top:0">${t}</h3>${bdTabla([t,'Lesiones','Días de baja'],grupo(k).map(([v,o])=>`<tr><td>${esc(v)}</td><td class="num">${o.n}</td><td class="num">${o.d}</td></tr>`))}</div>`;
+ const det=ls.sort((a,b)=>b.fecha.localeCompare(a.fecha)).map(l=>{const ac=typeof acwrRpeEn==='function'?acwrRpeEn(l.jid,addD(l.fecha,-1)):null;const acv=ac&&typeof ac==='object'?ac.r??ac.ratio??null:ac;
+  const wPrev=bdMean(W.filter(w=>w.jid===l.jid&&dias(w.fecha,l.fecha)>0&&dias(w.fecha,l.fecha)<=7).map(well).filter(v=>v!=null));const wAll=bdMean(W.filter(w=>w.jid===l.jid).map(well).filter(v=>v!=null));
+  return `<tr class="click" data-j="${esc(l.jid)}" tabindex="0"><td><b>${esc(nom(l.jid))}</b></td><td>${fmt(l.fecha)}</td><td>${esc(l.zona||'')}${l.tipo?' · '+esc(l.tipo):''}</td><td>${esc(l.contexto||'')}</td><td class="num">${diasBaja(l)}</td><td class="num"><b class="${acv>1.5?'w-r':acv>1.3?'w-a':''}">${acv==null?'—':bdR(acv,2)}</b></td><td class="num">${bdR(wPrev,1)} <span class="mut small">(media ${bdR(wAll,1)})</span></td></tr>`});
+ $('#bdLesBody').innerHTML=bdKpis([[ls.length,'Lesiones registradas',''],[bdR(hTot,0),'Horas de exposición (RPE)',''],[inc==null?'—':bdR(inc,1),'Lesiones por 1.000 h (dentro del club)',inc>8?'kr':inc>5?'ka':''],[bdR(bdMean(bajas),0),'Días de baja de media','']])+
+ `<p class="mut small" style="margin-top:-6px">La <b>incidencia</b> se calcula con las lesiones dentro del club entre las horas de entrenamiento y partido registradas en el RPE. En fútbol femenino se suelen citar entre 3 y 8 lesiones por 1.000 h; sirve como referencia orientativa, no como objetivo.</p>`+
+ (ls.length?`<div class="grid2">${tg('Zona','zona')}${tg('Tipo','tipo')}</div><div class="grid2">${tg('Mecanismo','mecanismo')}${tg('Contexto','contexto')}</div>
+ <h3>Antes de cada lesión</h3><p class="mut small" style="margin-top:-6px">Ratio agudo:crónico del RPE el día anterior (alerta por encima de 1,5) y wellness medio de la semana previa frente a la media de la jugadora. Sirve para ver si hubo señales previas.</p>`+bdTabla(['Jugadora','Fecha','Lesión','Contexto','Días de baja','ACWR previo','Wellness semana previa'],det):bdVacio('No hay lesiones registradas en este equipo.'))}
+
+/* ---- 6. Partidos (actas FFCV) ---- */
+function rBdPart(){const P=S.riv&&S.riv.propias;const box=$('#bdParBody');if(!P||!(P.partidos||[]).length){box.innerHTML=bdVacio('Este equipo todavía no tiene cargados los datos de la federación (actas FFCV). Cuando se carguen, aquí aparecerán goles por tramos, rendimiento como local y visitante y aportación de cada jugadora.');return}
+ const ps=P.partidos;const tr=['0–15','16–30','31–45','46–60','61–75','76–90+'];const tb=m=>Math.min(5,Math.floor((Math.max(1,m)-1)/15));const gf=Array(6).fill(0),gc=Array(6).fill(0);
+ ps.forEach(p=>{(p.gol||[]).forEach(g=>gf[tb(g[1])]++);(p.golC||[]).forEach(g=>gc[tb(g[0])]++)});
+ const res=p=>p.gf>p.gc?3:p.gf===p.gc?1:0;const sp=a=>({pj:a.length,pts:a.reduce((t,p)=>t+res(p),0),gf:a.reduce((t,p)=>t+p.gf,0),gc:a.reduce((t,p)=>t+p.gc,0)});const loc=sp(ps.filter(p=>p.casa)),vis=sp(ps.filter(p=>!p.casa));
+ const esq={};ps.forEach(p=>{const k=p.esq||'—';(esq[k]=esq[k]||[]).push(p)});
+ const pl=(((S.riv.plantillas||{}).equipos||{})[nuestroEq()]||{}).jug||[];
+ const mx=Math.max(1,...gf,...gc);const barra=(v,c)=>`<span style="display:inline-block;height:12px;width:${Math.round(v/mx*120)}px;background:${c};vertical-align:middle"></span> ${v}`;
+ box.innerHTML=bdKpis([[ps.length,'Partidos con acta',''],[bdR(sp(ps).pts/ps.length,2),'Puntos por partido',''],[bdR(loc.pj?loc.pts/loc.pj:null,2),'Puntos por partido en casa',''],[bdR(vis.pj?vis.pts/vis.pj:null,2),'Puntos por partido fuera','']])+
+ `<h3>Goles por tramos de 15 minutos</h3><p class="mut small" style="margin-top:-6px">Ayuda a detectar en qué momentos del partido se marca y se encaja más (por ejemplo, caídas físicas al final de cada parte).</p>`+
+ bdTabla(['Tramo','A favor','En contra','Diferencia'],tr.map((t,i)=>`<tr><td><b>${t}'</b></td><td>${barra(gf[i],'var(--verde,#2e7d32)')}</td><td>${barra(gc[i],'var(--rojo,#c62828)')}</td><td class="num"><b class="${gf[i]-gc[i]<0?'w-r':gf[i]-gc[i]>0?'w-v':''}">${gf[i]-gc[i]>0?'+':''}${gf[i]-gc[i]}</b></td></tr>`))+
+ `<div class="grid2"><div><h3 style="margin-top:0">Local y visitante</h3>${bdTabla(['','PJ','Puntos','GF','GC'],[['Local',loc],['Visitante',vis]].map(([n,o])=>`<tr><td><b>${n}</b></td><td class="num">${o.pj}</td><td class="num">${o.pts}</td><td class="num">${o.gf}</td><td class="num">${o.gc}</td></tr>`))}</div>
+ <div><h3 style="margin-top:0">Sistema de juego</h3>${bdTabla(['Sistema','PJ','Puntos por partido','GF','GC'],Object.entries(esq).sort((a,b)=>b[1].length-a[1].length).map(([k,a])=>{const o=sp(a);return `<tr><td><b>${esc(k)}</b></td><td class="num">${o.pj}</td><td class="num">${bdR(o.pts/o.pj,2)}</td><td class="num">${o.gf}</td><td class="num">${o.gc}</td></tr>`}))}</div></div>`+
+ (pl.length?`<h3>Aportación por jugadora</h3><p class="mut small" style="margin-top:-6px">Minutos, goles y tarjetas según las actas oficiales. Goles por 90' solo se muestra a partir de 270 minutos.</p>`+bdTabla(['Jugadora','PJ','Titular','Minutos','% minutos posibles','Goles','Goles/90','Amarillas','Rojas'],pl.slice().sort((a,b)=>b.min-a.min).map(p=>`<tr><td><b>${esc(p.n)}</b></td><td class="num">${p.pj}</td><td class="num">${p.pt}</td><td class="num">${p.min}</td><td class="num">${bdPct(p.min/(ps.length*90))}</td><td class="num">${p.g}</td><td class="num">${p.min>=270?bdR(p.g/p.min*90,2):'—'}</td><td class="num">${p.ta}</td><td class="num">${p.tr}</td></tr>`)):'')}
+
+/* ---- 7. Exportar para BI ---- */
+const BD_DIC=[['Jugadoras','jugadoras.csv','id, nombre, dorsal, posición, nacimiento, pierna, altura (m), peso (kg)'],['Wellness','wellness.csv','jugadora, fecha, sueño (0–10), estrés (0–10), recuperación (0–10), dolor (0–10), zona de dolor, índice wellness'],['RPE','rpe.csv','jugadora, fecha, RPE (0–10), minutos, sRPE (UA = RPE × minutos)'],['GPS','gps.csv','jugadora, fecha, tipo (entreno/partido), sesión, MD, minutos, distancia (m), HSR (m), sprint (m), nº sprints, aceleraciones, deceleraciones, velocidad máxima (km/h)'],['Lesiones','lesiones.csv','jugadora, fecha, zona, tipo, lado, mecanismo, contexto, fase, alta prevista, alta real, días de baja'],['Tests','tests.csv','jugadora, fecha, una columna por test'],['Carga semanal','carga_semanal.csv','semana, jugadoras con RPE, carga media, monotonía, strain, wellness medio, distancia y HSR medias'],['Partidos','partidos.csv','jornada, fecha, rival, local/visitante, goles a favor y en contra, sistema']];
+function bdCsv(k){const q=v=>{v=v==null?'':String(v);return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};const num=v=>v==null||v===''?'':String(v).replace('.',',');let cab=[],fil=[];
+ if(k==='jugadoras'){cab=['id','nombre','dorsal','posicion','nacimiento','pierna','altura','peso'];fil=J().map(j=>[j.id,j.nombre,j.dorsal,j.posicion,j.nacimiento,j.pierna,num(j.altura),num(j.peso)])}
+ else if(k==='wellness'){cab=['jugadora','fecha','sueno','estres','recuperacion','dolor','zona','wellness'];fil=W.map(w=>[nom(w.jid),w.fecha,w.sueno,w.estres,w.recup,w.dolor,w.zona,num(well(w))])}
+ else if(k==='rpe'){cab=['jugadora','fecha','rpe','minutos','srpe'];fil=R.map(r=>[nom(r.jid),r.fecha,r.rpe,bdMin(r),srpe(r)])}
+ else if(k==='gps'){cab=['jugadora','fecha','tipo','sesion','md','minutos','distancia','hsr','sprint','n_sprints','acc','dec','vmax'];fil=bdGpsFilas().map(g=>[nom(g.jid),g.fecha,g.tipo,g.ses,g.md,num(g.min),g.dist,g.hsr,g.spr,g.nspr,g.acc,g.dec,num(g.vmax)])}
+ else if(k==='lesiones'){cab=['jugadora','fecha','zona','tipo','lado','mecanismo','contexto','fase','alta_prevista','alta_real','dias_baja'];fil=Object.values(S.lesiones||{}).filter(l=>S.jugadoras[l.jid]).map(l=>[nom(l.jid),l.fecha,l.zona,l.tipo,l.lado,l.mecanismo,l.contexto,l.fase,l.altaPrevista,l.altaReal,diasBaja(l)])}
+ else if(k==='tests'){const T=allTests();const ks=[...new Set(T.flatMap(t=>Object.keys(t).filter(x=>!['id','jid','fecha','sync','mod','notas'].includes(x))))];cab=['jugadora','fecha',...ks];fil=T.map(t=>[nom(t.jid),t.fecha,...ks.map(x=>num(t[x]))])}
+ else if(k==='carga_semanal'){const s=BD.sem||bdSemanas(12);cab=['semana','jugadoras_rpe','carga_media','monotonia','strain','wellness_medio','distancia_media','hsr_media'];fil=s.map(x=>[x.l,x.n,num(x.ua&&Math.round(x.ua)),num(x.mono&&+x.mono.toFixed(2)),num(x.strain&&Math.round(x.strain)),num(x.well&&+x.well.toFixed(2)),num(x.dist&&Math.round(x.dist)),num(x.hsr&&Math.round(x.hsr))])}
+ else if(k==='partidos'){const P=(S.riv&&S.riv.propias)||{};cab=['jornada','fecha','rival','condicion','goles_favor','goles_contra','sistema'];fil=(P.partidos||[]).map(p=>[p.j,p.f,p.riv,p.casa?'local':'visitante',p.gf,p.gc,p.esq])}
+ if(!fil.length){toast('No hay datos de '+k+' en este equipo');return}
+ const txt='\ufeff'+[cab,...fil].map(r=>r.map(q).join(';')).join('\r\n');const b=new Blob([txt],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`femenino-${EQ.toLowerCase()}_${k}_${hoy()}.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Descargando '+k+'.csv')}
+function rBdExport(){$('#bdExpBody').innerHTML=`<p class="mut small" style="margin-top:-6px">Descarga cada conjunto de datos en CSV (separado por punto y coma, listo para Excel, Power BI o Tableau) para análisis más avanzados. Solo incluye el equipo seleccionado. Son datos de salud: guárdalos en un sitio protegido y no los compartas fuera del cuerpo técnico.</p>`+
+ bdTabla(['Conjunto','Archivo','Campos',''],BD_DIC.map(([n,f,c])=>{const k=f.replace('.csv','');return `<tr><td><b>${n}</b></td><td>${f}</td><td class="mut small">${c}</td><td><button class="mini" data-a="bdCsv" data-id="${k}">Descargar</button></td></tr>`}))+
+ `<h3>Buenas prácticas con los datos</h3><ul class="small"><li><b>Un dato al día, siempre a la misma hora:</b> el wellness pierde valor si se rellena a horas distintas o días después.</li><li><b>Mismos nombres siempre:</b> un nombre mal escrito en el formulario crea una jugadora «sin ficha» y sus datos no cuentan.</li><li><b>Registrar también los días sin entrenamiento</b> y el trabajo externo: sin ellos la carga crónica y la monotonía salen falseadas.</li><li><b>Mínimo de datos:</b> las comparaciones individuales necesitan al menos 3–4 semanas de historial de cada jugadora.</li><li><b>Protección de datos:</b> son datos de salud de menores en algunos casos; acceso solo al cuerpo técnico y conservación limitada a lo necesario.</li></ul>`}
+
+const VIEWS=['bd-calidad','bd-carga','bd-correl','bd-indiv','bd-lesiones','bd-partidos','bd-exportar','externo','desarrollo','propias','rivales','panel','semaforo','readaptacion','jugadoras','lesiones','wellness','rpe','fuerza','gps-partidos','gps-entrenos','riesgo','preventivos','informe','tests'];
 function route(){let x=location.hash.slice(1);if(x==='carga')x='rpe';jSel=null;if(x.startsWith('jugadora-')){jSel=x.slice(9);x='jugadoras';window.scrollTo(0,0)}if(x.startsWith('desarrollo-')){DVJ=x.slice(11);x='desarrollo';window.scrollTo(0,0)}else if(x==='desarrollo')DVJ='';const v=VIEWS.includes(x)?x:'panel';
  VIEWS.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));document.querySelectorAll('#nav .grp').forEach(g=>{const on=!!g.querySelector('a[aria-current]');g.classList.toggle('on',on);if(on&&!g.dataset.vista){g.classList.add('open')}g.dataset.vista=on?'1':'';g.querySelector('.gt').setAttribute('aria-expanded',g.classList.contains('open'))});render()}
 addEventListener('hashchange',route);document.querySelectorAll('#nav .gt').forEach(g=>g.onclick=()=>{const gr=g.parentNode;const o=gr.classList.toggle('open');g.setAttribute('aria-expanded',o)});
 function render(){deriv();const v=(document.querySelector('section.v.on')||{}).id;
- if(v==='v-panel')rPanel();else if(v==='v-jugadoras'){$('#jList').hidden=!!jSel;$('#jView').hidden=!jSel;if(jSel)rJPage(jSel);else rJug()}else if(v==='v-lesiones')rLes();else if(v==='v-rpe')rCarga();else if(v==='v-wellness')rWel();else if(v==='v-tests')rTests();else if(v==='v-gps-partidos')rGps('partido');else if(v==='v-gps-entrenos')rGps('entreno');else if(v==='v-preventivos')rPrev();else if(v==='v-informe')rInforme();else if(v==='v-fuerza')rFuerza();else if(v==='v-riesgo')rRiesgo();else if(v==='v-externo')rExt();else if(v==='v-desarrollo')rDev();else if(v==='v-rivales')rRiv();else if(v==='v-propias')rProp();else if(v==='v-semaforo')rSem();else if(v==='v-readaptacion')rReadap();
+ if(v==='v-panel')rPanel();else if(v==='v-jugadoras'){$('#jList').hidden=!!jSel;$('#jView').hidden=!jSel;if(jSel)rJPage(jSel);else rJug()}else if(v==='v-lesiones')rLes();else if(v==='v-rpe')rCarga();else if(v==='v-wellness')rWel();else if(v==='v-tests')rTests();else if(v==='v-gps-partidos')rGps('partido');else if(v==='v-gps-entrenos')rGps('entreno');else if(v==='v-preventivos')rPrev();else if(v==='v-informe')rInforme();else if(v==='v-fuerza')rFuerza();else if(v==='v-riesgo')rRiesgo();else if(v==='v-externo')rExt();else if(v==='v-desarrollo')rDev();else if(v==='v-rivales')rRiv();else if(v==='v-propias')rProp();else if(v==='v-semaforo')rSem();else if(v==='v-readaptacion')rReadap();else if(v==='v-bd-calidad')rBdCalidad();else if(v==='v-bd-carga')rBdCarga();else if(v==='v-bd-correl')rBdCorrel();else if(v==='v-bd-indiv')rBdIndiv();else if(v==='v-bd-lesiones')rBdLes();else if(v==='v-bd-partidos')rBdPart();else if(v==='v-bd-exportar')rBdExport();
  if(dlgCtx.startsWith('ficha:')){const sc=$('.db').scrollTop;ficha(dlgCtx.slice(6));$('.db').scrollTop=sc}}
 route();
 $('#eqT').textContent='FEMENINO '+EQ;document.title='Castellón Femenino · Femenino '+EQ;$('#eqA').classList.toggle('on',EQ==='A');$('#eqB').classList.toggle('on',EQ==='B');
