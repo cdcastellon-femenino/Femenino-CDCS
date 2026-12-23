@@ -1,8 +1,8 @@
 # Castellón Femenino · Documentación técnica de la base de datos y su integración con la web
 
-Última actualización: 22/12/2026
+Última actualización: 23/12/2026
 
-Este documento explica cómo está montada la plataforma **Castellón Femenino** (Femenino A y Femenino B): dónde vive la web, dónde se guardan los datos, cómo se conectan, cómo se protege el acceso y qué queda pendiente.
+Este documento explica cómo está montada la plataforma **Castellón Femenino** (Femenino A, Femenino B y los informes condicionales de la cantera): dónde vive la web, dónde se guardan los datos, cómo se conectan, cómo se protege el acceso y qué queda pendiente.
 
 ---
 
@@ -48,6 +48,10 @@ En GitHub solo está el **código**. **Los datos de las jugadoras no están en G
 | `escudo.png` | Escudo del club |
 | `firebase-config.js` | Datos públicos del proyecto de Firebase (`apiKey`, `projectId`, etc.). **No son secretos**: identifican el proyecto, pero no dan acceso a los datos; el acceso lo controlan las reglas de seguridad |
 | `firebase-adapter.js` | Capa que conecta la web con Firebase (ver apartado 4) |
+| `cantera.html` | Cantera: informes condicionales de los ocho equipos (apartado 4 ter) |
+| `cantera-plantilla.js` | Plantilla recomendada del informe condicional |
+| `sync/enviar-informes.mjs`, `sync/informe-pdf.mjs` | Envío automático de los informes por correo y generación del PDF |
+| `.github/workflows/enviar-informes.yml` | Tarea programada que envía los informes cada 10 minutos |
 | `firestore.rules` | Copia de referencia de las reglas de seguridad de Firestore. **Las reglas que se aplican son las publicadas en la consola de Firebase**; este archivo hay que mantenerlo igual a mano |
 | `README.md` | Descripción general del proyecto |
 | `.gitignore` | Impide subir la carpeta `datos/` (copias de seguridad con datos de jugadoras) y `node_modules/` |
@@ -166,6 +170,64 @@ Para que los datos de los formularios se actualicen sin que nadie tenga que puls
 - **Avisos:** GitHub puede retrasar unos minutos las tareas programadas. En repositorios públicos, **GitHub pausa las tareas programadas si el repositorio pasa 60 días sin cambios**; si pasa, se reactiva en Actions → «Sincronizar Google Forms» → **Enable workflow**.
 - **Clave actual:** generada el 23/12/2026 a las 18:00 (la primera se borró ese mismo día como precaución). Debe existir **una sola** clave activa para esta cuenta de servicio.
 - **Si hay que cambiar la clave** (por ejemplo, si se sospecha que se ha filtrado): Firebase → Configuración del proyecto → Cuentas de servicio → generar una clave nueva, sustituir el secreto `FIREBASE_SA` en GitHub y borrar la clave antigua en Google Cloud → IAM → Cuentas de servicio → Claves.
+
+---
+
+## 4 ter. Cantera · informes condicionales (`cantera.html`)
+
+Apartado independiente del Femenino A y del Femenino B (que no cambian). Los entrenadores de la cantera rellenan el informe condicional de cada jugadora y se envía automáticamente en PDF **solo a la familia** (tutor 1 y tutor 2 de la ficha).
+
+### Equipos y cuentas
+| Equipo | Usuario | Correo interno en Firebase |
+|---|---|---|
+| Juvenil A | `juvenila` | `juvenila@femeninocdcs-4e603.firebaseapp.com` |
+| Cadete A | `cadetea` | `cadetea@femeninocdcs-4e603.firebaseapp.com` |
+| Cadete B | `cadeteb` | `cadeteb@femeninocdcs-4e603.firebaseapp.com` |
+| Infantil A | `infantila` | `infantila@femeninocdcs-4e603.firebaseapp.com` |
+| Infantil B | `infantilb` | `infantilb@femeninocdcs-4e603.firebaseapp.com` |
+| Alevín A | `alevina` | `alevina@femeninocdcs-4e603.firebaseapp.com` |
+| Alevín B | `alevinb` | `alevinb@femeninocdcs-4e603.firebaseapp.com` |
+| Benjamín | `benjamin` | `benjamin@femeninocdcs-4e603.firebaseapp.com` |
+
+- Al escribir el usuario se aceptan también guiones, espacios y tildes (`Juvenil A`, `juvenil-a`, `Alevín B`…).
+- Las contraseñas las crea y cambia **solo la administradora** en Firebase → Authentication → Usuarios. No están en el repositorio.
+- Una cuenta de cantera que entra por la dirección principal se redirige a `cantera.html`. Una cuenta del Femenino A o B que abre `cantera.html` vuelve a la web principal.
+- La administradora (cuenta de Google) ve los ocho equipos, el **Resumen** y la **Plantilla del informe**. Desde la web principal tiene el botón **«Cantera · informes»** y, desde la cantera, **«Femenino A / B»**.
+- En **Control de acceso** hay interruptores para cerrar toda la cantera (`cerradoCantera`) o cada equipo (`cerrado_juvenila`, `cerrado_cadetea`…).
+
+### Qué ve cada entrenador
+1. **Informes**: elige periodo y temporada y ve la lista de sus jugadoras con el estado del informe (Sin empezar, Borrador, Enviándose, Enviado, Error). Al abrir un informe:
+   - Se rellena por apartados. Se guarda solo a los pocos segundos y con «Guardar borrador».
+   - Los tests físicos muestran el resultado anterior de la jugadora y la variación (verde si mejora, rojo si empeora).
+   - Solo aparecen los campos de su categoría (Juvenil, Cadete, Infantil, Alevín, Benjamín).
+   - **Vista previa del PDF**, con opción de imprimir o guardar en PDF.
+   - **Enviar a la familia**: muestra los correos de destino y pide confirmación. Se puede cancelar mientras está «Enviándose». Si se modifica un informe ya enviado, se puede volver a enviar.
+2. **Jugadoras**: alta, edición y baja de las jugadoras de su equipo (nombre, apellidos, fecha de nacimiento, dorsal, posición, pierna, tutor 1 y 2 con su correo, observaciones internas). Importación desde Excel o CSV con el modelo descargable.
+
+### Plantilla del informe (solo administradora)
+- Punto de partida: `cantera-plantilla.js` (plantilla recomendada). Lo que manda es lo guardado en Firestore (`cantera_plantilla/main`). Desde la web se pueden añadir, quitar, reordenar y renombrar apartados y campos; cambiar el tipo de campo, la unidad, qué valor es mejor en los tests, las opciones de las listas, la ayuda y en qué categorías aparece cada campo; y también los periodos de evaluación, los textos de la escala 1-5 y el asunto y el texto del correo.
+- Tipos de campo: dato de la ficha, texto corto, párrafo, número, escala 1 a 5, nota de 0 a 10, lista de opciones, sí/no con detalle, test físico y fecha.
+- Plantilla recomendada (11 apartados, más de 120 campos): datos de la jugadora y crecimiento; asistencia y participación; tests físicos (velocidad 10, 20 y 30 m, agilidad 5-0-5 e Illinois, slalom, CMJ, Abalakov, SJ, salto horizontal bipodal y unipodal, balón medicinal, Course Navette, Yo-Yo IR1, 30-15 IFT, RSA, flexibilidad, movilidad de tobillo, planchas, flexiones, abdominales, sentadilla isométrica, nórdico, Y-Balance, flamenco y asimetrías, según la categoría); capacidades condicionales; calidad del movimiento; salud, lesiones y prevención; hábitos y recuperación; actitud y aspectos psicológicos; valoración global; objetivos y plan de trabajo; observaciones finales.
+- Al enviar, el informe guarda una copia de la plantilla, de la ficha y de los resultados anteriores: el PDF siempre sale igual aunque después se cambie la plantilla.
+
+### Colecciones de Firestore
+| Colección | Contenido | Quién accede |
+|---|---|---|
+| `cantera_plantilla/main` | Plantilla del informe | Administradora (lectura y escritura); cuentas de cantera (solo lectura) |
+| `cantera_jugadoras` | Fichas, con el campo `equipo` (`juvenila`, `cadetea`…) | Cada cuenta, solo las de su equipo |
+| `cantera_informes` | Un documento por jugadora, temporada y periodo (`<jugadora>_<temporada>_<periodo>`), con `estado` y `valores` y, al enviarlo, `plantilla`, `ficha`, `anteriores` y `envio` | Cada cuenta, solo los de su equipo |
+
+A diferencia del Femenino A y B, estos documentos se guardan con sus campos a la vista (no dentro de `j`), para que las reglas de seguridad puedan comprobar el equipo.
+
+### Envío automático de los correos (GitHub Actions)
+- Tarea `.github/workflows/enviar-informes.yml`, cada 10 minutos de 7:00 a 23:50 (hora de Madrid en invierno). Programas: `sync/enviar-informes.mjs` y `sync/informe-pdf.mjs`.
+- Busca los informes con `estado = pendiente` y comprueba que la jugadora es del mismo equipo. Toma los correos de la familia **de la ficha** (el entrenador no puede escribir otro destino), genera el PDF con el escudo y lo envía desde la cuenta de Gmail del club. Después marca el informe como `enviado` (con destinatarios y fecha) o como `error` (con el motivo, que se ve en la web).
+- Secretos de GitHub necesarios: `FIREBASE_SA` (ya existe), `GMAIL_USER` (dirección de la cuenta) y `GMAIL_APP_PASSWORD` (contraseña de aplicación de Google, no la contraseña normal). Mientras falten, los informes se quedan en cola sin dar error.
+- Límite de Gmail: unos 500 correos al día, de sobra para la cantera.
+
+### Protección de datos
+Los informes incluyen datos de salud de menores. El club debe tener el consentimiento de las familias para tratar esos datos y enviarlos por correo, y comprobar que los correos de las fichas son los de los tutores legales.
+
 
 ---
 
@@ -358,6 +420,9 @@ Los datos de la federación son públicos, pero **se guardan solo en Firebase**,
 - [x] 23/12/2026 · Sincronización de Google Forms desde la web nueva probada (hubo que activar la API de Google Sheets en el proyecto).
 - [x] 23/12/2026 · Sincronización automática cada 30 minutos programada en GitHub Actions (apartado 4.6).
 - [x] 23/12/2026 · Sincronización automática activada: secreto `FIREBASE_SA` guardado en GitHub y hoja compartida con la cuenta de servicio. Primera ejecución correcta a las 17:51. Clave cambiada a las 18:04 y sincronización comprobada de nuevo.
+- [x] 23/12/2026 · Cantera: informes condicionales con plantilla editable, cuentas por equipo, PDF y envío automático a las familias (apartado 4 ter).
+- [ ] **Cantera · puesta en marcha:** publicar las reglas nuevas de `firestore.rules`; crear las ocho cuentas en Authentication; crear la cuenta de Gmail del club con verificación en dos pasos y una contraseña de aplicación, y guardar `GMAIL_USER` y `GMAIL_APP_PASSWORD` como secretos de GitHub; cargar las jugadoras con los correos de las familias.
+- [ ] **Cantera · protección de datos:** confirmar con el club el consentimiento de las familias para enviar los informes por correo.
 - [ ] **Wellness**: hay un nombre en el formulario, «T. JUEGO», sin asignar a ninguna jugadora (aviso en la sección Wellness).
 - [ ] **Decidir qué versión se usa en el día a día.** La versión dentro de Claude y la de GitHub ya **no comparten datos**: lo que se registre en una no aparece en la otra. Recomendado: usar solo la de GitHub.
 - [x] Botón **Exportar copia de seguridad** en la web (apartado 4.2 bis).

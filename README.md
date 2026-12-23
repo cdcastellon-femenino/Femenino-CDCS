@@ -1,6 +1,6 @@
 # Castellón Femenino
 
-Plataforma interna del CD Castellón Femenino (Femenino A y Femenino B) para el control de salud, rendimiento, desarrollo individual y estadísticas propias y de rivales.
+Plataforma interna del CD Castellón Femenino (Femenino A y Femenino B) para el control de salud, rendimiento, desarrollo individual y estadísticas propias y de rivales, y de la cantera femenina para los informes condicionales que se envían a las familias.
 
 > Documentación técnica de la base de datos (Firebase) y su integración con la web: [DOCUMENTACION.md](DOCUMENTACION.md)
 > Registro de cambios: [CHANGELOG.md](CHANGELOG.md)
@@ -9,7 +9,10 @@ Plataforma interna del CD Castellón Femenino (Femenino A y Femenino B) para el 
 
 ```
 Femenino-CDCS/
-├── index.html           # Toda la aplicación (HTML + CSS + JavaScript en un solo archivo)
+├── index.html           # Femenino A y B (HTML + CSS + JavaScript en un solo archivo)
+├── cantera.html         # Cantera: informes condicionales de los equipos de la cantera
+├── cantera-plantilla.js # Plantilla recomendada del informe condicional
+├── sync/                # Tareas automáticas (sincronización de Google Forms y envío de informes)
 ├── firebase-config.js   # Configuración pública del proyecto de Firebase
 ├── firebase-adapter.js  # Conexión de la web con Firebase (base de datos, archivos y Google Sheets)
 ├── firestore.rules      # Copia de referencia de las reglas de seguridad de Firestore
