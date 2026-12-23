@@ -1,0 +1,32 @@
+name: Sincronizar Google Forms
+
+on:
+  schedule:
+    # Cada 30 minutos de 6:00 a 23:30 UTC (7:00 a 0:30 en Madrid en invierno)
+    - cron: '*/30 6-23 * * *'
+  workflow_dispatch: {}
+
+concurrency:
+  group: sync-forms
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Instalar dependencias
+        working-directory: sync
+        run: npm install --no-audit --no-fund
+      - name: Sincronizar
+        working-directory: sync
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+        run: node sync-forms.mjs

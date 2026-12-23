@@ -2,6 +2,11 @@
 
 Todos los cambios de la plataforma, del más reciente al más antiguo. El detalle técnico está en [DOCUMENTACION.md](DOCUMENTACION.md).
 
+## 23/12/2026
+
+- **Sincronización automática de Google Forms.** Tarea programada de GitHub Actions que cada 30 minutos lee la hoja de respuestas y actualiza wellness, RPE, minutos, cargas y tests en Firebase, sin que nadie tenga que pulsar nada. Las cuentas de equipo ya no ven el botón «Sincronizar ahora», sino «Se actualiza sola cada 30 minutos». Detalle en DOCUMENTACION.md, apartado 4.6.
+- **API de Google Sheets activada** en el proyecto de Firebase: la sincronización desde la web vuelve a funcionar.
+
 ## 22/12/2026
 
 - **15:33 · Repositorio traspasado a la organización `cdcastellon-femenino`.** La web pasa a https://cdcastellon-femenino.github.io/Femenino-CDCS/ (la dirección anterior deja de funcionar). Dominio nuevo autorizado en Firebase.

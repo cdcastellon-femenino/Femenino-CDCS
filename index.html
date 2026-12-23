@@ -11,8 +11,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Castellón Fem">
 <meta name="theme-color" content="#111111">
-<script src="firebase-config.js?v=13"></script>
-<script src="firebase-adapter.js?v=13"></script>
+<script src="firebase-config.js?v=14"></script>
+<script src="firebase-adapter.js?v=14"></script>
 <meta name="claude:search" content="Herramienta interna del área de salud (con informe semanal, minutos de partido y criterios de vuelta a la competición) y preparación física de un equipo de fútbol femenino. El cuerpo técnico registra jugadoras, lesiones, cargas de entrenamiento (RPE), trabajo de fuerza en gimnasio, datos GPS de partidos y entrenamientos, ejercicios preventivos, cuestionarios de bienestar y tests físicos, y ve alertas y disponibilidad de la plantilla. Diseño en blanco y negro con el escudo del club en la cabecera, tipo panel médico deportivo o control de cargas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -993,7 +993,8 @@ function fTemp(t){const m=String(t||'').match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}
 function fISO(t){const m=String(t||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?m[3]+'-'+pad(+m[2])+'-'+pad(+m[1]):null}
 function agrupar(rows,map){const g={};for(const r of rows){if(!r||!r[2]||!String(r[2]).trim())continue;const f=fISO(r[1])||fISO(r[0]);if(!f)continue;(g[f]=g[f]||[]).push(map(r))}return g}
 function sbMsg(t){sbTxt=t;rSb()}
-async function sincronizar(){if(syncing)return;if(!hoja()){sbMsg('El Femenino A todavía no tiene una hoja de Google conectada.');return}syncing=true;sbMsg('Leyendo las respuestas de Google Forms…');
+const ctaEq=()=>document.documentElement.classList.contains('fbEqFijo');
+async function sincronizar(){if(syncing)return;if(ctaEq()){sbMsg('');return}if(!hoja()){sbMsg('El Femenino A todavía no tiene una hoja de Google conectada.');return}syncing=true;sbMsg('Leyendo las respuestas de Google Forms…');
  try{const w=await getVals('WELLNES!A2:M');const r=await getVals('RPE!A2:H');
   const gw=agrupar(w,x=>[String(x[2]).trim(),num(x[3]),num(x[4]),num(x[5]),si(x[6]),String(x[7]||'').trim(),String(x[8]||'').trim(),si(x[9]),num(x[10]),String(x[0]||'')]);
   const gr=agrupar(r,x=>[String(x[2]).trim(),num(x[3]),num(x[4]),String(x[5]||'').trim(),String(x[0]||'')]);
@@ -1014,7 +1015,7 @@ async function sincronizar(){if(syncing)return;if(!hoja()){sbMsg('El Femenino A 
  catch(e){const c=e&&e.code;sbTxt=c==='no_mcp'?'Esta vista no puede usar tus conectores.':(c==='server_not_connected'||/not.?connected/i.test(e&&e.message||''))?'Conecta Google Sheets en tu cuenta de Claude para sincronizar.':'No se pudo sincronizar: '+(e&&e.message||c||e)}
  syncing=false;render()}
 function rSb(){const c=cfg();const ls=c.lastSync?new Date(c.lastSync):null;
- const html=`<div class="t"><b>Google Forms · ${EQ==='B'?'FSB CONTROL CARGAS':(hoja()?'hoja del Femenino A':'Femenino A sin hoja conectada')}</b><span class="mut small">${ls?'Última sincronización: '+esc(ls.toLocaleString('es-ES',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})):'Aún sin sincronizar'}${sbTxt?' · '+esc(sbTxt):''}</span></div>${EQ==='A'?`<button class="mini" data-a="hojaA">${hoja()?'Cambiar hoja':'Conectar hoja de Google'}</button>`:''}<button class="pri" data-a="sync" ${syncing||!hoja()?'disabled':''}>${syncing?'Sincronizando…':'Sincronizar ahora'}</button>`;
+ const html=`<div class="t"><b>Google Forms · ${EQ==='B'?'FSB CONTROL CARGAS':(hoja()?'hoja del Femenino A':'Femenino A sin hoja conectada')}</b><span class="mut small">${ls?'Última sincronización: '+esc(ls.toLocaleString('es-ES',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})):'Aún sin sincronizar'}${sbTxt?' · '+esc(sbTxt):''}</span></div>${EQ==='A'?`<button class="mini" data-a="hojaA">${hoja()?'Cambiar hoja':'Conectar hoja de Google'}</button>`:''}${ctaEq()?'<span class="mut small">Se actualiza sola cada 30 minutos</span>':`<button class="pri" data-a="sync" ${syncing||!hoja()?'disabled':''}>${syncing?'Sincronizando…':'Sincronizar ahora'}</button>`}`;
  document.querySelectorAll('.sb').forEach(b=>b.innerHTML=html)}
 function rSin(){const ks=Object.keys(SIN).sort((a,b)=>SIN[b].c-SIN[a].c);
  const html=ks.length?`<div class="sinbox"><b>${ks.length} nombres del formulario sin ficha.</b> Asigna cada uno a una jugadora (si lo escribe distinto) para que sus datos aparezcan.<div class="sinl">${ks.map(k=>`<div><span>${esc(SIN[k].n)} <span class="mut small">(${SIN[k].c})</span></span><select data-sin="${esc(k)}" aria-label="Asignar ${esc(SIN[k].n)}"><option value="">Asignar a…</option><option value="__new">Crear ficha nueva</option>${jOpts().map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('')}</select></div>`).join('')}</div></div>`:'';

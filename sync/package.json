@@ -1,0 +1,10 @@
+{
+  "name": "sync-google-forms",
+  "private": true,
+  "type": "module",
+  "description": "Sincroniza las respuestas de Google Forms (hoja de Google) con Firestore",
+  "dependencies": {
+    "firebase-admin": "^12.7.0",
+    "google-auth-library": "^9.15.0"
+  }
+}

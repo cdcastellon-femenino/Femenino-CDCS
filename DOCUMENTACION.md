@@ -50,7 +50,9 @@ En GitHub solo está el **código**. **Los datos de las jugadoras no están en G
 | `firebase-adapter.js` | Capa que conecta la web con Firebase (ver apartado 4) |
 | `firestore.rules` | Copia de referencia de las reglas de seguridad de Firestore. **Las reglas que se aplican son las publicadas en la consola de Firebase**; este archivo hay que mantenerlo igual a mano |
 | `README.md` | Descripción general del proyecto |
-| `.gitignore` | Impide subir la carpeta `datos/` (copias de seguridad con datos de jugadoras) |
+| `.gitignore` | Impide subir la carpeta `datos/` (copias de seguridad con datos de jugadoras) y `node_modules/` |
+| `sync/sync-forms.mjs`, `sync/package.json` | Programa de la sincronización automática de Google Forms (apartado 4.6) |
+| `.github/workflows/sync-forms.yml` | Tarea programada de GitHub Actions que ejecuta la sincronización cada 30 minutos |
 
 ---
 
@@ -75,7 +77,7 @@ En GitHub solo está el **código**. **Los datos de las jugadoras no están en G
 - De aquí sale el bloque `firebaseConfig` copiado en `firebase-config.js`.
 
 ### 3.5 Google Sheets API
-- Habilitada en Google Cloud para el mismo proyecto, para que la web pueda leer la hoja de respuestas de los formularios.
+- Habilitada en Google Cloud para el mismo proyecto (femeninocdcs-4e603) el 23/12/2026, para que la web y la sincronización automática puedan leer la hoja de respuestas de los formularios. Sin ella, la sincronización da el error «Google Sheets API has not been used in project … or it is disabled».
 
 ---
 
@@ -150,6 +152,19 @@ La aplicación pide los archivos con rutas del tipo `/_blob/{id}`. El adaptador 
 - La persona que sincroniza tiene que tener acceso a esa hoja en Google Drive.
 - Ese permiso de Google **dura una hora**. Cuando caduca, aparece el botón **Renovar acceso a Google Sheets** (abajo a la derecha); al pulsarlo se vuelve a conceder y ya se puede sincronizar.
 - El Femenino B usa la hoja ya configurada. El Femenino A tiene el botón **Conectar hoja de Google** para pegar el enlace de su hoja cuando exista.
+- Este botón solo lo tiene la administradora. Las cuentas de equipo no lo ven: en su lugar aparece «Se actualiza sola cada 30 minutos» (apartado 4.6).
+
+### 4.6 Sincronización automática con GitHub Actions
+Para que los datos de los formularios se actualicen sin que nadie tenga que pulsar «Sincronizar ahora»:
+
+- **Qué hace:** cada 30 minutos, de 7:00 a 0:30 (hora de Madrid en invierno; una hora más tarde en verano), GitHub ejecuta `sync/sync-forms.mjs`. El programa lee la hoja de Google (pestañas WELLNES, RPE, MINUTOS FSB, CARGAS FSB y TESTS) y escribe en Firestore exactamente lo mismo que el botón de la web: `fw`, `fr`, `fx` y `cfg/main.lastSync`. Solo escribe los días que han cambiado.
+- **Equipos:** sincroniza el Femenino B siempre y el Femenino A en cuanto tenga su hoja conectada (botón «Conectar hoja de Google»), en las colecciones `a_…`.
+- **Credenciales:** usa la cuenta de servicio de Firebase (`firebase-adminsdk-…@femeninocdcs-4e603.iam.gserviceaccount.com`). Su clave JSON está guardada **solo** como secreto de GitHub con el nombre `FIREBASE_SA` (repositorio → Settings → Secrets and variables → Actions). No está en el código ni en ningún archivo del repositorio.
+- **Acceso a la hoja:** la hoja de Google Forms está compartida con el correo de esa cuenta de servicio **como lector**. Si se deja de compartir, la sincronización falla.
+- **Datos:** los datos de las jugadoras nunca pasan por el repositorio; el programa los lee de Google y los escribe directamente en Firestore. La cuenta de servicio no depende de las reglas de Firestore.
+- **Ver si funciona:** repositorio → pestaña **Actions** → «Sincronizar Google Forms». Cada ejecución sale con ✓ verde o ✗ roja; dentro se ve cuántos días se han actualizado o el error. Con **Run workflow** se lanza a mano.
+- **Avisos:** GitHub puede retrasar unos minutos las tareas programadas. En repositorios públicos, **GitHub pausa las tareas programadas si el repositorio pasa 60 días sin cambios**; si pasa, se reactiva en Actions → «Sincronizar Google Forms» → **Enable workflow**.
+- **Si hay que cambiar la clave** (por ejemplo, si se sospecha que se ha filtrado): Firebase → Configuración del proyecto → Cuentas de servicio → generar una clave nueva, sustituir el secreto `FIREBASE_SA` en GitHub y borrar la clave antigua en Google Cloud → IAM → Cuentas de servicio → Claves.
 
 ---
 
@@ -339,7 +354,9 @@ Los datos de la federación son públicos, pero **se guardan solo en Firebase**,
 - [ ] **Activar «Correo electrónico/contraseña» en Firebase, desactivar el registro libre, crear las cuentas `femeninoa` y `femeninob` y publicar las reglas nuevas de `firestore.rules`.**
 - [x] Panel «Control de acceso» y registro de accesos (apartado 6.1 quater). Requiere publicar las reglas nuevas de `firestore.rules`.
 - [ ] **Añadir los correos o usuarios del cuerpo técnico** que vayan a usar la web (reglas de Firestore y `firestore.rules`).
-- [ ] **Probar la sincronización de Google Forms** desde la web nueva: pulsar «Renovar acceso a Google Sheets» y luego «Sincronizar ahora» en Wellness o RPE. Ese paso lo tiene que hacer una persona: el navegador no deja abrir la ventana de permiso de Google de forma automática.
+- [x] 23/12/2026 · Sincronización de Google Forms desde la web nueva probada (hubo que activar la API de Google Sheets en el proyecto).
+- [x] 23/12/2026 · Sincronización automática cada 30 minutos programada en GitHub Actions (apartado 4.6).
+- [ ] **Activar la sincronización automática:** generar la clave de la cuenta de servicio, guardarla como secreto `FIREBASE_SA` en GitHub y compartir la hoja con la cuenta de servicio como lector.
 - [ ] **Wellness**: hay un nombre en el formulario, «T. JUEGO», sin asignar a ninguna jugadora (aviso en la sección Wellness).
 - [ ] **Decidir qué versión se usa en el día a día.** La versión dentro de Claude y la de GitHub ya **no comparten datos**: lo que se registre en una no aparece en la otra. Recomendado: usar solo la de GitHub.
 - [x] Botón **Exportar copia de seguridad** en la web (apartado 4.2 bis).
