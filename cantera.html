@@ -10,9 +10,10 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#111111">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<script src="firebase-config.js?v=15"></script>
-<script src="cantera-plantilla.js?v=15"></script>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&family=Comfortaa:wght@400;700&display=swap" rel="stylesheet">
+<script src="firebase-config.js?v=16"></script>
+<script src="cantera-plantilla.js?v=16"></script>
+<script src="informe-render.js?v=16"></script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0c0c0c);--ink:light-dark(#0c0c0c,#f4f4f4);--mut:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#dcdcdc,#2c2c2c);--soft:light-dark(#f3f3f3,#181818);--inv:light-dark(#0c0c0c,#f4f4f4);--invk:light-dark(#fff,#0c0c0c);--verde:light-dark(#1d8a3a,#34b354);--amar:light-dark(#8a6a00,#f2c200);--rojo:light-dark(#d4140f,#ff4a3d);--azul:light-dark(#1f5fbf,#6ea4ff)}
 *{box-sizing:border-box;min-width:0}
@@ -74,13 +75,13 @@ dialog .db{padding:16px 18px;max-height:72vh;overflow:auto}dialog .df{display:fl
 #gate{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px}
 #gate[hidden]{display:none}#gate .bx{max-width:400px;width:100%;text-align:center}#gate img{width:84px}#gate form{display:grid;gap:10px;text-align:start;margin:14px 0}
 /* informe (vista previa e impresión) */
-.inf{font-size:14px;line-height:1.45;color:#111;background:#fff;padding:18px}
-.inf .ih{display:flex;gap:16px;align-items:center;border-bottom:3px solid #111;padding-bottom:10px}.inf .ih img{width:60px}
-.inf h2{font-size:26px;text-transform:uppercase}.inf h3{background:#111;color:#fff;padding:5px 10px;font-size:17px;text-transform:uppercase;margin:16px 0 4px}
-.inf .ir{display:grid;grid-template-columns:44% 1fr;gap:10px;padding:5px 0;border-bottom:1px solid #ddd}.inf .ir b{font-weight:600}
-.inf .bloq{padding:6px 0;border-bottom:1px solid #ddd}.inf .bloq p{margin:2px 0 0;white-space:pre-wrap}
-.inf .cuad{display:inline-flex;gap:3px;vertical-align:middle;margin-inline-end:8px}.inf .cuad i{width:13px;height:13px;border:1.5px solid #111;display:inline-block}.inf .cuad i.on{background:#111}
-@media print{body>*:not(#impr){display:none!important}#impr{display:block!important}#impr .inf{padding:0}.inf h3{-webkit-print-color-adjust:exact;print-color-adjust:exact}.inf .cuad i.on{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.prev{width:100%;overflow:hidden;position:relative}.prevIn{transform-origin:0 0;width:1123px;position:absolute;left:0;top:0}
+.zonas{max-width:560px}.zc{display:grid;grid-template-columns:1fr 1fr;text-align:center;font-weight:600;font-size:13px;background:var(--inv);color:var(--invk)}
+.zw{position:relative;width:100%;aspect-ratio:560/300}.zw svg{width:100%;height:100%;display:block}.zg{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr)}
+.zg .z{min-height:0;border:1px dashed rgb(255 255 255 / .55);background:transparent;padding:0}.zg .z[aria-pressed=true]{background:rgb(242 193 78 / .85)}
+.esc label{min-width:44px;justify-content:center}
+@page{size:A4 landscape;margin:0}
+@media print{body>*:not(#impr){display:none!important}#impr{display:block!important}#impr .icf{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 #impr{display:none}
 </style>
 </head>
@@ -93,6 +94,7 @@ dialog .db{padding:16px 18px;max-height:72vh;overflow:auto}dialog .df{display:fl
 <div id="impr"></div>
 <div id="toast" role="status"></div>
 <script type="module">
+{const st=document.createElement('style');st.textContent=InformeRender.CSS;document.head.appendChild(st)}
 const CFG=window.FIREBASE_CONFIG,B='https://www.gstatic.com/firebasejs/10.12.2/';
 const [{initializeApp},A,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
 const app=initializeApp(CFG),auth=A.getAuth(app),fdb=F.initializeFirestore(app,{experimentalForceLongPolling:true});
@@ -189,39 +191,33 @@ function rInformes(){selPeriodo();const js=jugsEq(S.eq);
  $('#selPer').onchange=e=>{S.periodo=+e.target.value;render()};$('#selTemp').onchange=e=>{S.temporada=e.target.value;render()}}
 
 /* ---------- informes: editor ---------- */
-function camposVisibles(pl,cat){return (pl.secciones||[]).map(s=>({...s,f:(s.f||[]).filter(f=>!f.cats||!f.cats.length||f.cats.includes(cat))})).filter(s=>s.f.length)}
 function fichaDe(j){return {nombre:nomJ(j),fechaNac:fmtF(j.fechaNac),edad:edadDe(j.fechaNac),equipo:EQN[j.equipo]||'',dorsal:j.dorsal||'',posicion:j.posicion||'',pierna:j.pierna||''}}
-function ordenInf(i){return (i.temporada||'')+'_'+String(i.periodo).padStart(2,'0')}
-function anteriores(jid,actual){const prev=Object.values(S.inf).filter(i=>i.jid===jid&&i.id!==actual.id&&ordenInf(i)<ordenInf(actual)).sort((a,b)=>ordenInf(b).localeCompare(ordenInf(a)));const out={};
- for(const i of prev)for(const [k,v] of Object.entries(i.valores||{}))if(out[k]==null&&num(v)!=null&&!k.includes('__'))out[k]={v:num(v),p:(i.periodoNombre||periodos()[i.periodo]||'')+' '+(i.temporada||'')};return out}
-function variacion(f,v,ant){if(v==null||!ant)return '';const d=v-ant.v;if(!d)return '<span class="mut">igual</span>';const pc=ant.v?Math.round(d/ant.v*1000)/10:null;
- const mejor=f.s==='mayor'?d>0:f.s==='menor'?d<0:null;const t=(d>0?'+':'')+n2(Math.round(d*100)/100)+' '+(f.u||'')+(pc!=null?` (${d>0?'+':''}${n2(pc)} %)`:'');return mejor==null?`<span>${t}</span>`:`<span class="${mejor?'var-mejor':'var-peor'}">${t} · ${mejor?'mejora':'empeora'}</span>`}
+const GRUPOS=[['cap','capacidades','Capacidades'],['cond','condicional','Aspecto condicional'],['act','actitudinales','Actitudinales']];
+function totalCampos(pl){return GRUPOS.reduce((t,g)=>t+(pl[g[1]]||[]).length,0)+(pl.estructuras||[]).length}
+function hechos(pl,v){let n=0;GRUPOS.forEach(([k,l])=>(pl[l]||[]).forEach(it=>{if((v[k]||{})[it])n++}));(pl.estructuras||[]).forEach(e=>{if((v.est||{})[e.id]||((v.estTxt||{})[e.id]||'').trim())n++});return n}
 function abrirInforme(jid){const j=S.jug[jid];if(!j)return;selPeriodo();const id=idInf(jid,S.periodo,S.temporada);S.abierto={id,jid};S.vista='editar';window.scrollTo(0,0);render()}
 function rEditor(){const {id,jid}=S.abierto;const j=S.jug[jid];if(!j){S.vista='informes';return render()}
  const i=S.inf[id]||{id,jid,equipo:j.equipo,periodo:S.periodo,temporada:S.temporada,valores:{}};
- const pl=i.estado==='enviado'&&i.plantilla?P():P();const ficha=fichaDe(j);const ant=anteriores(jid,{...i,id});const val=i.valores||{};
- const secs=camposVisibles(pl,EQC[j.equipo]);
- const campo=f=>{const v=val[f.id];const nm=`f_${f.id}`;const ay=f.a?`<span class="ayuda">${esc(f.a)}</span>`:'';
-  let w='';
-  if(f.t==='auto')w=`<span>${esc(ficha[f.src]||'—')}</span>`;
-  else if(f.t==='texto')w=`<input name="${nm}" value="${esc(v||'')}">`;
-  else if(f.t==='parrafo')w=`<textarea name="${nm}">${esc(v||'')}</textarea>`;
-  else if(f.t==='numero')w=`<div class="tst"><input name="${nm}" inputmode="decimal" value="${esc(n2(v))}"><span>${esc(f.u||'')}</span></div>`;
-  else if(f.t==='fecha')w=`<input type="date" name="${nm}" value="${esc(v||'')}" style="max-width:220px">`;
-  else if(f.t==='escala5')w=`<div class="esc" role="radiogroup">${(pl.escala||[]).map((t,k)=>`<label><input type="radio" name="${nm}" value="${k+1}" ${+v===k+1?'checked':''}>${k+1} · ${esc(t)}</label>`).join('')}<label><input type="radio" name="${nm}" value="" ${v==null||v===''?'checked':''}>Sin valorar</label></div>`;
-  else if(f.t==='nota10')w=`<select name="${nm}" style="max-width:200px"><option value="">Sin nota</option>${Array.from({length:21},(_,k)=>k/2).map(n=>`<option value="${n}" ${v!==''&&v!=null&&+v===n?'selected':''}>${n2(n)}</option>`).join('')}</select>`;
-  else if(f.t==='opciones')w=`<select name="${nm}"><option value="">—</option>${(f.o||[]).map(o=>`<option ${v===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
-  else if(f.t==='sino'){const d=val[f.id+'__d'];w=`<div><div class="esc"><label><input type="radio" name="${nm}" value="si" ${v==='si'?'checked':''}>Sí</label><label><input type="radio" name="${nm}" value="no" ${v==='no'?'checked':''}>No</label><label><input type="radio" name="${nm}" value="" ${!v?'checked':''}>Sin responder</label></div><input name="${nm}__d" placeholder="Detalle (opcional)" value="${esc(d||'')}" style="margin-top:6px"></div>`}
-  else if(f.t==='test'){const a=ant[f.id];w=`<div class="tst"><input name="${nm}" inputmode="decimal" value="${esc(n2(v))}" data-test="${esc(f.id)}"><span>${esc(f.u||'')}</span><span class="small mut">${a?`Anterior: ${n2(a.v)} ${esc(f.u||'')} (${esc(a.p)})`:'Sin resultado anterior'}</span><span class="small" data-var="${esc(f.id)}">${variacion(f,num(v),a)}</span></div>`}
-  return `<div class="campo"><${f.t==='auto'||f.t==='escala5'||f.t==='sino'?'span class="lab"':`label for="${nm}"`}>${esc(f.l)}${ay}</${f.t==='auto'||f.t==='escala5'||f.t==='sino'?'span':'label'}>${w.replace(`name="${nm}"`,`name="${nm}" id="${nm}"`)}</div>`};
+ const pl=P();const v=i.valores||{};let entr=v.entrenador;if(entr==null){try{entr=localStorage.getItem('cn_entr_'+j.equipo)||''}catch{entr=''}}
+ const fila=(k,it,ix)=>{const cur=+((v[k]||{})[it]||0);return `<div class="campo"><span class="lab">${esc(it)}</span><div class="esc" role="radiogroup" aria-label="${esc(it)}">${[1,2,3,4,5].map(n=>`<label><input type="radio" name="r_${k}_${ix}" value="${n}" ${cur===n?'checked':''}>${n}</label>`).join('')}</div></div>`};
+ const zs=new Set(v.zonas||[]);
  $('#main').innerHTML=`<button class="mini" data-x="volver">← Volver a la lista</button>
- <h2 style="margin-top:14px">${esc(nomJ(j))}</h2><p class="mut">${esc(EQN[j.equipo])} · ${esc(periodos()[i.periodo]||'')} · Temporada ${esc(i.temporada)}</p>
+ <h2 style="margin-top:14px">${esc(nomJ(j))}</h2><p class="mut">${esc(EQN[j.equipo])} · Informe ${esc(periodos()[i.periodo]||'')} · Temporada ${esc(i.temporada)}</p>
  <div id="estadoEd"></div>
- <form id="fInf" autocomplete="off">${secs.map(s=>`<fieldset><legend>${esc(s.t)}</legend>${s.d?`<p class="small mut" style="margin:0 0 6px">${esc(s.d)}</p>`:''}${s.f.map(campo).join('')}</fieldset>`).join('')}</form>
- <div class="barra"><button class="pri" data-x="guardarInf">Guardar borrador</button><button data-x="previa">Vista previa del PDF</button><button data-x="enviarInf" id="btEnv">Enviar a la familia</button><span class="small mut" id="guardado"></span></div>`;
- const fm=$('#fInf');fm.addEventListener('input',e=>{const t=e.target.dataset.test;if(t){const f=secs.flatMap(s=>s.f).find(x=>x.id===t);const sp=fm.querySelector(`[data-var="${t}"]`);if(sp)sp.innerHTML=variacion(f,num(e.target.value),ant[t])}
-  $('#guardado').textContent='Cambios sin guardar';clearTimeout(rEditor.h);rEditor.h=setTimeout(()=>guardarInf(true),2500)});
- pintaEstadoEditor()}
+ <form id="fInf" autocomplete="off">
+ <div class="campo"><label for="f_entr" class="lab">Entrenador o entrenadora</label><input id="f_entr" name="entrenador" value="${esc(entr)}"></div>
+ <p class="small mut" style="margin:10px 0 0">Valora de 1 a 5: 1 = muy por mejorar · 3 = adecuado · 5 = excelente.</p>
+ ${GRUPOS.map(([k,l,t])=>`<fieldset><legend>${t}</legend>${(pl[l]||[]).map((it,ix)=>fila(k,it,ix)).join('')}</fieldset>`).join('')}
+ <fieldset><legend>Zonas de actuación preferenciales</legend><p class="small mut" style="margin:0 0 8px">Toca las zonas del campo donde más actúa (portería propia a la izquierda). Puedes marcar varias.</p>
+  <div class="zonas"><div class="zc"><span>CAMPO PROPIO</span><span>CAMPO RIVAL</span></div><div class="zw">${InformeRender.campo([],560,300)}<div class="zg">${Array.from({length:12},(_,z)=>`<button type="button" class="z" data-x="zona" data-v="${z}" aria-pressed="${zs.has(z)}" aria-label="Zona ${z+1}"></button>`).join('')}</div></div></div></fieldset>
+ <fieldset><legend>Estructuras e intenciones</legend>${(pl.estructuras||[]).map((e,ix)=>{const cur=+((v.est||{})[e.id]||0);return `<div class="campo"><label class="lab" for="f_est_${ix}">${ix+1}. ${esc(e.t)}</label><div><select id="f_est_${ix}" name="est_${ix}"><option value="">Elige una frase…</option>${(e.frases||[]).map((f,k)=>`<option value="${k+1}" ${cur===k+1?'selected':''}>${k+1} · ${esc(f)}</option>`).join('')}</select><input name="estTxt_${ix}" placeholder="O escribe otra frase (opcional; cuenta el número elegido arriba)" value="${esc((v.estTxt||{})[e.id]||'')}" style="margin-top:6px;font-size:14px;min-height:36px"></div></div>`}).join('')}</fieldset>
+ <fieldset><legend>Observaciones</legend><textarea name="obs" maxlength="300" placeholder="Opcional · máximo 300 caracteres">${esc(v.obs||'')}</textarea></fieldset>
+ </form>
+ <div class="barra"><button class="pri" data-x="guardarInf">Guardar borrador</button><button data-x="previa">Vista previa</button><button data-x="enviarInf" id="btEnv">Enviar a la familia</button><span class="small" id="progreso"></span><span class="small mut" id="guardado"></span></div>`;
+ const fm=$('#fInf');const cambio=()=>{$('#guardado').textContent='Cambios sin guardar';pintaProgreso();clearTimeout(rEditor.h);rEditor.h=setTimeout(()=>guardarInf(true),2500)};
+ fm.addEventListener('input',cambio);fm.addEventListener('change',cambio);rEditor.cambio=cambio;
+ pintaProgreso();pintaEstadoEditor()}
+function pintaProgreso(){const pl=P(),v=leerForm();const t=totalCampos(pl),h=hechos(pl,v);const e=$('#progreso');if(e)e.innerHTML=`<b class="${h===t?'st-enviado':'st-borrador'}">${h} de ${t} completados</b>`}
 function pintaEstadoEditor(){if(S.vista!=='editar')return;const i=S.inf[S.abierto.id];const e=estadoInf(i);const j=S.jug[S.abierto.jid];const box=$('#estadoEd');if(!box)return;
  const dest=[j.tutor1Correo,j.tutor2Correo].filter(correoOk);
  box.innerHTML=(e==='enviado'?`<div class="card"><span class="tag st-enviado">Enviado</span> el ${fmtTs(i.envio&&i.envio.enviadoEn)} a ${esc((i.envio&&i.envio.para||[]).join(', '))}. Si lo modificas, puedes volver a enviarlo.</div>`:'')+
@@ -229,34 +225,28 @@ function pintaEstadoEditor(){if(S.vista!=='editar')return;const i=S.inf[S.abiert
  (e==='error'?`<div class="card err">No se pudo enviar: ${esc(i.envio&&i.envio.error)}</div>`:'')+
  (dest.length?'':`<div class="aviso">Esta jugadora no tiene ningún correo de la familia. Añádelo en <b>Jugadoras</b> para poder enviar el informe.</div>`);
  const b=$('#btEnv');if(b)b.disabled=!dest.length||e==='pendiente'}
-function leerForm(){const fm=$('#fInf');const v={};new FormData(fm).forEach((x,k)=>{k=k.slice(2);const s=String(x).trim();if(s==='')return;v[k]=s});
- const pl=P();(pl.secciones||[]).flatMap(s=>s.f||[]).forEach(f=>{if(['numero','test','nota10','escala5'].includes(f.t)&&v[f.id]!=null){const n=num(v[f.id]);if(n==null)delete v[f.id];else v[f.id]=n}});return v}
+function leerForm(){const fm=$('#fInf');const pl=P();const v={entrenador:'',cap:{},cond:{},act:{},est:{},estTxt:{},zonas:[],obs:''};if(!fm)return v;
+ v.entrenador=fm.querySelector("[name=entrenador]").value.trim();v.obs=fm.querySelector("[name=obs]").value.trim();
+ GRUPOS.forEach(([k,l])=>(pl[l]||[]).forEach((it,ix)=>{const r=fm.querySelector(`[name="r_${k}_${ix}"]:checked`);v[k][it]=r?+r.value:null}));
+ (pl.estructuras||[]).forEach((e,ix)=>{const s=fm.querySelector(`[name="est_${ix}"]`).value;v.est[e.id]=s?+s:null;v.estTxt[e.id]=fm.querySelector(`[name="estTxt_${ix}"]`).value.trim()});
+ v.zonas=[...document.querySelectorAll('.zg .z[aria-pressed=true]')].map(b=>+b.dataset.v);return v}
 async function guardarInf(auto,extra){if(S.vista!=='editar')return;clearTimeout(rEditor.h);const {id,jid}=S.abierto;const j=S.jug[jid];const i=S.inf[id];
- const d={id,jid,equipo:j.equipo,jugadora:nomJ(j),periodo:i?i.periodo:S.periodo,periodoNombre:periodos()[i?i.periodo:S.periodo]||'',temporada:i?i.temporada:S.temporada,valores:leerForm(),mod:F.serverTimestamp(),modPor:cuentaDe(S.user)||S.user.email,...(extra||{})};
- if(!extra&&(!i||i.estado!=='pendiente'))d.estado='borrador';if(!i){d.creado=F.serverTimestamp();d.creadoPor=d.modPor}
- try{await F.setDoc(F.doc(fdb,'cantera_informes',id),d,{merge:true});const g=$('#guardado');if(g)g.textContent='Guardado '+new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});if(!auto)toast('Borrador guardado');return true}
+ const val=leerForm();try{if(val.entrenador)localStorage.setItem('cn_entr_'+j.equipo,val.entrenador)}catch{}
+ const d={...(i||{}),id,jid,equipo:j.equipo,jugadora:nomJ(j),periodo:i?i.periodo:S.periodo,periodoNombre:periodos()[i?i.periodo:S.periodo]||'',temporada:i?i.temporada:S.temporada,valores:val,mod:F.serverTimestamp(),modPor:cuentaDe(S.user)||S.user.email,...(extra||{})};
+ if(!extra&&(!i||!['pendiente','enviando'].includes(i.estado)))d.estado='borrador';if(!i){d.creado=F.serverTimestamp();d.creadoPor=d.modPor}
+ if(extra&&extra.estado==='pendiente')delete d.envio;
+ try{await F.setDoc(F.doc(fdb,'cantera_informes',id),d);const g=$('#guardado');if(g)g.textContent='Guardado '+new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});if(!auto)toast('Borrador guardado');return true}
  catch(x){toast('No se pudo guardar: '+(x.code||x.message));return false}}
-function htmlInforme(pl,ficha,val,ant,meta){const secs=camposVisibles(pl,meta.cat);const esc5=k=>`<span class="cuad">${[1,2,3,4,5].map(n=>`<i class="${n<=k?'on':''}"></i>`).join('')}</span>${esc((pl.escala||[])[k-1]||'')}`;
- const fila=(l,v)=>`<div class="ir"><b>${esc(l)}</b><span>${v}</span></div>`;
- const cuerpo=secs.map(s=>{const rows=s.f.map(f=>{const v=val[f.id];
-  if(f.t==='auto')return ficha[f.src]?fila(f.l,esc(ficha[f.src])):'';
-  if(v==null||v==='')return f.t==='sino'&&val[f.id+'__d']?fila(f.l,esc(val[f.id+'__d'])):'';
-  if(f.t==='parrafo')return `<div class="bloq"><b>${esc(f.l)}</b><p>${esc(v)}</p></div>`;
-  if(f.t==='escala5')return fila(f.l,esc5(+v));
-  if(f.t==='nota10')return fila(f.l,`<b style="font-size:18px">${n2(v)}</b> / 10`);
-  if(f.t==='sino'){const d=val[f.id+'__d'];return fila(f.l,(v==='si'?'Sí':'No')+(d?' · '+esc(d):''))}
-  if(f.t==='fecha')return fila(f.l,fmtF(v));
-  if(f.t==='numero')return fila(f.l,esc(n2(v)+' '+(f.u||'')));
-  if(f.t==='test'){const a=ant[f.id];return fila(f.l,`<b>${esc(n2(v))} ${esc(f.u||'')}</b>${a?` <span style="color:#555">· anterior ${esc(n2(a.v))} ${esc(f.u||'')}</span> · ${variacion(f,num(v),a)}`:''}`)}
-  return fila(f.l,esc(v))}).join('');return rows?`<h3>${esc(s.t)}</h3>${rows}`:''}).join('');
- return `<div class="inf"><div class="ih"><img src="escudo.png" alt=""><div><div style="font-weight:600;letter-spacing:.05em">CD CASTELLÓN FEMENINO · CANTERA</div><h2>Informe condicional</h2><div>${esc(ficha.nombre)} · ${esc(ficha.equipo)} · ${esc(meta.periodo)} · Temporada ${esc(meta.temporada)}</div></div></div>${cuerpo||'<p>El informe está vacío.</p>'}</div>`}
-async function previa(){const {id,jid}=S.abierto;const j=S.jug[jid];const i=S.inf[id]||{periodo:S.periodo,temporada:S.temporada};
- const h=htmlInforme(P(),fichaDe(j),leerForm(),anteriores(jid,{...i,id}),{cat:EQC[j.equipo],periodo:periodos()[i.periodo]||'',temporada:i.temporada});
- abrirDlg('Vista previa',h,[['Imprimir o guardar en PDF','imprimir',1]]);$('#impr').innerHTML=h}
-async function enviarInf(){const {id,jid}=S.abierto;const j=S.jug[jid];const dest=[j.tutor1Correo,j.tutor2Correo].filter(correoOk);if(!dest.length)return;
- abrirDlg('Enviar el informe a la familia',`<p>Se enviará el informe de <b>${esc(nomJ(j))}</b> en PDF a:</p><ul>${dest.map(d=>`<li><b>${esc(d)}</b></li>`).join('')}</ul><p class="small mut">Revisa antes la vista previa. El correo sale en unos minutos (como máximo 10) desde la cuenta del Área de Preparación Física.</p>`,[['Sí, enviar','confEnviar',1]])}
-async function confEnviar(){cerrarDlg();const {id,jid}=S.abierto;const j=S.jug[jid];const i=S.inf[id]||{periodo:S.periodo,temporada:S.temporada};
- const ok=await guardarInf(true,{estado:'pendiente',plantilla:clon(P()),ficha:fichaDe(j),categoria:EQC[j.equipo],anteriores:anteriores(jid,{...i,id}),solicitado:F.serverTimestamp(),solicitadoPor:cuentaDe(S.user)||S.user.email,envio:F.deleteField()});
+function htmlInforme(i,j,val,pl){return InformeRender.render({pl,v:val,nombre:nomJ(j),equipo:EQN[j.equipo]||'',periodo:periodos()[i.periodo]||i.periodoNombre||'',temporada:i.temporada,entrenador:val.entrenador,escudo:'escudo.png'})}
+function previa(){const {id,jid}=S.abierto;const j=S.jug[jid];const i=S.inf[id]||{periodo:S.periodo,temporada:S.temporada};
+ const h=htmlInforme(i,j,leerForm(),P());$('#impr').innerHTML=h;
+ abrirDlg('Vista previa',`<div class="prev"><div class="prevIn">${h}</div></div>`,[['Imprimir o guardar en PDF','imprimir',1]]);
+ const box=$('#dlgB .prev'),k=Math.min(1,(box.clientWidth||700)/1123);box.style.height=(794*k)+'px';$('#dlgB .prevIn').style.transform=`scale(${k})`}
+async function enviarInf(){const {jid}=S.abierto;const j=S.jug[jid];const dest=[j.tutor1Correo,j.tutor2Correo].filter(correoOk);if(!dest.length)return;
+ const pl=P(),t=totalCampos(pl),h=hechos(pl,leerForm());
+ abrirDlg('Enviar el informe a la familia',`${h<t?`<p class="aviso"><b>Faltan ${t-h} de ${t} apartados por valorar.</b> Saldrán vacíos en el informe.</p>`:''}<p>Se enviará el informe de <b>${esc(nomJ(j))}</b> en PDF a:</p><ul>${dest.map(d=>`<li><b>${esc(d)}</b></li>`).join('')}</ul><p class="small mut">Revisa antes la vista previa. El correo sale en unos minutos (como máximo 10).</p>`,[['Sí, enviar','confEnviar',1]])}
+async function confEnviar(){cerrarDlg();const {jid}=S.abierto;const j=S.jug[jid];
+ const ok=await guardarInf(true,{estado:'pendiente',plantilla:clon(P()),ficha:fichaDe(j),categoria:EQC[j.equipo],solicitado:F.serverTimestamp(),solicitadoPor:cuentaDe(S.user)||S.user.email});
  if(ok)toast('Informe en cola: saldrá en unos minutos')}
 async function cancelarEnv(){const {id}=S.abierto;try{await F.updateDoc(F.doc(fdb,'cantera_informes',id),{estado:'borrador'});toast('Envío cancelado')}catch(x){toast('No se pudo cancelar: '+(x.code||x.message))}}
 
@@ -307,33 +297,28 @@ function rResumen(){selPeriodo();const fil=EQUIPOS.map(([k,t])=>{const js=jugsEq
 
 /* ---------- plantilla (administradora) ---------- */
 let PL=null;
-function rPlantilla(){if(!PL)PL=clon(P());const opsT=t=>TIPOS.map(([k,l])=>`<option value="${k}" ${t===k?'selected':''}>${l}</option>`).join('');
- const campo=(f,si,fi)=>{const k=`${si}.${fi}`;return `<div class="pl-f" data-k="${k}"><input data-p="l" value="${esc(f.l)}" aria-label="Nombre del campo"><select data-p="t" aria-label="Tipo">${opsT(f.t)}</select><div class="bts"><button class="mini" data-x="plMov" data-v="${k}" data-d="-1" aria-label="Subir">↑</button><button class="mini" data-x="plMov" data-v="${k}" data-d="1" aria-label="Bajar">↓</button><button class="mini peligro" data-x="plDel" data-v="${k}" aria-label="Quitar">✕</button></div>
-  <div class="ext">${f.t==='auto'?`<label class="small">Dato<select data-p="src">${FUENTES.map(([a,b])=>`<option value="${a}" ${f.src===a?'selected':''}>${b}</option>`).join('')}</select></label>`:''}
-  ${['numero','test'].includes(f.t)?`<label class="small">Unidad<input data-p="u" value="${esc(f.u||'')}"></label>`:''}
-  ${f.t==='test'?`<label class="small">Qué es mejor<select data-p="s"><option value="mayor" ${f.s==='mayor'?'selected':''}>Un número mayor</option><option value="menor" ${f.s==='menor'?'selected':''}>Un número menor</option><option value="neutro" ${f.s==='neutro'?'selected':''}>Ninguno (solo se compara)</option></select></label>`:''}
-  ${f.t==='opciones'?`<label class="small">Opciones (una por línea)<textarea data-p="o">${esc((f.o||[]).join('\n'))}</textarea></label>`:''}
-  <label class="small">Ayuda para quien rellena<input data-p="a" value="${esc(f.a||'')}"></label>
-  <div class="cats small" style="flex-basis:100%">Aparece en: ${CATS.map(c=>`<label><input type="checkbox" data-c="${c}" ${!f.cats||!f.cats.length||f.cats.includes(c)?'checked':''}>${c}</label>`).join('')}</div></div></div>`};
- $('#main').innerHTML=`<h2>Plantilla del informe</h2><p class="mut">Lo que cambies aquí se aplica a los informes nuevos y a los que estén sin enviar. Los ya enviados conservan la plantilla con la que se enviaron.${S.plantillaDoc?'':' <b>Ahora mismo se usa la plantilla recomendada: pulsa «Guardar plantilla» para fijarla.</b>'}</p>
- <div class="barra" style="position:sticky;top:0;bottom:auto;border-top:0;border-bottom:3px solid var(--inv)"><button class="pri" data-x="plGuardar">Guardar plantilla</button><button data-x="plSec">Añadir apartado</button><button data-x="plDescartar">Descartar cambios</button><button data-x="plRecom">Volver a la plantilla recomendada</button></div>
- <div class="card"><h3>Periodos de evaluación</h3><p class="small mut">Uno por línea, en orden. Cambiar el orden de periodos ya usados puede mezclar informes.</p><textarea id="plPer">${esc((PL.periodos||[]).join('\n'))}</textarea>
- <h3 style="margin-top:14px">Escala de 1 a 5</h3><div class="grid2">${[0,1,2,3,4].map(k=>`<label>${k+1}<input data-esc="${k}" value="${esc((PL.escala||[])[k]||'')}"></label>`).join('')}</div>
- <h3 style="margin-top:14px">Correo a la familia</h3><p class="small mut">Puedes usar {jugadora} (nombre y apellidos), {nombre}, {equipo}, {periodo} y {temporada}.</p><label class="small">Asunto<input id="plAs" value="${esc(PL.correo&&PL.correo.asunto||'')}"></label><label class="small">Texto<textarea id="plCu" rows="9">${esc(PL.correo&&PL.correo.cuerpo||'')}</textarea></label></div>
- ${(PL.secciones||[]).map((s,si)=>`<div class="pl-sec" data-s="${si}"><div class="cab"><input data-sp="t" value="${esc(s.t)}" aria-label="Título del apartado"><button class="mini" data-x="plSMov" data-v="${si}" data-d="-1">↑</button><button class="mini" data-x="plSMov" data-v="${si}" data-d="1">↓</button><button class="mini peligro" data-x="plSDel" data-v="${si}">Quitar apartado</button></div>
-  <input data-sp="d" value="${esc(s.d||'')}" placeholder="Descripción del apartado (opcional)" style="margin-top:6px">${(s.f||[]).map((f,fi)=>campo(f,si,fi)).join('')}<button class="mini" data-x="plAdd" data-v="${si}" style="margin-top:10px">+ Añadir campo</button></div>`).join('')}`;
- $('#main').oninput=plLeer;$('#main').onchange=e=>{plLeer();if(e.target.dataset.p==='t')rPlantilla()}}
-function plLeer(){if(S.vista!=='plantilla'||!PL)return;const m=$('#main');
- PL.periodos=$('#plPer').value.split('\n').map(s=>s.trim()).filter(Boolean);PL.escala=[0,1,2,3,4].map(k=>m.querySelector(`[data-esc="${k}"]`).value.trim());PL.correo={asunto:$('#plAs').value,cuerpo:$('#plCu').value};
- m.querySelectorAll('.pl-sec').forEach(sd=>{const s=PL.secciones[+sd.dataset.s];sd.querySelectorAll(':scope>.cab [data-sp],:scope>[data-sp]').forEach(i=>s[i.dataset.sp]=i.value);
-  sd.querySelectorAll('.pl-f').forEach(fd=>{const [si,fi]=fd.dataset.k.split('.').map(Number);const f=PL.secciones[si].f[fi];
-   fd.querySelectorAll('[data-p]').forEach(i=>{const p=i.dataset.p;if(p==='o')f.o=i.value.split('\n').map(x=>x.trim()).filter(Boolean);else if(i.value===''&&p!=='l')delete f[p];else f[p]=i.value});
-   const cs=[...fd.querySelectorAll('[data-c]')].filter(i=>i.checked).map(i=>i.dataset.c);if(cs.length===CATS.length)delete f.cats;else f.cats=cs})})}
-const slug=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'_').slice(0,30)+'_'+Math.random().toString(36).slice(2,6);
-async function plGuardar(){plLeer();if(!PL.periodos.length){toast('Pon al menos un periodo');return}if(PL.escala.some(x=>!x)){toast('Rellena los cinco textos de la escala');return}
- for(const s of PL.secciones){if(!s.t.trim()){toast('Hay un apartado sin título');return}for(const f of s.f){if(!f.l.trim()){toast('Hay un campo sin nombre en «'+s.t+'»');return}if(f.t==='opciones'&&!(f.o||[]).length){toast('El campo «'+f.l+'» necesita opciones');return}}}
- PL.version=(+(S.plantilla&&S.plantilla.version)||1)+1;PL.mod=new Date().toISOString();
+function rPlantilla(){if(!PL)PL=clon(P());if(!PL.formato){PL=clon(window.CANTERA_PLANTILLA)}
+ const lista=(k,t,ay)=>`<div class="card"><h3>${t}</h3><p class="small mut">${ay} Uno por línea, en el orden en que salen en el gráfico.</p><textarea data-l="${k}" rows="${Math.max(5,(PL[k]||[]).length+1)}">${esc((PL[k]||[]).join('\n'))}</textarea></div>`;
+ $('#main').innerHTML=`<h2>Plantilla del informe</h2><p class="mut">El mismo informe para todas las categorías. Los cambios se aplican a los informes nuevos y a los que estén sin enviar; los enviados conservan la plantilla con la que salieron.${S.plantillaDoc&&S.plantilla&&S.plantilla.formato?'':' <b>Ahora se usa la plantilla recomendada: pulsa «Guardar plantilla» para fijarla.</b>'}</p>
+ <div class="barra" style="position:sticky;top:0;bottom:auto;border-top:0;border-bottom:3px solid var(--inv)"><button class="pri" data-x="plGuardar">Guardar plantilla</button><button data-x="plVer">Vista previa</button><button data-x="plDescartar">Descartar cambios</button><button data-x="plRecom">Volver a la recomendada</button></div>
+ <div class="card"><h3>Periodos</h3><p class="small mut">Uno por línea. Sale en el título: «INFORME SEGUNDO TRIMESTRE».</p><textarea data-l="periodos" rows="4">${esc((PL.periodos||[]).join('\n'))}</textarea></div>
+ ${lista('capacidades','Capacidades','Se valoran de 1 a 5.')}${lista('condicional','Aspecto condicional','Se valoran de 1 a 5.')}${lista('actitudinales','Actitudinales','Se valoran de 1 a 5.')}
+ <h3 style="margin-top:22px">Estructuras e intenciones</h3><p class="small mut">Cada una tiene un desplegable con frases ordenadas de menos (1) a más (5). El número de la frase elegida va al gráfico de radar con el nombre corto del eje.</p>
+ ${(PL.estructuras||[]).map((e,ix)=>`<div class="pl-sec" data-e="${ix}"><div class="cab"><input data-ep="t" value="${esc(e.t)}" aria-label="Nombre de la estructura"><input data-ep="eje" value="${esc(e.eje||'')}" aria-label="Nombre corto en el radar" style="flex:0 0 130px;font-weight:400" placeholder="Eje del radar"><button class="mini peligro" data-x="plEstDel" data-v="${ix}">Quitar</button></div><textarea data-ep="frases" rows="5" style="margin-top:8px" aria-label="Frases, de 1 a 5">${esc((e.frases||[]).join('\n'))}</textarea></div>`).join('')}
+ <button data-x="plEstAdd">Añadir estructura</button>
+ <div class="card"><h3>Correo a la familia</h3><p class="small mut">Puedes usar {jugadora} (nombre y apellidos), {nombre}, {equipo}, {periodo} y {temporada}.</p><label class="small">Asunto<input id="plAs" value="${esc(PL.correo&&PL.correo.asunto||'')}"></label><label class="small">Texto<textarea id="plCu" rows="9">${esc(PL.correo&&PL.correo.cuerpo||'')}</textarea></label></div>`;
+ $('#main').oninput=plLeer;$('#main').onchange=plLeer}
+function plLeer(){if(S.vista!=='plantilla'||!PL||!$('#plAs'))return;const m=$('#main');const ls=t=>t.split('\n').map(s=>s.trim()).filter(Boolean);
+ m.querySelectorAll('[data-l]').forEach(t=>PL[t.dataset.l]=ls(t.value));PL.correo={asunto:$('#plAs').value,cuerpo:$('#plCu').value};
+ m.querySelectorAll('[data-e]').forEach(d=>{const e=PL.estructuras[+d.dataset.e];e.t=d.querySelector('[data-ep=t]').value.trim();e.eje=d.querySelector('[data-ep=eje]').value.trim();e.frases=ls(d.querySelector('[data-ep=frases]').value)})}
+async function plGuardar(){plLeer();if(!PL.periodos.length){toast('Pon al menos un periodo');return}
+ for(const k of ['capacidades','condicional','actitudinales'])if(!PL[k].length){toast('Añade al menos un aspecto en «'+k+'»');return}
+ for(const e of PL.estructuras){if(!e.t){toast('Hay una estructura sin nombre');return}if(e.frases.length!==5){toast('«'+e.t+'» debe tener exactamente 5 frases');return}}
+ PL.formato=2;PL.version=(+(S.plantilla&&S.plantilla.version)||1)+1;PL.mod=new Date().toISOString();
  try{await F.setDoc(F.doc(fdb,'cantera_plantilla','main'),clon(PL));toast('Plantilla guardada');PL=null;rPlantilla()}catch(x){toast('No se pudo guardar: '+(x.code||x.message))}}
+function plVer(){plLeer();const r=k=>1+((k*7)%5);const o=a=>Object.fromEntries((a||[]).map((x,k)=>[x,r(k)]));
+ const h=InformeRender.render({pl:PL,v:{cap:o(PL.capacidades),cond:o(PL.condicional),act:o(PL.actitudinales),est:Object.fromEntries(PL.estructuras.map((e,k)=>[e.id,r(k+2)])),zonas:[1,5,9],obs:'Ejemplo de observaciones.'},nombre:'Jugadora de ejemplo',equipo:'Alevín A',periodo:PL.periodos[0]||'',temporada:temporadaDe(),entrenador:'Nombre del entrenador',escudo:'escudo.png'});
+ abrirDlg('Vista previa de la plantilla (datos de ejemplo)',`<div class="prev"><div class="prevIn">${h}</div></div>`,[]);const box=$('#dlgB .prev'),k=Math.min(1,(box.clientWidth||700)/1123);box.style.height=(794*k)+'px';$('#dlgB .prevIn').style.transform=`scale(${k})`}
 
 /* ---------- diálogo ---------- */
 function abrirDlg(t,html,btns){$('#dlgT').textContent=t;$('#dlgB').innerHTML=html;$('#dlgF').innerHTML=[['Cancelar','cerrarDlg'],...btns].map(([l,x,pri,cl])=>`<button class="${pri?'pri':''} ${cl||''}" data-x="${x}">${l}</button>`).join('');const d=$('#dlg');if(!d.open)d.showModal()}
@@ -357,16 +342,13 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-x]')
  else if(x==='nuevaJ')editarJ(null);else if(x==='editarJ')editarJ(v);else if(x==='guardarJ')guardarJ();else if(x==='borrarJ')borrarJ(t);
  else if(x==='importarJ')importarJ();else if(x==='hacerImport')hacerImport();else if(x==='modeloJ')modeloJ();
  else if(x==='plGuardar')plGuardar();
+ else if(x==='plVer')plVer();
  else if(x==='plDescartar'){PL=null;rPlantilla();toast('Cambios descartados')}
  else if(x==='plRecom'){if(!t.dataset.s){t.dataset.s=1;t.textContent='¿Seguro? Pulsa otra vez';return}PL=clon(window.CANTERA_PLANTILLA);rPlantilla();toast('Cargada la recomendada: pulsa «Guardar plantilla» para aplicarla')}
- else if(x.startsWith('pl')){plLeer();
-  if(x==='plSec')PL.secciones.push({id:slug('apartado'),t:'Nuevo apartado',f:[{id:slug('campo'),l:'Nuevo campo',t:'texto'}]});
-  else if(x==='plSDel'){if(!t.dataset.s){t.dataset.s=1;t.textContent='¿Seguro?';return}PL.secciones.splice(+v,1)}
-  else if(x==='plSMov'){const i=+v,j=i+(+t.dataset.d);if(j<0||j>=PL.secciones.length)return;[PL.secciones[i],PL.secciones[j]]=[PL.secciones[j],PL.secciones[i]]}
-  else if(x==='plAdd')PL.secciones[+v].f.push({id:slug('campo'),l:'Nuevo campo',t:'texto'});
-  else{const [si,fi]=v.split('.').map(Number);const L=PL.secciones[si].f;
-   if(x==='plDel')L.splice(fi,1);else if(x==='plMov'){const j=fi+(+t.dataset.d);if(j<0||j>=L.length)return;[L[fi],L[j]]=[L[j],L[fi]]}}
-  rPlantilla()}});
+ else if(x==='plEstAdd'){plLeer();PL.estructuras.push({id:'e'+uid(),t:'Nueva estructura',eje:'',frases:['','','','','']});rPlantilla()}
+ else if(x==='plEstDel'){if(!t.dataset.s){t.dataset.s=1;t.textContent='¿Seguro?';return}plLeer();PL.estructuras.splice(+v,1);rPlantilla()}
+ else if(x==='zona'){t.setAttribute('aria-pressed',t.getAttribute('aria-pressed')==='true'?'false':'true');if(rEditor.cambio)rEditor.cambio()}
+});
 addEventListener('beforeunload',e=>{if(S.vista==='editar'&&$('#guardado')&&$('#guardado').textContent==='Cambios sin guardar'){e.preventDefault();e.returnValue=''}});
 </script>
 </body>
