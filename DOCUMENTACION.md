@@ -164,6 +164,7 @@ Para que los datos de los formularios se actualicen sin que nadie tenga que puls
 - **Datos:** los datos de las jugadoras nunca pasan por el repositorio; el programa los lee de Google y los escribe directamente en Firestore. La cuenta de servicio no depende de las reglas de Firestore.
 - **Ver si funciona:** repositorio → pestaña **Actions** → «Sincronizar Google Forms». Cada ejecución sale con ✓ verde o ✗ roja; dentro se ve cuántos días se han actualizado o el error. Con **Run workflow** se lanza a mano.
 - **Avisos:** GitHub puede retrasar unos minutos las tareas programadas. En repositorios públicos, **GitHub pausa las tareas programadas si el repositorio pasa 60 días sin cambios**; si pasa, se reactiva en Actions → «Sincronizar Google Forms» → **Enable workflow**.
+- **Clave actual:** generada el 23/12/2026 a las 18:00 (la primera se borró ese mismo día como precaución). Debe existir **una sola** clave activa para esta cuenta de servicio.
 - **Si hay que cambiar la clave** (por ejemplo, si se sospecha que se ha filtrado): Firebase → Configuración del proyecto → Cuentas de servicio → generar una clave nueva, sustituir el secreto `FIREBASE_SA` en GitHub y borrar la clave antigua en Google Cloud → IAM → Cuentas de servicio → Claves.
 
 ---
@@ -356,7 +357,7 @@ Los datos de la federación son públicos, pero **se guardan solo en Firebase**,
 - [ ] **Añadir los correos o usuarios del cuerpo técnico** que vayan a usar la web (reglas de Firestore y `firestore.rules`).
 - [x] 23/12/2026 · Sincronización de Google Forms desde la web nueva probada (hubo que activar la API de Google Sheets en el proyecto).
 - [x] 23/12/2026 · Sincronización automática cada 30 minutos programada en GitHub Actions (apartado 4.6).
-- [x] 23/12/2026 · Sincronización automática activada: secreto `FIREBASE_SA` guardado en GitHub y hoja compartida con la cuenta de servicio. Primera ejecución correcta a las 17:51.
+- [x] 23/12/2026 · Sincronización automática activada: secreto `FIREBASE_SA` guardado en GitHub y hoja compartida con la cuenta de servicio. Primera ejecución correcta a las 17:51. Clave cambiada a las 18:04 y sincronización comprobada de nuevo.
 - [ ] **Wellness**: hay un nombre en el formulario, «T. JUEGO», sin asignar a ninguna jugadora (aviso en la sección Wellness).
 - [ ] **Decidir qué versión se usa en el día a día.** La versión dentro de Claude y la de GitHub ya **no comparten datos**: lo que se registre en una no aparece en la otra. Recomendado: usar solo la de GitHub.
 - [x] Botón **Exportar copia de seguridad** en la web (apartado 4.2 bis).

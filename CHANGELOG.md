@@ -4,6 +4,7 @@ Todos los cambios de la plataforma, del más reciente al más antiguo. El detall
 
 ## 23/12/2026
 
+- **18:04 · Clave de la cuenta de servicio cambiada.** Se generó una clave nueva, se guardó en el secreto `FIREBASE_SA` de GitHub y se borró la anterior en Google Cloud. Sincronización comprobada de nuevo con la clave nueva (18:01 y 18:04, correctas).
 - **17:51 · Sincronización automática activada** y probada: primera ejecución correcta en GitHub Actions.
 - **Sincronización automática de Google Forms.** Tarea programada de GitHub Actions que cada 30 minutos lee la hoja de respuestas y actualiza wellness, RPE, minutos, cargas y tests en Firebase, sin que nadie tenga que pulsar nada. Las cuentas de equipo ya no ven el botón «Sincronizar ahora», sino «Se actualiza sola cada 30 minutos». Detalle en DOCUMENTACION.md, apartado 4.6.
 - **API de Google Sheets activada** en el proyecto de Firebase: la sincronización desde la web vuelve a funcionar.
