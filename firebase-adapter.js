@@ -11,7 +11,14 @@
   var SCOPE = 'https://www.googleapis.com/auth/spreadsheets.readonly';
   var TOKKEY = 'cf_gtoken';
   var DOM_USU = '@' + (CFG.projectId || 'castellon') + '.firebaseapp.com'; // los usuarios sin @ se convierten en usuario@<proyecto>.firebaseapp.com
-  function aCorreo(u) { u = String(u || '').trim().toLowerCase(); if (/^femenino[-\s]?[ab]$/.test(u)) u = u.replace(/[-\s]/g, ''); return u.indexOf('@') >= 0 ? u : u + DOM_USU; }
+  // Cuentas de los equipos de la cantera: entran en cantera.html (informes condicionales)
+  var CANTERA = { juvenila: 'Juvenil A', cadetea: 'Cadete A', cadeteb: 'Cadete B', infantila: 'Infantil A', infantilb: 'Infantil B', alevina: 'Alevín A', alevinb: 'Alevín B', benjamin: 'Benjamín' };
+  function aCorreo(u) {
+    u = String(u || '').trim().toLowerCase();
+    var s = u.replace(/[-\s_]/g, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    if (/^femenino[ab]$/.test(s) || CANTERA[s]) u = s;
+    return u.indexOf('@') >= 0 ? u : u + DOM_USU;
+  }
   function nombreUsu(e) { e = String(e || ''); return e.slice(-DOM_USU.length) === DOM_USU ? e.slice(0, -DOM_USU.length) : e; }
   // Cuentas de equipo: solo ven su equipo (las reglas de Firestore también lo imponen)
   function esAdminCta() { return ctx && ctx.user && !esPass() && !equipoCuenta(); }
@@ -67,7 +74,10 @@
       r.onclick = function () { conVentana(function () { return M.auth.reauthenticateWithPopup(ctx.user, provider()); }).then(guardaCred).catch(function (e) { alertMsg(e); }); };
       bar.appendChild(r);
     }
-    if (esAdminCta()) { var cb = document.createElement('button'); cb.className = 'sec'; cb.textContent = 'Control de acceso'; cb.onclick = panelControl; bar.appendChild(cb); }
+    if (esAdminCta()) {
+      var cn = document.createElement('button'); cn.textContent = 'Cantera · informes'; cn.onclick = function () { location.href = 'cantera.html'; }; bar.appendChild(cn);
+      var cb = document.createElement('button'); cb.className = 'sec'; cb.textContent = 'Control de acceso'; cb.onclick = panelControl; bar.appendChild(cb);
+    }
     if (!equipoCuenta()) {
     var x = document.createElement('button'); x.className = 'sec'; x.textContent = 'Exportar copia de seguridad';
     x.title = 'Descarga un archivo con todos los datos y archivos del Femenino A y del Femenino B' + (ultimaCopia() ? ' · Última copia en este navegador: ' + ultimaCopia() : '');
@@ -105,6 +115,7 @@
         return;
       }
       ctx = { auth: auth, fdb: fdb, user: user };
+      if (CANTERA[nombreUsu(user.email)]) { location.replace('cantera.html'); return; }
       etapaMsg('Conectando con la base de datos (' + nombreUsu(user.email) + ')…');
       // cuenta de equipo: forzar su equipo y ocultar el selector
       var eqC = equipoCuenta();
@@ -158,7 +169,10 @@
     var lista = accs.length ? accs.map(function (a) { var f = a.fecha && a.fecha.toDate ? a.fecha.toDate() : null; return '<tr><td>' + nombreUsu(a.cuenta) + '</td><td>' + (f ? f.toLocaleString('es-ES', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—') + '</td><td>' + navCorto(a.navegador) + '</td></tr>'; }).join('') : '<tr><td colspan="3">Todavía no ha entrado ninguna cuenta de equipo.</td></tr>';
     b.innerHTML = '';
     var f = el('<form id="fbForm"><p class="small" style="margin:0;color:#555">Marca la casilla para <b>cerrar</b> el acceso. El cambio es inmediato: quien esté dentro deja de ver los datos en ese momento. Tu cuenta de Google siempre puede entrar.</p>' +
-      fila('cerradoA', 'Femenino A (femeninoa)') + fila('cerradoB', 'Femenino B (femeninob)') + fila('todo', '<b>Cerrar todo</b> (solo entras tú)') +
+      fila('cerradoA', 'Femenino A (femeninoa)') + fila('cerradoB', 'Femenino B (femeninob)') +
+      '<h3 style="margin:14px 0 0;font-size:16px">Cantera</h3>' + fila('cerradoCantera', '<b>Toda la cantera</b>') +
+      Object.keys(CANTERA).map(function (k) { return fila('cerrado_' + k, CANTERA[k] + ' (' + k + ')'); }).join('') +
+      '<h3 style="margin:14px 0 0;font-size:16px">Todo</h3>' + fila('todo', '<b>Cerrar todo</b> (solo entras tú)') +
       '<button type="submit">Guardar</button><button type="button" class="sec" id="fbC">Volver</button><p class="err" id="fbE" role="alert" style="margin:0"></p>' +
       '<h3 style="margin:18px 0 6px;font-size:16px">Últimos accesos de las cuentas de equipo</h3><div style="max-height:260px;overflow:auto"><table style="width:100%;font-size:13px;border-collapse:collapse"><thead><tr><th style="text-align:left">Cuenta</th><th style="text-align:left">Fecha</th><th style="text-align:left">Dispositivo</th></tr></thead><tbody>' + lista + '</tbody></table></div></form>');
     f.querySelector('#fbC').onclick = function () { gate.hidden = true; };
@@ -166,7 +180,7 @@
       ev.preventDefault(); var e = f.querySelector('#fbE'); e.textContent = '';
       var nd = { mod: new Date().toISOString() };
       f.querySelectorAll('input[data-k]').forEach(function (i) { nd[i.dataset.k] = i.checked; });
-      try { await M.fs.setDoc(ref, nd); e.style.color = '#2e7d32'; e.textContent = 'Guardado. ' + (nd.todo ? 'Acceso cerrado para todas las cuentas de equipo.' : 'Femenino A ' + (nd.cerradoA ? 'cerrado' : 'abierto') + ' · Femenino B ' + (nd.cerradoB ? 'cerrado' : 'abierto') + '.'); d = nd; }
+      try { await M.fs.setDoc(ref, nd); e.style.color = '#2e7d32'; e.textContent = 'Guardado. ' + (nd.todo ? 'Acceso cerrado para todas las cuentas de equipo.' : 'Femenino A ' + (nd.cerradoA ? 'cerrado' : 'abierto') + ' · Femenino B ' + (nd.cerradoB ? 'cerrado' : 'abierto') + ' · Cantera ' + (nd.cerradoCantera ? 'cerrada' : (Object.keys(CANTERA).filter(function (k) { return nd['cerrado_' + k]; }).map(function (k) { return CANTERA[k]; }).join(', ') || 'abierta') + (Object.keys(CANTERA).some(function (k) { return nd['cerrado_' + k]; }) ? ' cerrado' : '')) + '.'); d = nd; }
       catch (x) { e.style.color = ''; e.textContent = errTxt(x); }
     };
     b.appendChild(f);

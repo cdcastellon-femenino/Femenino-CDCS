@@ -27,26 +27,50 @@ service cloud.firestore {
     }
     function equipoA() { return cuenta() == 'femeninoa@femeninocdcs-4e603.firebaseapp.com' && abierto('cerradoA'); }
     function equipoB() { return cuenta() == 'femeninob@femeninocdcs-4e603.firebaseapp.com' && abierto('cerradoB'); }
+    // Cantera: una cuenta por equipo (usuario@femeninocdcs-4e603.firebaseapp.com)
+    function usuario() { return cuenta().split('@')[0]; }
+    function esCantera() {
+      return cuenta().matches('[a-z]+@femeninocdcs-4e603[.]firebaseapp[.]com')
+        && usuario() in ['juvenila', 'cadetea', 'cadeteb', 'infantila', 'infantilb', 'alevina', 'alevinb', 'benjamin'];
+    }
+    function cantera() { return esCantera() && abierto('cerradoCantera') && abierto('cerrado_' + usuario()); }
+    // Documentos de su propio equipo (el campo equipo debe ser su usuario)
+    function suyo() { return cantera() && resource.data.equipo == usuario(); }
+    function nuevoSuyo() { return cantera() && request.resource.data.equipo == usuario(); }
 
     match /{document=**} {
       allow read, write: if esAdmin();
     }
     // Las cuentas de equipo pueden leer si el acceso está abierto (solo lectura)
     match /control/acceso {
-      allow read: if esEquipo();
+      allow read: if esEquipo() || esCantera();
     }
     // Registro de accesos: las cuentas de equipo solo pueden añadir su propia entrada
     match /accesos/{id} {
-      allow create: if (equipoA() || equipoB()) && request.resource.data.cuenta == cuenta();
+      allow create: if (equipoA() || equipoB() || cantera()) && request.resource.data.cuenta == cuenta();
     }
     // Archivos (PDF y fotos): los dos equipos
     match /blobs/{resto=**} {
       allow read, write: if equipoA() || equipoB();
     }
-    // Femenino A: colecciones que empiezan por a_ · Femenino B: el resto
+    // Cantera: plantilla del informe (solo lectura), jugadoras e informes de su equipo
+    match /cantera_plantilla/{doc} {
+      allow read: if cantera();
+    }
+    match /cantera_jugadoras/{doc} {
+      allow read, delete: if suyo();
+      allow create: if nuevoSuyo();
+      allow update: if suyo() && nuevoSuyo();
+    }
+    match /cantera_informes/{doc} {
+      allow read: if suyo();
+      allow create: if nuevoSuyo();
+      allow update: if suyo() && nuevoSuyo();
+    }
+    // Femenino A: colecciones que empiezan por a_ · Femenino B: el resto (salvo las de la cantera)
     match /{coleccion}/{doc} {
       allow read, write: if (equipoA() && coleccion.matches('a_.*'))
-                         || (equipoB() && !coleccion.matches('a_.*')
+                         || (equipoB() && !coleccion.matches('a_.*') && !coleccion.matches('cantera_.*')
                              && !(coleccion in ['blobs', 'control', 'accesos']));
     }
   }
