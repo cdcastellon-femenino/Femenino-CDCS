@@ -356,7 +356,7 @@ Los datos de la federación son públicos, pero **se guardan solo en Firebase**,
 - [ ] **Añadir los correos o usuarios del cuerpo técnico** que vayan a usar la web (reglas de Firestore y `firestore.rules`).
 - [x] 23/12/2026 · Sincronización de Google Forms desde la web nueva probada (hubo que activar la API de Google Sheets en el proyecto).
 - [x] 23/12/2026 · Sincronización automática cada 30 minutos programada en GitHub Actions (apartado 4.6).
-- [ ] **Activar la sincronización automática:** generar la clave de la cuenta de servicio, guardarla como secreto `FIREBASE_SA` en GitHub y compartir la hoja con la cuenta de servicio como lector.
+- [x] 23/12/2026 · Sincronización automática activada: secreto `FIREBASE_SA` guardado en GitHub y hoja compartida con la cuenta de servicio. Primera ejecución correcta a las 17:51.
 - [ ] **Wellness**: hay un nombre en el formulario, «T. JUEGO», sin asignar a ninguna jugadora (aviso en la sección Wellness).
 - [ ] **Decidir qué versión se usa en el día a día.** La versión dentro de Claude y la de GitHub ya **no comparten datos**: lo que se registre en una no aparece en la otra. Recomendado: usar solo la de GitHub.
 - [x] Botón **Exportar copia de seguridad** en la web (apartado 4.2 bis).
