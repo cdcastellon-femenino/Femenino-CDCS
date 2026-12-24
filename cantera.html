@@ -11,8 +11,8 @@
 <meta name="theme-color" content="#111111">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<script src="firebase-config.js?v=17"></script>
-<script src="cantera-plantilla.js?v=17"></script>
+<script src="firebase-config.js?v=18"></script>
+<script src="cantera-plantilla.js?v=18"></script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0c0c0c);--ink:light-dark(#0c0c0c,#f4f4f4);--mut:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#dcdcdc,#2c2c2c);--soft:light-dark(#f3f3f3,#181818);--inv:light-dark(#0c0c0c,#f4f4f4);--invk:light-dark(#fff,#0c0c0c);--verde:light-dark(#1d8a3a,#34b354);--amar:light-dark(#8a6a00,#f2c200);--rojo:light-dark(#d4140f,#ff4a3d);--azul:light-dark(#1f5fbf,#6ea4ff)}
 *{box-sizing:border-box;min-width:0}
@@ -100,7 +100,7 @@ const DOM='@'+CFG.projectId+'.firebaseapp.com';
 const EQUIPOS=[['juvenila','Juvenil A','Juvenil'],['cadetea','Cadete A','Cadete'],['cadeteb','Cadete B','Cadete'],['infantila','Infantil A','Infantil'],['infantilb','Infantil B','Infantil'],['alevina','Alevín A','Alevín'],['alevinb','Alevín B','Alevín'],['benjamin','Benjamín','Benjamín']];
 const EQN=Object.fromEntries(EQUIPOS.map(e=>[e[0],e[1]])),EQC=Object.fromEntries(EQUIPOS.map(e=>[e[0],e[2]]));
 const CATS=['Juvenil','Cadete','Infantil','Alevín','Benjamín'];
-const TIPOS=[['texto','Texto corto'],['parrafo','Párrafo'],['numero','Número'],['escala5','Escala 1 a 5'],['nota10','Nota de 0 a 10'],['opciones','Lista de opciones'],['sino','Sí / No'],['test','Test físico'],['fecha','Fecha'],['auto','Dato de la ficha']];
+const TIPOS=[['texto','Texto corto'],['parrafo','Párrafo'],['numero','Número'],['escala5','Escala 1 a 5'],['nota10','Nota de 0 a 10'],['opciones','Lista de opciones'],['sino','Sí / No'],['test','Test físico'],['fecha','Fecha'],['auto','Dato de la ficha'],['grafica','Gráfica de las valoraciones']];
 const FUENTES=[['nombre','Nombre y apellidos'],['fechaNac','Fecha de nacimiento'],['edad','Edad'],['equipo','Equipo'],['dorsal','Dorsal'],['posicion','Posición'],['pierna','Pierna dominante']];
 const ESTADOS={enviado:'Enviado',pendiente:'Enviándose',borrador:'Borrador',error:'Error al enviar',no:'Sin empezar'};
 const $=s=>document.querySelector(s);
@@ -204,6 +204,7 @@ function rEditor(){const {id,jid}=S.abierto;const j=S.jug[jid];if(!j){S.vista='i
  const campo=f=>{const v=val[f.id];const nm=`f_${f.id}`;const ay=f.a?`<span class="ayuda">${esc(f.a)}</span>`:'';
   let w='';
   if(f.t==='auto')w=`<span>${esc(ficha[f.src]||'—')}</span>`;
+  else if(f.t==='grafica')w=`<span class="small mut">Se dibuja sola en el informe con las valoraciones de: ${esc(gSecs(pl,f).map(x=>x.t).join(', '))}.</span>`;
   else if(f.t==='texto'){let x=v;if(!x&&f.id==='fin_entr'){try{x=localStorage.getItem('cn_entr_'+j.equipo)||''}catch{}}w=`<input name="${nm}" value="${esc(x||'')}">`}
   else if(f.t==='parrafo')w=`<textarea name="${nm}">${esc(v||'')}</textarea>`;
   else if(f.t==='numero')w=`<div class="tst"><input name="${nm}" inputmode="decimal" value="${esc(n2(v))}"><span>${esc(f.u||'')}</span></div>`;
@@ -238,12 +239,19 @@ async function guardarInf(auto,extra){if(S.vista!=='editar')return;clearTimeout(
  try{const en=$('#fInf [name=f_fin_entr]');if(en&&en.value.trim())localStorage.setItem('cn_entr_'+j.equipo,en.value.trim())}catch{}
  const d={id,jid,equipo:j.equipo,jugadora:nomJ(j),periodo:i?i.periodo:S.periodo,periodoNombre:periodos()[i?i.periodo:S.periodo]||'',temporada:i?i.temporada:S.temporada,valores:leerForm(),mod:F.serverTimestamp(),modPor:cuentaDe(S.user)||S.user.email,...(extra||{})};
  if(!extra&&(!i||i.estado!=='pendiente'))d.estado='borrador';if(!i){d.creado=F.serverTimestamp();d.creadoPor=d.modPor}
+ if(i&&i.valores&&d.valores)for(const k of Object.keys(i.valores))if(!(k in d.valores))d.valores[k]=F.deleteField();
  try{await F.setDoc(F.doc(fdb,'cantera_informes',id),d,{merge:true});const g=$('#guardado');if(g)g.textContent='Guardado '+new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});if(!auto)toast('Borrador guardado');return true}
  catch(x){toast('No se pudo guardar: '+(x.code||x.message));return false}}
+function gSecs(pl,f){const ids=f.secs&&f.secs.length?f.secs:(pl.secciones||[]).filter(s=>(s.f||[]).some(x=>x.t==='escala5')).map(s=>s.id);return (pl.secciones||[]).filter(s=>ids.includes(s.id))}
+function gItems(pl,f,val){return gSecs(pl,f).flatMap(s=>(s.f||[]).filter(x=>x.t==='escala5'&&+val[x.id]>0).map(x=>[x.l,+val[x.id]]))}
+function svgBarras(items){const W=640,L=230,fh=20,H=items.length*fh+26;let g=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Gráfica de las valoraciones" style="max-width:640px;display:block;margin:6px 0">`;
+ for(let t=1;t<=5;t++){const x=L+(W-L-20)*t/5;g+=`<line x1="${x}" y1="0" x2="${x}" y2="${H-20}" stroke="#ddd"/><text x="${x}" y="${H-6}" font-size="11" text-anchor="middle" fill="#555">${t}</text>`}
+ items.forEach(([l,v],k)=>{const y=k*fh+3;g+=`<text x="${L-8}" y="${y+12}" font-size="11.5" text-anchor="end" fill="#111">${esc(l)}</text><rect x="${L}" y="${y}" width="${(W-L-20)*v/5}" height="${fh-7}" fill="${v>=4?'#1d8a3a':v===3?'#111':'#c8120d'}"/>`});return g+'</svg>'}
 function htmlInforme(pl,ficha,val,ant,meta){const secs=camposVisibles(pl,meta.cat);const esc5=k=>`<span class="cuad">${[1,2,3,4,5].map(n=>`<i class="${n<=k?'on':''}"></i>`).join('')}</span>${esc((pl.escala||[])[k-1]||'')}`;
  const fila=(l,v)=>`<div class="ir"><b>${esc(l)}</b><span>${v}</span></div>`;
  const cuerpo=secs.map(s=>{const rows=s.f.map(f=>{const v=val[f.id];
   if(f.t==='auto')return ficha[f.src]?fila(f.l,esc(ficha[f.src])):'';
+  if(f.t==='grafica'){const it=gItems(pl,f,val);return it.length?`<div class="bloq"><b>${esc(f.l)}</b>${svgBarras(it)}<p class="small" style="color:#555">Verde: bueno o excelente · Negro: adecuado · Rojo: por mejorar</p></div>`:''}
   if(v==null||v==='')return f.t==='sino'&&val[f.id+'__d']?fila(f.l,esc(val[f.id+'__d'])):'';
   if(f.t==='parrafo')return `<div class="bloq"><b>${esc(f.l)}</b><p>${esc(v)}</p></div>`;
   if(f.t==='escala5')return fila(f.l,esc5(+v));
@@ -316,6 +324,7 @@ function rPlantilla(){if(!PL)PL=clon(P());const opsT=t=>TIPOS.map(([k,l])=>`<opt
   <div class="ext">${f.t==='auto'?`<label class="small">Dato<select data-p="src">${FUENTES.map(([a,b])=>`<option value="${a}" ${f.src===a?'selected':''}>${b}</option>`).join('')}</select></label>`:''}
   ${['numero','test'].includes(f.t)?`<label class="small">Unidad<input data-p="u" value="${esc(f.u||'')}"></label>`:''}
   ${f.t==='test'?`<label class="small">Qué es mejor<select data-p="s"><option value="mayor" ${f.s==='mayor'?'selected':''}>Un número mayor</option><option value="menor" ${f.s==='menor'?'selected':''}>Un número menor</option><option value="neutro" ${f.s==='neutro'?'selected':''}>Ninguno (solo se compara)</option></select></label>`:''}
+  ${f.t==='grafica'?`<div class="cats small" style="flex-basis:100%">Valoraciones de: ${(PL.secciones||[]).filter(x=>(x.f||[]).some(y=>y.t==='escala5')).map(x=>`<label><input type="checkbox" data-gs="${esc(x.id)}" ${!f.secs||!f.secs.length||f.secs.includes(x.id)?'checked':''}>${esc(x.t)}</label>`).join('')}</div>`:''}
   ${f.t==='opciones'?`<label class="small">Opciones (una por línea)<textarea data-p="o">${esc((f.o||[]).join('\n'))}</textarea></label>`:''}
   <label class="small">Ayuda para quien rellena<input data-p="a" value="${esc(f.a||'')}"></label>
   <div class="cats small" style="flex-basis:100%">Aparece en: ${CATS.map(c=>`<label><input type="checkbox" data-c="${c}" ${!f.cats||!f.cats.length||f.cats.includes(c)?'checked':''}>${c}</label>`).join('')}</div></div></div>`};
@@ -332,6 +341,7 @@ function plLeer(){if(S.vista!=='plantilla'||!PL)return;const m=$('#main');
  m.querySelectorAll('.pl-sec').forEach(sd=>{const s=PL.secciones[+sd.dataset.s];sd.querySelectorAll(':scope>.cab [data-sp],:scope>[data-sp]').forEach(i=>s[i.dataset.sp]=i.value);
   sd.querySelectorAll('.pl-f').forEach(fd=>{const [si,fi]=fd.dataset.k.split('.').map(Number);const f=PL.secciones[si].f[fi];
    fd.querySelectorAll('[data-p]').forEach(i=>{const p=i.dataset.p;if(p==='o')f.o=i.value.split('\n').map(x=>x.trim()).filter(Boolean);else if(i.value===''&&p!=='l')delete f[p];else f[p]=i.value});
+   const gs=[...fd.querySelectorAll('[data-gs]')];if(gs.length){const sel=gs.filter(i=>i.checked).map(i=>i.dataset.gs);if(sel.length===gs.length)delete f.secs;else f.secs=sel}
    const cs=[...fd.querySelectorAll('[data-c]')].filter(i=>i.checked).map(i=>i.dataset.c);if(cs.length===CATS.length)delete f.cats;else f.cats=cs})})}
 const slug=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'_').slice(0,30)+'_'+Math.random().toString(36).slice(2,6);
 async function plGuardar(){plLeer();if(!PL.periodos.length){toast('Pon al menos un periodo');return}if(PL.escala.some(x=>!x)){toast('Rellena los cinco textos de la escala');return}

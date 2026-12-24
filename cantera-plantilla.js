@@ -6,6 +6,7 @@
  *
  * Tipos de campo:
  *   auto     dato de la ficha de la jugadora (fuente: nombre, fechaNac, edad, equipo, dorsal, posicion, pierna)
+ *   grafica  gráfica de barras que se dibuja sola con las valoraciones de 1 a 5 de los apartados indicados (secs)
  *   escala5  desplegable de 1 a 5 · nota10  desplegable de nota de 0 a 10 · opciones  desplegable con opciones
  *   test     resultado de un test físico (número), con unidad y sentido («mayor» o «menor» es mejor);
  *            muestra el resultado anterior de la jugadora y la variación
@@ -15,21 +16,21 @@
 window.CANTERA_PLANTILLA = (function () {
   function f(id, l, t, x) { var o = { id: id, l: l, t: t }; for (var k in x || {}) o[k] = x[k]; return o; }
   function e5(id, l, a) { return f(id, l, 'escala5', a ? { a: a } : null); }
-  var ASPECTOS = ['Resistencia', 'Velocidad', 'Agilidad y cambios de dirección', 'Fuerza', 'Potencia y salto', 'Flexibilidad y movilidad', 'Coordinación', 'Equilibrio', 'Técnica de carrera', 'Control del cuerpo en saltos y frenadas', 'Actitud y esfuerzo', 'Descanso y alimentación'];
   return {
     version: 1,
     escala: ['Muy por mejorar', 'Por mejorar', 'Adecuado', 'Bueno', 'Excelente'],
     periodos: ['Primer trimestre', 'Segundo trimestre', 'Tercer trimestre'],
     correo: {
       asunto: 'Informe condicional de {jugadora} · {periodo} · CD Castellón Femenino',
-      cuerpo: 'Hola, familia de {nombre}:\n\nOs adjuntamos el informe condicional de {jugadora} ({equipo}) del {periodo} de la temporada {temporada}.\n\nEn él encontraréis la valoración de su condición física, su salud y hábitos, su actitud y una recomendación para seguir mejorando.\n\nPara cualquier duda, podéis hablar con su entrenador o entrenadora.\n\nUn saludo,\nÁrea de Preparación Física · CD Castellón Femenino'
+      cuerpo: 'Hola, familia de {nombre}:\n\nOs adjuntamos el informe condicional de {jugadora} ({equipo}) del {periodo} de la temporada {temporada}.\n\nEn él encontraréis la valoración de su condición física, su salud y hábitos, su actitud, una gráfica con su perfil y una recomendación para seguir mejorando.\n\nPara cualquier duda, podéis hablar con su entrenador o entrenadora.\n\nUn saludo,\nÁrea de Preparación Física · CD Castellón Femenino'
     },
     secciones: [
       { id: 'ficha', t: 'Datos de la jugadora', d: 'Se rellenan solos con la ficha.', f: [
         f('nombre', 'Nombre y apellidos', 'auto', { src: 'nombre' }),
         f('equipo', 'Equipo', 'auto', { src: 'equipo' }),
         f('edad', 'Edad', 'auto', { src: 'edad' }),
-        f('pos', 'Posición', 'auto', { src: 'posicion' })
+        f('pos', 'Posición', 'auto', { src: 'posicion' }),
+        f('fin_entr', 'Entrenador o entrenadora', 'texto')
       ] },
       { id: 'asis', t: 'Asistencia y compromiso', f: [
         f('asis', 'Asistencia a los entrenamientos', 'opciones', { o: ['Más del 90 %', 'Entre el 75 y el 90 %', 'Entre el 50 y el 75 %', 'Menos del 50 %'] }),
@@ -72,15 +73,11 @@ window.CANTERA_PLANTILLA = (function () {
         e5('p_compa', 'Compañerismo')
       ] },
       { id: 'global', t: 'Valoración global', f: [
-        f('g_nota', 'Nota global de la condición física', 'nota10'),
-        f('g_evol', 'Evolución respecto al periodo anterior', 'opciones', { o: ['Gran mejora', 'Mejora', 'Se mantiene', 'Ligero retroceso', 'Retroceso', 'Primer informe'] }),
-        f('g_fuerte', 'Su punto fuerte', 'opciones', { o: ASPECTOS }),
-        f('g_mejorar', 'Lo que más debe mejorar', 'opciones', { o: ASPECTOS }),
-        f('g_casa', 'Recomendación para casa', 'opciones', { o: ['Seguir con su rutina actual', 'Fuerza y zona media (core), 2 días por semana', 'Flexibilidad y movilidad, 10 minutos al día', 'Coordinación y equilibrio, 2 días por semana', 'Actividad física aeróbica complementaria (correr, bici, natación)', 'Mejorar el descanso y la alimentación', 'Seguir los ejercicios de readaptación pautados'] })
+        f('g_graf', 'Perfil de la jugadora', 'grafica', { secs: ['cap', 'mov'] }),
+        f('g_com', 'Comentario de la valoración global', 'parrafo', { a: 'Opcional: puntos fuertes, aspectos a mejorar y evolución.' })
       ] },
-      { id: 'fin', t: 'Observaciones', f: [
-        f('fin_msg', 'Comentario para la familia (opcional)', 'parrafo'),
-        f('fin_entr', 'Entrenador o entrenadora', 'texto')
+      { id: 'casa', t: 'Recomendación para casa', f: [
+        f('g_casa', 'Recomendación para casa', 'opciones', { o: ['Seguir con su rutina actual', 'Fuerza y zona media (core), 2 días por semana', 'Flexibilidad y movilidad, 10 minutos al día', 'Coordinación y equilibrio, 2 días por semana', 'Actividad física aeróbica complementaria (correr, bici, natación)', 'Mejorar el descanso y la alimentación', 'Seguir los ejercicios de readaptación pautados'] })
       ] }
     ]
   };

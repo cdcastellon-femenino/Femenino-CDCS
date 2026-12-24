@@ -17,6 +17,10 @@ const fmtF = d => { const m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
 export function camposVisibles(pl, cat) {
   return (pl.secciones || []).map(s => ({ ...s, f: (s.f || []).filter(f => !f.cats || !f.cats.length || f.cats.includes(cat)) })).filter(s => s.f.length);
 }
+function gItems(pl, f, val) {
+  const ids = f.secs && f.secs.length ? f.secs : (pl.secciones || []).filter(s => (s.f || []).some(x => x.t === 'escala5')).map(s => s.id);
+  return (pl.secciones || []).filter(s => ids.includes(s.id)).flatMap(s => (s.f || []).filter(x => x.t === 'escala5' && +val[x.id] > 0).map(x => [x.l, +val[x.id]]));
+}
 export function variacion(f, v, ant) {
   if (v == null || !ant) return null;
   const d = v - ant.v; if (!d) return { t: 'igual', c: GRIS };
@@ -58,7 +62,7 @@ export function generarPDF(inf, escudoPath) {
     const texto = (t, x, y, o = {}) => { doc.font(o.b ? 'Helvetica-Bold' : 'Helvetica').fontSize(o.s || 9.5).fillColor(o.c || NEGRO).text(limpia(t), x, y, { width: X + W - x, continued: !!o.cont }); return doc.y; };
 
     for (const s of camposVisibles(pl, inf.categoria)) {
-      const filas = s.f.filter(f => f.t === 'auto' ? ficha[f.src] : (val[f.id] != null && val[f.id] !== '') || (f.t === 'sino' && val[f.id + '__d']));
+      const filas = s.f.filter(f => f.t === 'grafica' ? gItems(pl, f, val).length : f.t === 'auto' ? ficha[f.src] : (val[f.id] != null && val[f.id] !== '') || (f.t === 'sino' && val[f.id + '__d']));
       if (!filas.length) continue;
       sitio(48);
       doc.moveDown(0.6);
@@ -67,7 +71,21 @@ export function generarPDF(inf, escudoPath) {
       doc.y = yb + 22;
       for (const f of filas) {
         const v = val[f.id];
-        if (f.t === 'auto') fila(f.l, (x, y) => texto(ficha[f.src], x, y));
+        if (f.t === 'grafica') {
+          const it = gItems(pl, f, val), fh = 17, L = 190, aw = W - L - 20, h = it.length * fh + 44;
+          sitio(Math.min(h, 400));
+          const y0 = doc.y + 4;
+          doc.font('Helvetica-Bold').fontSize(9.5).fillColor(NEGRO).text(limpia(f.l), X, y0, { width: W });
+          const gy = y0 + 18;
+          for (let t = 1; t <= 5; t++) { const x = X + L + aw * t / 5; doc.moveTo(x, gy - 2).lineTo(x, gy + it.length * fh).lineWidth(0.5).strokeColor(LINEA).stroke(); doc.font('Helvetica').fontSize(8).fillColor(GRIS).text(String(t), x - 10, gy + it.length * fh + 3, { width: 20, align: 'center' }); }
+          it.forEach(([l, v], k) => { const y = gy + k * fh;
+            doc.font('Helvetica').fontSize(8.8).fillColor(NEGRO).text(limpia(l), X, y + 2, { width: L - 10, align: 'right', lineBreak: false, ellipsis: true });
+            doc.rect(X + L, y, aw * v / 5, fh - 5).fill(v >= 4 ? VERDE : v === 3 ? NEGRO : ROJO); });
+          const yl = gy + it.length * fh + 16;
+          doc.font('Helvetica').fontSize(7.5).fillColor(GRIS).text('Verde: bueno o excelente · Negro: adecuado · Rojo: por mejorar', X + L, yl, { width: aw });
+          const y1 = yl + 14; doc.moveTo(X, y1).lineTo(X + W, y1).lineWidth(0.5).strokeColor(LINEA).stroke(); doc.y = y1;
+        }
+        else if (f.t === 'auto') fila(f.l, (x, y) => texto(ficha[f.src], x, y));
         else if (f.t === 'parrafo') {
           doc.font('Helvetica').fontSize(9.5);
           const h = doc.heightOfString(limpia(v), { width: W }) + 24; sitio(Math.min(h, 120));

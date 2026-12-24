@@ -196,17 +196,17 @@ Apartado independiente del Femenino A y del Femenino B (que no cambian). Los ent
 - En **Control de acceso** hay interruptores para cerrar toda la cantera (`cerradoCantera`) o cada equipo (`cerrado_juvenila`, `cerrado_cadetea`…).
 
 ### Qué ve cada entrenador
-1. **Informes**: elige periodo (primer, segundo o tercer trimestre) y temporada, y ve la lista de sus jugadoras con el estado del informe (Sin empezar, Borrador, Enviándose, Enviado, Error). El informe es **el mismo para todas las categorías**, con **una pregunta y un desplegable** por aspecto, para rellenarlo en **menos de 5 minutos por jugadora** (27 preguntas):
-   - Datos de la jugadora (salen solos de la ficha).
+1. **Informes**: elige periodo (primer, segundo o tercer trimestre) y temporada, y ve la lista de sus jugadoras con el estado del informe (Sin empezar, Borrador, Enviándose, Enviado, Error). El informe es **el mismo para todas las categorías**, con **una pregunta y un desplegable** por aspecto, para rellenarlo en **menos de 5 minutos por jugadora** (23 preguntas):
+   - Datos de la jugadora (salen solos de la ficha) y entrenador/a (se recuerda para las siguientes jugadoras).
    - Asistencia y compromiso (asistencia, puntualidad, actitud).
    - Tests físicos, opcionales (velocidad 20 m, agilidad 5-0-5, salto horizontal, flexibilidad), con el resultado anterior y la variación.
    - Capacidades condicionales (resistencia, velocidad, agilidad, fuerza, potencia y salto, flexibilidad, coordinación, equilibrio).
    - Calidad del movimiento (carrera, saltos y aterrizajes, frenado).
    - Salud y prevención (estado, lesiones del periodo, trabajo preventivo).
    - Hábitos (descanso, alimentación) y actitud (esfuerzo, concentración, compañerismo).
-   - Valoración global (nota, evolución, punto fuerte, lo que más debe mejorar, recomendación para casa).
-   - Comentario para la familia (opcional) y entrenador/a (se recuerda para las siguientes jugadoras).
-   - Contador «X de 27 preguntas», guardado automático, **vista previa del PDF** e impresión.
+   - Valoración global **sin nota**: una **gráfica de barras** que se dibuja sola con las valoraciones de las capacidades condicionales y de la calidad del movimiento (verde: bueno o excelente; negro: adecuado; rojo: por mejorar) y un **comentario** opcional.
+   - Recomendación para casa (desplegable).
+   - Contador «X de 23 preguntas», guardado automático, **vista previa del PDF** e impresión.
    - **Enviar a la familia**: muestra los correos de destino y avisa si falta alguna pregunta. Se puede cancelar mientras está «Enviándose». Si se modifica un informe ya enviado, se puede volver a enviar.
 2. **Jugadoras**: alta, edición y baja de las jugadoras de su equipo (nombre, apellidos, fecha de nacimiento, dorsal, posición, pierna, tutor 1 y 2 con su correo, observaciones internas). Importación desde Excel o CSV con el modelo descargable.
 
@@ -215,7 +215,7 @@ Página A4 vertical en blanco con el escudo y los apartados en franjas negras. L
 
 ### Plantilla del informe (solo administradora)
 - Punto de partida: `cantera-plantilla.js`. Lo que manda es lo guardado en Firestore (`cantera_plantilla/main`).
-- Desde la web se pueden añadir, quitar, reordenar y renombrar apartados y preguntas; cambiar el tipo (desplegable de 1 a 5, nota de 0 a 10, lista de opciones, test físico, texto…), las opciones de cada desplegable, la ayuda y en qué categorías sale cada pregunta (por defecto, en todas). También los periodos, los textos de la escala y el asunto y el texto del correo.
+- Desde la web se pueden añadir, quitar, reordenar y renombrar apartados y preguntas; cambiar el tipo (desplegable de 1 a 5, lista de opciones, test físico, gráfica de las valoraciones, texto…), las opciones de cada desplegable, la ayuda y en qué categorías sale cada pregunta (por defecto, en todas). También los periodos, los textos de la escala y el asunto y el texto del correo.
 - Al enviar, el informe guarda una copia de la plantilla, de la ficha y de los resultados anteriores: el PDF siempre sale igual aunque después se cambie la plantilla.
 
 ### Colecciones de Firestore

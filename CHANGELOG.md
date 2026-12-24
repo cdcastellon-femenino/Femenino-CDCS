@@ -4,6 +4,7 @@ Todos los cambios de la plataforma, del más reciente al más antiguo. El detall
 
 ## 24/12/2026
 
+- **Cantera · valoración global sin nota.** Se quita la nota y los desplegables de la valoración global; ahora es una gráfica de barras automática con las valoraciones de las capacidades condicionales y la calidad del movimiento, más un comentario opcional. La recomendación para casa pasa a su propio apartado y el entrenador/a a los datos de la jugadora. Nuevo tipo de campo «Gráfica de las valoraciones» en el editor de la plantilla. Quedan 23 preguntas. Corregido: al vaciar una respuesta ya guardada, ahora se borra de verdad.
 - **Cantera · informe corto con desplegables.** Se descarta el formato de una página en negro y dorado y se vuelve al diseño de apartados en página blanca, pero en versión corta: 27 preguntas, cada una con su desplegable (valoración de 1 a 5, nota, listas de opciones), más 4 tests físicos opcionales y un comentario opcional. El mismo informe para todas las categorías y para rellenar en menos de 5 minutos por jugadora. Contador de preguntas respondidas y aviso antes de enviar si falta alguna.
 
 ## 23/12/2026
