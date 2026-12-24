@@ -2,7 +2,7 @@
  * Lo usan la vista previa de cantera.html y el envío automático (sync/informe-pdf.mjs, con Chrome),
  * así que la familia recibe exactamente lo que se ve en la vista previa.
  * Funciona con cualquier plantilla: cada apartado es una tarjeta; las valoraciones de 1 a 5 se dibujan
- * como barras, los tests como fichas con la variación, y la «gráfica» como radar de la media de cada apartado.
+ * como barras, los tests como fichas con la variación, y la «gráfica» como anillos de progreso con la media de cada apartado.
  *
  * InformeRender.render({ pl, val, ant, ficha, cat, periodo, temporada, escudo })
  * InformeRender.ajustar(elemento) reduce el informe para que quepa en una página.
@@ -24,16 +24,21 @@
     }).join('') + '</div>';
   }
 
-  function radar(ejes, vals, W, H) {
-    var k = ejes.length, cx = W / 2, cy = H / 2 + 2, R = Math.min(W / 2 - 84, H / 2 - 28);
-    var p = function (i, r) { var a = -Math.PI / 2 + 2 * Math.PI * i / k; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; };
+  // Anillos de progreso: un arco por apartado (3/4 de vuelta = 5), del exterior al interior
+  function anillos(ejes, vals, W, H) {
+    var k = ejes.length, cx = W * 0.62, cy = H / 2 + 4, gros = Math.min(15, (Math.min(W * 0.36, H / 2 - 8) - 22) / k - 4), paso = gros + 4.5, R0 = Math.min(W * 0.36, H / 2 - 8);
+    var arco = function (r, fr) { var a0 = -Math.PI / 2, a1 = a0 + 1.5 * Math.PI * Math.max(0.001, fr); var x0 = cx + r * Math.cos(a0), y0 = cy + r * Math.sin(a0), x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1); return 'M' + x0 + ' ' + y0 + ' A' + r + ' ' + r + ' 0 ' + (a1 - a0 > Math.PI ? 1 : 0) + ' 1 ' + x1 + ' ' + y1; };
+    var tonos = ['#d4a72c', '#111111', '#b8891a', '#3a3a3a', '#e3bf55', '#5c5c5c', '#9c7412', '#7a7a7a'];
+    var max = Math.max.apply(null, vals);
     var s = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">';
-    for (var g = 1; g <= 5; g++) { var pts = []; for (var i = 0; i < k; i++) pts.push(p(i, R * g / 5).join(',')); s += '<polygon points="' + pts.join(' ') + '" fill="' + (g === 5 ? '#fbf6e6' : 'none') + '" stroke="#dcdcdc"/>'; }
-    for (var j = 0; j < k; j++) { var e = p(j, R), q = p(j, R + 12), anc = Math.abs(q[0] - cx) < 8 ? 'middle' : q[0] > cx ? 'start' : 'end';
-      s += '<line x1="' + cx + '" y1="' + cy + '" x2="' + e[0] + '" y2="' + e[1] + '" stroke="#dcdcdc"/><text x="' + q[0] + '" y="' + (q[1] + (q[1] > cy ? 9 : q[1] < cy - R * 0.9 ? -2 : 4)) + '" font-size="9.5" fill="' + NEGRO + '" text-anchor="' + anc + '">' + esc(ejes[j]) + ' · ' + n2(Math.round(vals[j] * 10) / 10) + '</text>'; }
-    var vp = vals.map(function (v, m) { return p(m, R * v / 5).join(','); });
-    s += '<polygon points="' + vp.join(' ') + '" fill="rgba(212,167,44,.35)" stroke="' + ORO + '" stroke-width="2"/>';
-    vals.forEach(function (v, m) { var c = p(m, R * v / 5); s += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="2.8" fill="' + NEGRO + '"/>'; });
+    ejes.forEach(function (e, i) {
+      var r = R0 - i * paso, v = vals[i], col = v === max ? '#d4a72c' : tonos[(i % 2) ? 1 : 3];
+      s += '<path d="' + arco(r, 1) + '" fill="none" stroke="#efefef" stroke-width="' + gros + '" stroke-linecap="round"/>' +
+        '<path d="' + arco(r, v / 5) + '" fill="none" stroke="' + col + '" stroke-width="' + gros + '" stroke-linecap="round"/>' +
+        '<text x="' + (cx - 10) + '" y="' + (cy - r + 3.5) + '" font-size="10" fill="' + NEGRO + '" text-anchor="end">' + esc(e) + ' <tspan fill="' + GRIS + '">' + n2(Math.round(v * 10) / 10) + '</tspan></text>';
+    });
+    var ri = R0 - k * paso;
+    if (ri > 18) s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (ri - 4) + '" fill="#fbf6e6"/><text x="' + cx + '" y="' + (cy + 4) + '" font-size="' + Math.min(11, ri / 2.6) + '" font-weight="700" fill="' + ORO + '" text-anchor="middle" letter-spacing=".08em">PERFIL</text>';
     return s + '</svg>';
   }
 
@@ -78,7 +83,7 @@
       if (f.t !== 'test') volcarT();
       if (f.t === 'escala5') { if (+v > 0) esc5.push([f.l, +v]); }
       else if (f.t === 'test') { var x = num(v); if (x != null) { var a = ant[f.id]; tests.push('<div class="ts"><span>' + esc(f.l) + '</span><b>' + esc(n2(x)) + '</b><small>' + esc(f.u || '') + '</small>' + (a ? '<em style="color:' + GRIS + '">Antes: ' + esc(n2(a.v)) + ' ' + esc(f.u || '') + '</em>' + variacion(f, x, a) : '') + '</div>'); } }
-      else if (f.t === 'grafica') { var it = grafica(pl, f, val, d.cat); if (it.length >= 3) partes.push(radar(it.map(function (i) { return i[0]; }), it.map(function (i) { return i[1]; }), d.ancho - 26, 240)); }
+      else if (f.t === 'grafica') { var it = grafica(pl, f, val, d.cat); if (it.length >= 3) partes.push(anillos(it.map(function (i) { return i[0]; }), it.map(function (i) { return i[1]; }), d.ancho - 26, 250)); }
       else if (f.t === 'auto') { if (d.ficha[f.src]) partes.push('<div class="op"><span>' + esc(f.l) + '</span><b>' + esc(d.ficha[f.src]) + '</b></div>'); }
       else if (!lleno(v)) { if (f.t === 'sino' && val[f.id + '__d']) partes.push('<div class="op"><span>' + esc(f.l) + '</span><b>' + esc(val[f.id + '__d']) + '</b></div>'); }
       else if (f.t === 'parrafo') partes.push('<div class="tx"><span>' + esc(f.l) + '</span>' + esc(v) + '</div>');

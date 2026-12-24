@@ -13,7 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&family=Comfortaa:wght@700&display=swap" rel="stylesheet">
 <script src="firebase-config.js?v=19"></script>
 <script src="cantera-plantilla.js?v=19"></script>
-<script src="informe-render.js?v=19"></script>
+<script src="informe-render.js?v=20"></script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0c0c0c);--ink:light-dark(#0c0c0c,#f4f4f4);--mut:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#dcdcdc,#2c2c2c);--soft:light-dark(#f3f3f3,#181818);--inv:light-dark(#0c0c0c,#f4f4f4);--invk:light-dark(#fff,#0c0c0c);--verde:light-dark(#1d8a3a,#34b354);--amar:light-dark(#8a6a00,#f2c200);--rojo:light-dark(#d4140f,#ff4a3d);--azul:light-dark(#1f5fbf,#6ea4ff)}
 *{box-sizing:border-box;min-width:0}
@@ -98,7 +98,7 @@ const DOM='@'+CFG.projectId+'.firebaseapp.com';
 const EQUIPOS=[['juvenila','Juvenil A','Juvenil'],['cadetea','Cadete A','Cadete'],['cadeteb','Cadete B','Cadete'],['infantila','Infantil A','Infantil'],['infantilb','Infantil B','Infantil'],['alevina','Alevín A','Alevín'],['alevinb','Alevín B','Alevín'],['benjamin','Benjamín','Benjamín']];
 const EQN=Object.fromEntries(EQUIPOS.map(e=>[e[0],e[1]])),EQC=Object.fromEntries(EQUIPOS.map(e=>[e[0],e[2]]));
 const CATS=['Juvenil','Cadete','Infantil','Alevín','Benjamín'];
-const TIPOS=[['texto','Texto corto'],['parrafo','Párrafo'],['numero','Número'],['escala5','Escala 1 a 5'],['nota10','Nota de 0 a 10'],['opciones','Lista de opciones'],['sino','Sí / No'],['test','Test físico'],['fecha','Fecha'],['auto','Dato de la ficha'],['grafica','Gráfica de radar (medias de los apartados)']];
+const TIPOS=[['texto','Texto corto'],['parrafo','Párrafo'],['numero','Número'],['escala5','Escala 1 a 5'],['nota10','Nota de 0 a 10'],['opciones','Lista de opciones'],['sino','Sí / No'],['test','Test físico'],['fecha','Fecha'],['auto','Dato de la ficha'],['grafica','Gráfica de anillos (medias de los apartados)']];
 const FUENTES=[['nombre','Nombre y apellidos'],['fechaNac','Fecha de nacimiento'],['edad','Edad'],['equipo','Equipo'],['dorsal','Dorsal'],['posicion','Posición'],['pierna','Pierna dominante']];
 const ESTADOS={enviado:'Enviado',pendiente:'Enviándose',borrador:'Borrador',error:'Error al enviar',no:'Sin empezar'};
 const $=s=>document.querySelector(s);
@@ -202,7 +202,7 @@ function rEditor(){const {id,jid}=S.abierto;const j=S.jug[jid];if(!j){S.vista='i
  const campo=f=>{const v=val[f.id];const nm=`f_${f.id}`;const ay=f.a?`<span class="ayuda">${esc(f.a)}</span>`:'';
   let w='';
   if(f.t==='auto')w=`<span>${esc(ficha[f.src]||'—')}</span>`;
-  else if(f.t==='grafica')w=`<span class="small mut">Se dibuja sola en el informe: un gráfico de radar con la media de las valoraciones de ${esc(gSecs(pl,f).map(x=>x.t).join(', '))}.</span>`;
+  else if(f.t==='grafica')w=`<span class="small mut">Se dibuja sola en el informe: unos anillos de progreso con la media de las valoraciones de ${esc(gSecs(pl,f).map(x=>x.t).join(', '))}.</span>`;
   else if(f.t==='texto'){let x=v;if(!x&&f.id==='fin_entr'){try{x=localStorage.getItem('cn_entr_'+j.equipo)||''}catch{}}w=`<input name="${nm}" value="${esc(x||'')}">`}
   else if(f.t==='parrafo')w=`<textarea name="${nm}">${esc(v||'')}</textarea>`;
   else if(f.t==='numero')w=`<div class="tst"><input name="${nm}" inputmode="decimal" value="${esc(n2(v))}"><span>${esc(f.u||'')}</span></div>`;

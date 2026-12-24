@@ -6,8 +6,8 @@
  *
  * Tipos de campo:
  *   auto     dato de la ficha de la jugadora (fuente: nombre, fechaNac, edad, equipo, dorsal, posicion, pierna)
- *   grafica  gráfica de radar que se dibuja sola con la media de las valoraciones de 1 a 5 de cada apartado
- *            (secs: apartados que entran; vacío = todos). eje: nombre corto del apartado en el radar
+ *   grafica  gráfica de anillos de progreso que se dibuja sola con la media de las valoraciones de 1 a 5 de cada apartado
+ *            (secs: apartados que entran; vacío = todos). eje: nombre corto del apartado en la gráfica
  *   escala5  desplegable de 1 a 5 · nota10  desplegable de nota de 0 a 10 · opciones  desplegable con opciones
  *   test     resultado de un test físico (número), con unidad y sentido («mayor» o «menor» es mejor);
  *            muestra el resultado anterior de la jugadora y la variación
