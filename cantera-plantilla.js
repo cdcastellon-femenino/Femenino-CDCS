@@ -24,7 +24,7 @@ window.CANTERA_PLANTILLA = (function () {
     periodos: ['Primer trimestre', 'Segundo trimestre', 'Tercer trimestre'],
     correo: {
       asunto: 'Informe condicional de {jugadora} · {periodo} · CD Castellón Femenino',
-      cuerpo: 'Hola, familia de {nombre}:\n\nOs adjuntamos el informe condicional de {jugadora} ({equipo}) del {periodo} de la temporada {temporada}.\n\nEn él encontraréis la valoración de cómo interpreta el juego, su trabajo en el campo y en el gimnasio (Cubofit), su salud, sus hábitos en el campo, su actitud, una gráfica con su perfil y unas recomendaciones para seguir mejorando.\n\nPara cualquier duda, podéis hablar con su entrenador o entrenadora.\n\nUn saludo,\nÁrea de Preparación Física · CD Castellón Femenino'
+      cuerpo: 'Hola, familia de {nombre}:\n\nOs adjuntamos el informe condicional de {jugadora} ({equipo}) del {periodo} de la temporada {temporada}.\n\nEn él encontraréis la valoración de cómo interpreta el juego, su trabajo en el campo y en el gimnasio (Cubofit), sus hábitos en el campo, su actitud, una gráfica con su perfil y unas recomendaciones para seguir mejorando.\n\nPara cualquier duda, podéis hablar con su entrenador o entrenadora.\n\nUn saludo,\nÁrea de Preparación Física · CD Castellón Femenino'
     },
     secciones: [
       { id: 'ficha', t: 'Datos de la jugadora', d: 'Se rellenan solos con la ficha.', f: [
@@ -78,11 +78,6 @@ window.CANTERA_PLANTILLA = (function () {
         e5('p_esfuerzo', 'Motivación y esfuerzo'),
         e5('p_conc', 'Concentración'),
         e5('p_compa', 'Compañerismo')
-      ] },
-      { id: 'salud', grupo: 'Salud', t: 'Salud y prevención', eje: 'Prevención', f: [
-        f('s_estado', 'Estado actual', 'opciones', { o: ['Disponible sin limitaciones', 'Disponible con precauciones', 'En readaptación', 'De baja'] }),
-        f('s_lesion', 'Lesiones en este periodo', 'opciones', { o: ['Ninguna', 'Solo molestias leves', 'Lesión leve (menos de 1 semana)', 'Lesión moderada (de 1 a 4 semanas)', 'Lesión importante (más de 4 semanas)'] }),
-        e5('s_prev', 'Trabajo de prevención (calentamiento y ejercicios preventivos)')
       ] },
       { id: 'cubofit', grupo: 'En el gimnasio · Cubofit', t: 'Cubofit', eje: 'Cubofit', d: 'Comportamiento, actitud y aspectos condicionales en el gimnasio.', f: [
         e5('cf_comp', 'Comportamiento y respeto de las normas'),

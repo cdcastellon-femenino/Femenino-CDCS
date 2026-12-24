@@ -197,7 +197,7 @@ Apartado independiente del Femenino A y del Femenino B (que no cambian). Los ent
 - En **Control de acceso** hay interruptores para cerrar toda la cantera (`cerradoCantera`) o cada equipo (`cerrado_juvenila`, `cerrado_cadetea`…).
 
 ### Qué ve cada entrenador
-1. **Informes**: elige periodo (primer, segundo o tercer trimestre) y temporada, y ve la lista de sus jugadoras con el estado del informe (Sin empezar, Borrador, Enviándose, Enviado, Error). El informe es **el mismo para todas las categorías**, con **una pregunta y un desplegable** por aspecto, para rellenarlo en **unos 5 minutos por jugadora** (42 preguntas):
+1. **Informes**: elige periodo (primer, segundo o tercer trimestre) y temporada, y ve la lista de sus jugadoras con el estado del informe (Sin empezar, Borrador, Enviándose, Enviado, Error). El informe es **el mismo para todas las categorías**, con **una pregunta y un desplegable** por aspecto, para rellenarlo en **unos 5 minutos por jugadora** (39 preguntas):
    - Datos de la jugadora (salen solos de la ficha) y entrenador/a (se recuerda para las siguientes jugadoras).
    - **En el campo:**
      - **Interpretación del juego** (entrenamientos y partidos): si es proactiva o reactiva, valentía, calidad en las situaciones de juego, si propone situaciones de juego nuevas, toma de decisiones, lectura del juego y anticipación, comprensión de las consignas y si rinde más en partidos o en entrenamientos.
@@ -206,16 +206,15 @@ Apartado independiente del Femenino A y del Femenino B (que no cambian). Los ent
      - Calidad del movimiento (carrera, saltos y aterrizajes, frenado).
      - Hábitos en el campo (material, hidratación, venir preparada, orden, calentamiento y vuelta a la calma).
      - Actitud (esfuerzo, concentración, compañerismo).
-   - **Salud:** salud y prevención (estado, lesiones del periodo, trabajo preventivo).
    - **En el gimnasio · Cubofit:** comportamiento y respeto de las normas, actitud y esfuerzo, técnica en los ejercicios, fuerza, recogida y cuidado del material, movilidad.
-   - Valoración global **sin nota**: un gráfico de **anillos de progreso** que se dibuja solo con la media de cada apartado (juego, técnica, capacidades, movimiento, hábitos, actitud, prevención y Cubofit) (cada anillo es un apartado; la vuelta completa de tres cuartos equivale a 5; el más alto en dorado) (compromiso, capacidades, movimiento, prevención, hábitos y actitud) y un **comentario** opcional.
+   - Valoración global **sin nota**: un gráfico de **anillos de progreso** que se dibuja solo con la media de cada apartado (juego, técnica, capacidades, movimiento, hábitos, actitud y Cubofit) (cada anillo es un apartado; la vuelta completa de tres cuartos equivale a 5; el más alto en dorado) (compromiso, capacidades, movimiento, prevención, hábitos y actitud) y un **comentario** opcional.
    - Recomendaciones generales (texto libre, opcional: cualquier comentario del entrenador).
-   - Contador «X de 42 preguntas», guardado automático, **vista previa del PDF** e impresión.
+   - Contador «X de 39 preguntas», guardado automático, **vista previa del PDF** e impresión.
    - **Enviar a la familia**: muestra los correos de destino y avisa si falta alguna pregunta. Se puede cancelar mientras está «Enviándose». Si se modifica un informe ya enviado, se puede volver a enviar.
 2. **Jugadoras**: alta, edición y baja de las jugadoras de su equipo (nombre, apellidos, fecha de nacimiento, dorsal, posición, pierna, tutor 1 y 2 con su correo, observaciones internas). Importación desde Excel o CSV con el modelo descargable.
 
 ### Diseño del informe (PDF)
-Una sola página A4 apaisada, inspirada en el modelo del club pero propia: cabecera negra con línea dorada (escudo, nombre, equipo, edad, posición, entrenador, trimestre y temporada) y debajo los apartados en tarjetas repartidas en tres columnas, cada una con su bloque encima del título (En el campo, Salud, En el gimnasio · Cubofit, Valoración final); las de Cubofit con fondo crema y etiqueta negra. Las valoraciones de 1 a 5 salen como barras (la más alta en dorado), los tests como fichas con el resultado anterior y la flecha de mejora o empeora, la valoración global como anillos de progreso y las recomendaciones generales destacadas en negro. Solo aparece lo que se ha respondido; si no cabe, se reduce para que siga en una página. El diseño está en `informe-render.js` y lo usan la vista previa de la web y el envío automático (que genera el PDF con Google Chrome, ya instalado en GitHub Actions), así que la familia recibe exactamente lo que se ve en la vista previa.
+Una sola página A4 apaisada, inspirada en el modelo del club pero propia: cabecera negra con línea dorada (escudo, nombre, equipo, edad, posición, entrenador, trimestre y temporada) y debajo los apartados en tarjetas repartidas en tres columnas, cada una con su bloque encima del título (En el campo, En el gimnasio · Cubofit, Valoración final); las de Cubofit con fondo crema y etiqueta negra. Las valoraciones de 1 a 5 salen como barras (la más alta en dorado), los tests como fichas con el resultado anterior y la flecha de mejora o empeora, la valoración global como anillos de progreso y las recomendaciones generales destacadas en negro. Solo aparece lo que se ha respondido; si no cabe, se reduce para que siga en una página. El diseño está en `informe-render.js` y lo usan la vista previa de la web y el envío automático (que genera el PDF con Google Chrome, ya instalado en GitHub Actions), así que la familia recibe exactamente lo que se ve en la vista previa.
 
 ### Plantilla del informe (solo administradora)
 - Punto de partida: `cantera-plantilla.js`. Lo que manda es lo guardado en Firestore (`cantera_plantilla/main`).

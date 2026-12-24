@@ -4,6 +4,7 @@ Todos los cambios de la plataforma, del más reciente al más antiguo. El detall
 
 ## 24/12/2026
 
+- **Cantera:** se quita el apartado «Salud y prevención». 39 preguntas.
 - **Cantera · nuevo apartado «Aspectos técnicos»** (bloque En el campo): control, pase, conducción, 1x1, finalización y uso de la pierna no dominante. También entra en los anillos de la valoración global. 42 preguntas.
 - **Cantera · Cubofit:** «Estabilidad y zona media (core)» se cambia por «Recogida y cuidado del material en Cubofit».
 - **Cantera · nuevo apartado «Interpretación del juego»** (en entrenamientos y partidos): proactiva o reactiva, valentía, calidad, si propone situaciones de juego nuevas, toma de decisiones, lectura del juego, consignas y rendimiento en partidos frente a entrenamientos. Se quita «Asistencia y compromiso» (ya lo recoge «Actitud») y Cubofit se reduce a un solo apartado de 6 preguntas. Siguen siendo 36 preguntas.
