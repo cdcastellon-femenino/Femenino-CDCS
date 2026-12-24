@@ -199,11 +199,15 @@ Apartado independiente del Femenino A y del Femenino B (que no cambian). Los ent
 ### Qué ve cada entrenador
 1. **Informes**: elige periodo (primer, segundo o tercer trimestre) y temporada, y ve la lista de sus jugadoras con el estado del informe (Sin empezar, Borrador, Enviándose, Enviado, Error). El informe es **el mismo para todas las categorías**, con **una pregunta y un desplegable** por aspecto, para rellenarlo en **menos de 5 minutos por jugadora** (36 preguntas):
    - Datos de la jugadora (salen solos de la ficha) y entrenador/a (se recuerda para las siguientes jugadoras).
-   - **En el campo:** asistencia y compromiso (asistencia, puntualidad, actitud); capacidades condicionales en el campo (resistencia, velocidad, agilidad, fuerza, potencia y salto, flexibilidad, coordinación, equilibrio); calidad del movimiento (carrera, saltos y aterrizajes, frenado); actitud (esfuerzo, concentración, compañerismo).
-   - **Hábitos en el campo** (lo que el entrenador ve en las sesiones): recogida y cuidado del material, hidratación durante las sesiones, viene preparada (equipación, espinilleras, botas), orden en el vestuario e instalaciones, calentamiento y vuelta a la calma.
+   - **En el campo:**
+     - **Interpretación del juego** (entrenamientos y partidos): si es proactiva o reactiva, valentía, calidad en las situaciones de juego, si propone situaciones de juego nuevas, toma de decisiones, lectura del juego y anticipación, comprensión de las consignas y si rinde más en partidos o en entrenamientos.
+     - Capacidades condicionales en el campo (resistencia, velocidad, agilidad, fuerza, potencia y salto, flexibilidad, coordinación, equilibrio).
+     - Calidad del movimiento (carrera, saltos y aterrizajes, frenado).
+     - Hábitos en el campo (material, hidratación, venir preparada, orden, calentamiento y vuelta a la calma).
+     - Actitud (esfuerzo, concentración, compañerismo).
    - **Salud:** salud y prevención (estado, lesiones del periodo, trabajo preventivo).
-   - **En el gimnasio · Cubofit:** comportamiento y actitud en Cubofit (comportamiento, actitud y esfuerzo, atención, normas y material, autonomía) y aspectos condicionales en Cubofit (técnica, fuerza, potencia, zona media, movilidad, prevención de lesiones).
-   - Valoración global **sin nota**: un gráfico de **anillos de progreso** que se dibuja solo con la media de cada apartado, también los de Cubofit (cada anillo es un apartado; la vuelta completa de tres cuartos equivale a 5; el más alto en dorado) (compromiso, capacidades, movimiento, prevención, hábitos y actitud) y un **comentario** opcional.
+   - **En el gimnasio · Cubofit:** comportamiento y respeto de las normas, actitud y esfuerzo, técnica en los ejercicios, fuerza, estabilidad y zona media, movilidad.
+   - Valoración global **sin nota**: un gráfico de **anillos de progreso** que se dibuja solo con la media de cada apartado (juego, capacidades, movimiento, hábitos, actitud, prevención y Cubofit) (cada anillo es un apartado; la vuelta completa de tres cuartos equivale a 5; el más alto en dorado) (compromiso, capacidades, movimiento, prevención, hábitos y actitud) y un **comentario** opcional.
    - Recomendaciones generales (texto libre, opcional: cualquier comentario del entrenador).
    - Contador «X de 36 preguntas», guardado automático, **vista previa del PDF** e impresión.
    - **Enviar a la familia**: muestra los correos de destino y avisa si falta alguna pregunta. Se puede cancelar mientras está «Enviándose». Si se modifica un informe ya enviado, se puede volver a enviar.

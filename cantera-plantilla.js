@@ -24,7 +24,7 @@ window.CANTERA_PLANTILLA = (function () {
     periodos: ['Primer trimestre', 'Segundo trimestre', 'Tercer trimestre'],
     correo: {
       asunto: 'Informe condicional de {jugadora} · {periodo} · CD Castellón Femenino',
-      cuerpo: 'Hola, familia de {nombre}:\n\nOs adjuntamos el informe condicional de {jugadora} ({equipo}) del {periodo} de la temporada {temporada}.\n\nEn él encontraréis la valoración de su trabajo en el campo y en el gimnasio (Cubofit), su salud, sus hábitos en el campo, su actitud, una gráfica con su perfil y unas recomendaciones para seguir mejorando.\n\nPara cualquier duda, podéis hablar con su entrenador o entrenadora.\n\nUn saludo,\nÁrea de Preparación Física · CD Castellón Femenino'
+      cuerpo: 'Hola, familia de {nombre}:\n\nOs adjuntamos el informe condicional de {jugadora} ({equipo}) del {periodo} de la temporada {temporada}.\n\nEn él encontraréis la valoración de cómo interpreta el juego, su trabajo en el campo y en el gimnasio (Cubofit), su salud, sus hábitos en el campo, su actitud, una gráfica con su perfil y unas recomendaciones para seguir mejorando.\n\nPara cualquier duda, podéis hablar con su entrenador o entrenadora.\n\nUn saludo,\nÁrea de Preparación Física · CD Castellón Femenino'
     },
     secciones: [
       { id: 'ficha', t: 'Datos de la jugadora', d: 'Se rellenan solos con la ficha.', f: [
@@ -34,10 +34,15 @@ window.CANTERA_PLANTILLA = (function () {
         f('pos', 'Posición', 'auto', { src: 'posicion' }),
         f('fin_entr', 'Entrenador o entrenadora', 'texto')
       ] },
-      { id: 'asis', grupo: 'En el campo', t: 'Asistencia y compromiso', eje: 'Compromiso', f: [
-        f('asis', 'Asistencia a los entrenamientos', 'opciones', { o: ['Más del 90 %', 'Entre el 75 y el 90 %', 'Entre el 50 y el 75 %', 'Menos del 50 %'] }),
-        e5('puntual', 'Puntualidad'),
-        e5('actitud_ent', 'Actitud en los entrenamientos')
+      { id: 'juego', grupo: 'En el campo', t: 'Interpretación del juego', eje: 'Juego', d: 'Cómo interpreta las situaciones de juego en los entrenamientos y en los partidos.', f: [
+        f('j_pro', 'Ante el juego es…', 'opciones', { o: ['Muy proactiva: se anticipa y toma la iniciativa', 'Más proactiva que reactiva', 'Equilibrada', 'Más reactiva que proactiva', 'Reactiva: espera a que pasen las cosas'] }),
+        e5('j_valentia', 'Valentía', 'Pide el balón, encara y asume riesgos sin miedo a fallar.'),
+        e5('j_calidad', 'Calidad en las situaciones de juego'),
+        e5('j_crea', 'Propone situaciones de juego nuevas', 'Creatividad: intenta soluciones distintas.'),
+        e5('j_decide', 'Toma de decisiones', 'Elige bien cuándo pasar, conducir, regatear o tirar.'),
+        e5('j_lectura', 'Lectura del juego y anticipación'),
+        e5('j_consignas', 'Comprensión y aplicación de las consignas'),
+        f('j_partido', 'En los partidos, respecto a los entrenamientos…', 'opciones', { o: ['Rinde más en los partidos', 'Rinde igual', 'Rinde más en los entrenamientos'] })
       ] },
       { id: 'cap', grupo: 'En el campo', t: 'Capacidades condicionales en el campo', eje: 'Capacidades', f: [
         e5('c_res', 'Resistencia', 'Aguantar el esfuerzo durante el entrenamiento y el partido.'),
@@ -71,20 +76,13 @@ window.CANTERA_PLANTILLA = (function () {
         f('s_lesion', 'Lesiones en este periodo', 'opciones', { o: ['Ninguna', 'Solo molestias leves', 'Lesión leve (menos de 1 semana)', 'Lesión moderada (de 1 a 4 semanas)', 'Lesión importante (más de 4 semanas)'] }),
         e5('s_prev', 'Trabajo de prevención (calentamiento y ejercicios preventivos)')
       ] },
-      { id: 'cf_act', grupo: 'En el gimnasio · Cubofit', t: 'Comportamiento y actitud en Cubofit', eje: 'Actitud Cubofit', f: [
-        e5('cf_comp', 'Comportamiento'),
+      { id: 'cubofit', grupo: 'En el gimnasio · Cubofit', t: 'Cubofit', eje: 'Cubofit', d: 'Comportamiento, actitud y aspectos condicionales en el gimnasio.', f: [
+        e5('cf_comp', 'Comportamiento y respeto de las normas'),
         e5('cf_esf', 'Actitud y esfuerzo en las sesiones'),
-        e5('cf_aten', 'Atención a las explicaciones'),
-        e5('cf_normas', 'Respeto de las normas y del material'),
-        e5('cf_auton', 'Autonomía en el trabajo')
-      ] },
-      { id: 'cf_cond', grupo: 'En el gimnasio · Cubofit', t: 'Aspectos condicionales en Cubofit', eje: 'Físico Cubofit', f: [
         e5('cf_tecnica', 'Técnica en los ejercicios'),
         e5('cf_fuerza', 'Fuerza'),
-        e5('cf_pot', 'Potencia'),
         e5('cf_core', 'Estabilidad y zona media (core)'),
-        e5('cf_movil', 'Movilidad'),
-        e5('cf_prev', 'Ejercicios de prevención de lesiones')
+        e5('cf_movil', 'Movilidad')
       ] },
       { id: 'global', grupo: 'Valoración final', t: 'Valoración global', f: [
         f('g_graf', 'Perfil de la jugadora', 'grafica'),
