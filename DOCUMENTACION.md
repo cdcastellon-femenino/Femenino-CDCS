@@ -197,19 +197,20 @@ Apartado independiente del Femenino A y del Femenino B (que no cambian). Los ent
 - En **Control de acceso** hay interruptores para cerrar toda la cantera (`cerradoCantera`) o cada equipo (`cerrado_juvenila`, `cerrado_cadetea`…).
 
 ### Qué ve cada entrenador
-1. **Informes**: elige periodo (primer, segundo o tercer trimestre) y temporada, y ve la lista de sus jugadoras con el estado del informe (Sin empezar, Borrador, Enviándose, Enviado, Error). El informe es **el mismo para todas las categorías**, con **una pregunta y un desplegable** por aspecto, para rellenarlo en **menos de 5 minutos por jugadora** (36 preguntas):
+1. **Informes**: elige periodo (primer, segundo o tercer trimestre) y temporada, y ve la lista de sus jugadoras con el estado del informe (Sin empezar, Borrador, Enviándose, Enviado, Error). El informe es **el mismo para todas las categorías**, con **una pregunta y un desplegable** por aspecto, para rellenarlo en **unos 5 minutos por jugadora** (42 preguntas):
    - Datos de la jugadora (salen solos de la ficha) y entrenador/a (se recuerda para las siguientes jugadoras).
    - **En el campo:**
      - **Interpretación del juego** (entrenamientos y partidos): si es proactiva o reactiva, valentía, calidad en las situaciones de juego, si propone situaciones de juego nuevas, toma de decisiones, lectura del juego y anticipación, comprensión de las consignas y si rinde más en partidos o en entrenamientos.
+     - **Aspectos técnicos:** control, pase, conducción, 1x1 (regate), finalización y uso de la pierna no dominante.
      - Capacidades condicionales en el campo (resistencia, velocidad, agilidad, fuerza, potencia y salto, flexibilidad, coordinación, equilibrio).
      - Calidad del movimiento (carrera, saltos y aterrizajes, frenado).
      - Hábitos en el campo (material, hidratación, venir preparada, orden, calentamiento y vuelta a la calma).
      - Actitud (esfuerzo, concentración, compañerismo).
    - **Salud:** salud y prevención (estado, lesiones del periodo, trabajo preventivo).
    - **En el gimnasio · Cubofit:** comportamiento y respeto de las normas, actitud y esfuerzo, técnica en los ejercicios, fuerza, recogida y cuidado del material, movilidad.
-   - Valoración global **sin nota**: un gráfico de **anillos de progreso** que se dibuja solo con la media de cada apartado (juego, capacidades, movimiento, hábitos, actitud, prevención y Cubofit) (cada anillo es un apartado; la vuelta completa de tres cuartos equivale a 5; el más alto en dorado) (compromiso, capacidades, movimiento, prevención, hábitos y actitud) y un **comentario** opcional.
+   - Valoración global **sin nota**: un gráfico de **anillos de progreso** que se dibuja solo con la media de cada apartado (juego, técnica, capacidades, movimiento, hábitos, actitud, prevención y Cubofit) (cada anillo es un apartado; la vuelta completa de tres cuartos equivale a 5; el más alto en dorado) (compromiso, capacidades, movimiento, prevención, hábitos y actitud) y un **comentario** opcional.
    - Recomendaciones generales (texto libre, opcional: cualquier comentario del entrenador).
-   - Contador «X de 36 preguntas», guardado automático, **vista previa del PDF** e impresión.
+   - Contador «X de 42 preguntas», guardado automático, **vista previa del PDF** e impresión.
    - **Enviar a la familia**: muestra los correos de destino y avisa si falta alguna pregunta. Se puede cancelar mientras está «Enviándose». Si se modifica un informe ya enviado, se puede volver a enviar.
 2. **Jugadoras**: alta, edición y baja de las jugadoras de su equipo (nombre, apellidos, fecha de nacimiento, dorsal, posición, pierna, tutor 1 y 2 con su correo, observaciones internas). Importación desde Excel o CSV con el modelo descargable.
 

@@ -44,6 +44,14 @@ window.CANTERA_PLANTILLA = (function () {
         e5('j_consignas', 'Comprensión y aplicación de las consignas'),
         f('j_partido', 'En los partidos, respecto a los entrenamientos…', 'opciones', { o: ['Rinde más en los partidos', 'Rinde igual', 'Rinde más en los entrenamientos'] })
       ] },
+      { id: 'tec', grupo: 'En el campo', t: 'Aspectos técnicos', eje: 'Técnica', f: [
+        e5('t_control', 'Control'),
+        e5('t_pase', 'Pase'),
+        e5('t_conduccion', 'Conducción'),
+        e5('t_1x1', '1x1 (regate)'),
+        e5('t_finaliz', 'Finalización'),
+        e5('t_noDom', 'Uso de la pierna no dominante')
+      ] },
       { id: 'cap', grupo: 'En el campo', t: 'Capacidades condicionales en el campo', eje: 'Capacidades', f: [
         e5('c_res', 'Resistencia', 'Aguantar el esfuerzo durante el entrenamiento y el partido.'),
         e5('c_vel', 'Velocidad', 'Arrancar y correr rápido.'),
