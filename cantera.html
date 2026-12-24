@@ -12,8 +12,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&family=Comfortaa:wght@700&display=swap" rel="stylesheet">
 <script src="firebase-config.js?v=19"></script>
-<script src="cantera-plantilla.js?v=20"></script>
-<script src="informe-render.js?v=21"></script>
+<script src="cantera-plantilla.js?v=21"></script>
+<script src="informe-render.js?v=22"></script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0c0c0c);--ink:light-dark(#0c0c0c,#f4f4f4);--mut:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#dcdcdc,#2c2c2c);--soft:light-dark(#f3f3f3,#181818);--inv:light-dark(#0c0c0c,#f4f4f4);--invk:light-dark(#fff,#0c0c0c);--verde:light-dark(#1d8a3a,#34b354);--amar:light-dark(#8a6a00,#f2c200);--rojo:light-dark(#d4140f,#ff4a3d);--azul:light-dark(#1f5fbf,#6ea4ff)}
 *{box-sizing:border-box;min-width:0}
@@ -49,6 +49,7 @@ main{padding:22px 0 90px}
 .err{color:var(--rojo);font-weight:600}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border:2px solid var(--inv);margin:14px 0}
 .kpis div{padding:14px;border-inline-end:1px solid var(--line)}.kpis b{display:block;font:800 38px "Barlow Condensed",sans-serif}
+h3.grupo{margin:34px 0 0;padding:8px 12px;background:var(--inv);color:var(--invk);font-size:20px;text-transform:uppercase;letter-spacing:.04em}
 fieldset{border:0;border-top:3px solid var(--inv);padding:14px 0 6px;margin:22px 0 0}
 legend{font:800 24px "Barlow Condensed",sans-serif;text-transform:uppercase;padding-inline-end:10px}
 .campo{display:grid;grid-template-columns:minmax(180px,320px) 1fr;gap:6px 18px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
@@ -216,7 +217,7 @@ function rEditor(){const {id,jid}=S.abierto;const j=S.jug[jid];if(!j){S.vista='i
  $('#main').innerHTML=`<button class="mini" data-x="volver">← Volver a la lista</button>
  <h2 style="margin-top:14px">${esc(nomJ(j))}</h2><p class="mut">${esc(EQN[j.equipo])} · ${esc(periodos()[i.periodo]||'')} · Temporada ${esc(i.temporada)}</p><p class="small mut">Escala: ${(pl.escala||[]).map((t,k)=>`${k+1} = ${esc(t)}`).join(' · ')}</p>
  <div id="estadoEd"></div>
- <form id="fInf" autocomplete="off">${secs.map(s=>`<fieldset><legend>${esc(s.t)}</legend>${s.d?`<p class="small mut" style="margin:0 0 6px">${esc(s.d)}</p>`:''}${s.f.map(campo).join('')}</fieldset>`).join('')}</form>
+ <form id="fInf" autocomplete="off">${secs.map((s,k)=>`${s.grupo&&s.grupo!==(secs[k-1]||{}).grupo?`<h3 class="grupo">${esc(s.grupo)}</h3>`:''}<fieldset><legend>${esc(s.t)}</legend>${s.d?`<p class="small mut" style="margin:0 0 6px">${esc(s.d)}</p>`:''}${s.f.map(campo).join('')}</fieldset>`).join('')}</form>
  <div class="barra"><button class="pri" data-x="guardarInf">Guardar borrador</button><button data-x="previa">Vista previa del PDF</button><button data-x="enviarInf" id="btEnv">Enviar a la familia</button><span class="small" id="progreso"></span><span class="small mut" id="guardado"></span></div>`;
  const fm=$('#fInf');fm.addEventListener('input',e=>{const t=e.target.dataset.test;if(t){const f=secs.flatMap(s=>s.f).find(x=>x.id===t);const sp=fm.querySelector(`[data-var="${t}"]`);if(sp)sp.innerHTML=variacion(f,num(e.target.value),ant[t])}
   $('#guardado').textContent='Cambios sin guardar';pintaProgreso();clearTimeout(rEditor.h);rEditor.h=setTimeout(()=>guardarInf(true),2500)});
@@ -314,7 +315,7 @@ function rPlantilla(){if(!PL)PL=clon(P());const opsT=t=>TIPOS.map(([k,l])=>`<opt
  <div class="card"><h3>Periodos de evaluación</h3><p class="small mut">Uno por línea, en orden. Cambiar el orden de periodos ya usados puede mezclar informes.</p><textarea id="plPer">${esc((PL.periodos||[]).join('\n'))}</textarea>
  <h3 style="margin-top:14px">Escala de 1 a 5</h3><div class="grid2">${[0,1,2,3,4].map(k=>`<label>${k+1}<input data-esc="${k}" value="${esc((PL.escala||[])[k]||'')}"></label>`).join('')}</div>
  <h3 style="margin-top:14px">Correo a la familia</h3><p class="small mut">Puedes usar {jugadora} (nombre y apellidos), {nombre}, {equipo}, {periodo} y {temporada}.</p><label class="small">Asunto<input id="plAs" value="${esc(PL.correo&&PL.correo.asunto||'')}"></label><label class="small">Texto<textarea id="plCu" rows="9">${esc(PL.correo&&PL.correo.cuerpo||'')}</textarea></label></div>
- ${(PL.secciones||[]).map((s,si)=>`<div class="pl-sec" data-s="${si}"><div class="cab"><input data-sp="t" value="${esc(s.t)}" aria-label="Título del apartado"><button class="mini" data-x="plSMov" data-v="${si}" data-d="-1">↑</button><button class="mini" data-x="plSMov" data-v="${si}" data-d="1">↓</button><button class="mini peligro" data-x="plSDel" data-v="${si}">Quitar apartado</button></div>
+ ${(PL.secciones||[]).map((s,si)=>`<div class="pl-sec" data-s="${si}"><div class="cab"><input data-sp="grupo" value="${esc(s.grupo||'')}" placeholder="Bloque (p. ej. En el campo)" aria-label="Bloque" style="flex:0 0 210px;font-weight:400"><input data-sp="t" value="${esc(s.t)}" aria-label="Título del apartado"><button class="mini" data-x="plSMov" data-v="${si}" data-d="-1">↑</button><button class="mini" data-x="plSMov" data-v="${si}" data-d="1">↓</button><button class="mini peligro" data-x="plSDel" data-v="${si}">Quitar apartado</button></div>
   <input data-sp="d" value="${esc(s.d||'')}" placeholder="Descripción del apartado (opcional)" style="margin-top:6px">${(s.f||[]).map((f,fi)=>campo(f,si,fi)).join('')}<button class="mini" data-x="plAdd" data-v="${si}" style="margin-top:10px">+ Añadir campo</button></div>`).join('')}`;
  $('#main').oninput=plLeer;$('#main').onchange=e=>{plLeer();if(e.target.dataset.p==='t')rPlantilla()}}
 function plLeer(){if(S.vista!=='plantilla'||!PL)return;const m=$('#main');

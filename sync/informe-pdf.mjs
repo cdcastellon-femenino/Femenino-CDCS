@@ -32,6 +32,7 @@ export async function generarPDF(inf, escudoPath) {
   try {
     await page.setViewport({ width: 1123, height: 794 });
     await page.setContent(htmlInforme(inf, escudoPath), { waitUntil: 'networkidle0', timeout: 30000 }).catch(() => {});
+    await page.emulateMediaType('print');
     await page.evaluate(async () => { if (document.fonts) await document.fonts.ready; window.InformeRender.ajustar(document.body); });
     return Buffer.from(await page.pdf({ width: '297mm', height: '210mm', printBackground: true, pageRanges: '1', margin: { top: 0, right: 0, bottom: 0, left: 0 } }));
   } finally { await page.close(); }

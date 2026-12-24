@@ -4,6 +4,7 @@ Todos los cambios de la plataforma, del más reciente al más antiguo. El detall
 
 ## 24/12/2026
 
+- **Cantera · informe en dos partes: campo y gimnasio.** Se quitan los tests físicos y se añaden dos apartados de Cubofit: «Comportamiento y actitud en Cubofit» (5 preguntas) y «Aspectos condicionales en Cubofit» (6 preguntas). Cada apartado tiene su bloque (En el campo, Salud y hábitos, En el gimnasio · Cubofit, Valoración final), que se ve en el formulario y en el PDF; los anillos de la valoración global incluyen Cubofit. 33 preguntas con desplegable. Corregido: si el informe no cabía en una página, la última tarjeta se cortaba en el PDF.
 - **Cantera · «Recomendaciones generales»** en lugar de «Recomendación para casa»: ahora es texto libre para que el entrenador escriba cualquier comentario (sigue destacado en negro en el informe). Quedan 22 preguntas con desplegable.
 - **Cantera · nueva gráfica de la valoración global:** anillos de progreso concéntricos (uno por apartado, el más alto en dorado) en lugar del radar.
 - **Cantera · nuevo diseño del informe**, inspirado en el modelo del club sin copiarlo: una página apaisada con cabecera negra y dorada y los apartados en tarjetas a tres columnas (barras para las valoraciones, fichas para los tests, radar en la valoración global y recomendación para casa destacada). La vista previa y el PDF que recibe la familia salen del mismo diseño (`informe-render.js`, PDF con Chrome). Corregido: si la administradora guardaba la plantilla mientras un entrenador rellenaba un informe, se perdía lo no guardado.

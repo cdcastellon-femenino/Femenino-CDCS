@@ -60,7 +60,7 @@
     '.icn .cab .per{text-align:right;border-left:2px solid ' + ORO + ';padding-left:22px}' +
     '.icn .cab .per span{display:block;font-size:10px;letter-spacing:.14em;color:' + ORO + '}.icn .cab .per b{display:block;font-family:Comfortaa,Arial,sans-serif;font-size:21px;font-weight:700;line-height:1.1;margin-top:3px}' +
     '.icn .cue{display:flex;gap:16px;padding:16px 26px 12px}.icn .col{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}' +
-    '.icn .tj{border:1px solid #e2e2e2;border-top:3px solid ' + ORO + ';padding:9px 12px 10px;break-inside:avoid}' +
+    '.icn .tj{border:1px solid #e2e2e2;border-top:3px solid ' + ORO + ';padding:9px 12px 10px}' +
     '.icn .tj h2{font-family:Comfortaa,Arial,sans-serif;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:0 0 7px}' +
     '.icn .op{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px dotted #ddd}.icn .op:last-child{border-bottom:0}.icn .op span{color:' + GRIS + '}.icn .op b{font-weight:600;text-align:right}' +
     '.icn .tests{display:grid;grid-template-columns:1fr 1fr;gap:7px}.icn .ts{background:#f6f6f6;padding:6px 8px}.icn .ts span{display:block;color:' + GRIS + ';font-size:10px}' +
@@ -70,6 +70,7 @@
     '.icn .dest{background:#000;color:#fff;border-top-color:' + ORO + '}.icn .dest h2{color:' + ORO + '}.icn .dest .op span{color:#bbb}.icn .dest .op{border-color:#333}' +
     '.icn .bf{display:grid;grid-template-columns:44% 1fr 92px;gap:8px;align-items:center;padding:2.5px 0}.icn .bf span{line-height:1.15}.icn .bt{height:11px;background:#efefef;border-radius:2px;overflow:hidden}.icn .bt div{height:100%;border-radius:2px}.icn .bf em{font-style:normal;color:' + GRIS + ';font-size:9.5px}' +
     '.icn .dest .tx.sol{border-left:0;padding:0;font-size:12.5px;line-height:1.45}' +
+    '.icn .gr{display:inline-block;font-size:8.5px;letter-spacing:.12em;font-weight:700;color:' + ORO + ';margin-bottom:2px}.icn .gym{border-top-color:#000;background:#fcfaf3}.icn .gym .gr{background:#000;color:' + ORO + ';padding:1px 6px}.icn .dest .gr{color:#bbb}' +
     '.icn .big{font-size:15px;font-weight:600;line-height:1.3}' +
     '.icn .pie{display:flex;justify-content:space-between;padding:0 26px 12px;color:' + GRIS + ';font-size:9.5px}';
 
@@ -97,9 +98,10 @@
     });
     volcar(); volcarT();
     if (!partes.length) return null;
-    var alto = 40 + partes.reduce(function (t, p) { var h = /<svg[^>]*height="(\d+)/.exec(p); return t + (h ? +h[1] + 6 : /class="br"/.test(p) ? (p.match(/class="bf"/g) || []).length * 21 : /class="tests"/.test(p) ? Math.ceil((p.match(/class="ts"/g) || []).length / 2) * 58 : /class="tx"/.test(p) ? 22 + Math.ceil(p.length / 70) * 14 : /class="big"/.test(p) ? 40 : 22); }, 0);
+    var alto = (s.grupo ? 54 : 40) + partes.reduce(function (t, p) { var h = /<svg[^>]*height="(\d+)/.exec(p); return t + (h ? +h[1] + 6 : /class="br"/.test(p) ? (p.match(/class="bf"/g) || []).length * 21 : /class="tests"/.test(p) ? Math.ceil((p.match(/class="ts"/g) || []).length / 2) * 58 : /class="tx"/.test(p) ? 22 + Math.ceil(p.length / 70) * 14 : /class="big"/.test(p) ? 40 : 22); }, 0);
     var destacada = s.f.length === 1 && (s.f[0].t === 'opciones' || s.f[0].t === 'parrafo');
-    return { html: '<div class="tj' + (destacada ? ' dest' : '') + '"><h2>' + esc(s.t) + '</h2>' + partes.join('') + '</div>', alto: alto };
+    var gym = /cubofit|gimnas/i.test(s.grupo || '');
+    return { html: '<div class="tj' + (destacada ? ' dest' : '') + (gym ? ' gym' : '') + '">' + (s.grupo ? '<small class="gr">' + esc(String(s.grupo).toUpperCase()) + '</small>' : '') + '<h2>' + esc(s.t) + '</h2>' + partes.join('') + '</div>', alto: alto };
   }
 
   function grafica(pl, f, val, cat) {
@@ -134,7 +136,7 @@
   }
 
   // Reduce el informe si no cabe en una página (794 px de alto)
-  function ajustar(el) { var i = el && el.querySelector ? (el.classList && el.classList.contains('icn') ? el : el.querySelector('.icn')) : null; if (!i) return 1; i.style.transform = ''; i.style.width = '1123px'; var h = i.scrollHeight; if (h <= 794) return 1; var k = 794 / h; i.style.width = (1123 / k) + 'px'; i.style.transform = 'scale(' + k + ')'; i.style.height = (794 / k) + 'px'; return k; }
+  function ajustar(el) { var i = el && el.querySelector ? (el.classList && el.classList.contains('icn') ? el : el.querySelector('.icn')) : null; if (!i) return 1; i.style.zoom = ''; i.style.width = '1123px'; var h = i.scrollHeight; if (h <= 786) return 1; var k = 1; for (var t = 0; t < 6 && h > 786; t++) { k = k * 786 / h; i.style.zoom = k; i.style.width = (1123 / k) + 'px'; h = i.getBoundingClientRect().height; } return k; }
 
   var api = { render: render, ajustar: ajustar, CSS: CSS };
   root.InformeRender = api;
