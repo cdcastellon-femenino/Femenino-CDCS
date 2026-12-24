@@ -50,8 +50,7 @@ En GitHub solo está el **código**. **Los datos de las jugadoras no están en G
 | `firebase-adapter.js` | Capa que conecta la web con Firebase (ver apartado 4) |
 | `cantera.html` | Cantera: informes condicionales de los ocho equipos (apartado 4 ter) |
 | `cantera-plantilla.js` | Plantilla recomendada del informe |
-| `informe-render.js` | Dibujo del informe (vista previa y PDF) |
-| `sync/enviar-informes.mjs`, `sync/informe-pdf.mjs` | Envío automático de los informes por correo y generación del PDF con Chrome |
+| `sync/enviar-informes.mjs`, `sync/informe-pdf.mjs` | Envío automático de los informes por correo y generación del PDF |
 | `.github/workflows/enviar-informes.yml` | Tarea programada que envía los informes cada 10 minutos |
 | `firestore.rules` | Copia de referencia de las reglas de seguridad de Firestore. **Las reglas que se aplican son las publicadas en la consola de Firebase**; este archivo hay que mantenerlo igual a mano |
 | `README.md` | Descripción general del proyecto |
@@ -197,23 +196,27 @@ Apartado independiente del Femenino A y del Femenino B (que no cambian). Los ent
 - En **Control de acceso** hay interruptores para cerrar toda la cantera (`cerradoCantera`) o cada equipo (`cerrado_juvenila`, `cerrado_cadetea`…).
 
 ### Qué ve cada entrenador
-1. **Informes**: elige periodo (primer, segundo o tercer trimestre) y temporada, y ve la lista de sus jugadoras con el estado del informe (Sin empezar, Borrador, Enviándose, Enviado, Error). El informe es **el mismo para todas las categorías** y está pensado para rellenarse en **menos de 5 minutos por jugadora**:
-   - **Entrenador/a** (se recuerda para las siguientes jugadoras).
-   - **Capacidades** (duelos, interceptar, pase, 1x1, conducción, control, finalización), **aspecto condicional** (resistencia, velocidad, fuerza, flexibilidad, equilibrio, coordinación, aprendizaje motor) y **actitudinales** (honorabilidad, con impulso, humildad, trabajo duro, colaboración): un toque del 1 al 5 por aspecto.
-   - **Zonas de actuación preferenciales**: se tocan las zonas del campo (4 franjas × 3 carriles; portería propia a la izquierda).
-   - **Estructuras e intenciones** (recuperación, disposición propia, disposición ajena, emotivo-volitiva, expresivo-creativa, mental): un desplegable con 5 frases de menos a más. Se puede escribir otra frase; el número elegido va al gráfico de radar.
-   - **Observaciones** (opcional, máximo 300 caracteres).
-   - Contador «X de 25 completados», guardado automático, **vista previa** e **imprimir o guardar en PDF**.
-   - **Enviar a la familia**: muestra los correos de destino y avisa si falta algo por valorar. Se puede cancelar mientras está «Enviándose». Si se modifica un informe ya enviado, se puede volver a enviar.
+1. **Informes**: elige periodo (primer, segundo o tercer trimestre) y temporada, y ve la lista de sus jugadoras con el estado del informe (Sin empezar, Borrador, Enviándose, Enviado, Error). El informe es **el mismo para todas las categorías**, con **una pregunta y un desplegable** por aspecto, para rellenarlo en **menos de 5 minutos por jugadora** (27 preguntas):
+   - Datos de la jugadora (salen solos de la ficha).
+   - Asistencia y compromiso (asistencia, puntualidad, actitud).
+   - Tests físicos, opcionales (velocidad 20 m, agilidad 5-0-5, salto horizontal, flexibilidad), con el resultado anterior y la variación.
+   - Capacidades condicionales (resistencia, velocidad, agilidad, fuerza, potencia y salto, flexibilidad, coordinación, equilibrio).
+   - Calidad del movimiento (carrera, saltos y aterrizajes, frenado).
+   - Salud y prevención (estado, lesiones del periodo, trabajo preventivo).
+   - Hábitos (descanso, alimentación) y actitud (esfuerzo, concentración, compañerismo).
+   - Valoración global (nota, evolución, punto fuerte, lo que más debe mejorar, recomendación para casa).
+   - Comentario para la familia (opcional) y entrenador/a (se recuerda para las siguientes jugadoras).
+   - Contador «X de 27 preguntas», guardado automático, **vista previa del PDF** e impresión.
+   - **Enviar a la familia**: muestra los correos de destino y avisa si falta alguna pregunta. Se puede cancelar mientras está «Enviándose». Si se modifica un informe ya enviado, se puede volver a enviar.
 2. **Jugadoras**: alta, edición y baja de las jugadoras de su equipo (nombre, apellidos, fecha de nacimiento, dorsal, posición, pierna, tutor 1 y 2 con su correo, observaciones internas). Importación desde Excel o CSV con el modelo descargable.
 
 ### Diseño del informe (PDF)
-Una sola página A4 apaisada con fondo negro y detalles dorados, como el modelo del club: cabecera con el escudo, nombre, «INFORME SEGUNDO TRIMESTRE», equipo y categoría, temporada y entrenador; **Competencias** (gráficos de barras de capacidades y aspecto condicional), **zonas de actuación** sobre el campo, **actitudinales**, las seis **estructuras e intenciones** con su frase y el **gráfico de radar** (RM, PM propio, PM ajeno, EMO, EXC, MEN). El valor más alto de cada gráfico sale en dorado. El dibujo está en `informe-render.js` y lo usan tanto la vista previa de la web como el envío automático, así que la familia recibe exactamente lo que se ve en la vista previa.
+Página A4 vertical en blanco con el escudo y los apartados en franjas negras. Las valoraciones de 1 a 5 salen con cinco cuadros y su texto (Muy por mejorar, Por mejorar, Adecuado, Bueno, Excelente). Solo aparecen las preguntas respondidas. Ocupa una o dos páginas.
 
 ### Plantilla del informe (solo administradora)
 - Punto de partida: `cantera-plantilla.js`. Lo que manda es lo guardado en Firestore (`cantera_plantilla/main`).
-- Desde la web se pueden cambiar los periodos, los aspectos de cada gráfico (uno por línea), las estructuras (nombre, eje del radar y sus 5 frases), añadir o quitar estructuras, y el asunto y el texto del correo. Tiene vista previa con datos de ejemplo.
-- Al enviar, el informe guarda una copia de la plantilla y de la ficha: el PDF siempre sale igual aunque después se cambie la plantilla.
+- Desde la web se pueden añadir, quitar, reordenar y renombrar apartados y preguntas; cambiar el tipo (desplegable de 1 a 5, nota de 0 a 10, lista de opciones, test físico, texto…), las opciones de cada desplegable, la ayuda y en qué categorías sale cada pregunta (por defecto, en todas). También los periodos, los textos de la escala y el asunto y el texto del correo.
+- Al enviar, el informe guarda una copia de la plantilla, de la ficha y de los resultados anteriores: el PDF siempre sale igual aunque después se cambie la plantilla.
 
 ### Colecciones de Firestore
 | Colección | Contenido | Quién accede |
@@ -225,7 +228,7 @@ Una sola página A4 apaisada con fondo negro y detalles dorados, como el modelo 
 A diferencia del Femenino A y B, estos documentos se guardan con sus campos a la vista (no dentro de `j`), para que las reglas de seguridad puedan comprobar el equipo.
 
 ### Envío automático de los correos (GitHub Actions)
-- Tarea `.github/workflows/enviar-informes.yml`, cada 10 minutos de 7:00 a 23:50 (hora de Madrid en invierno). Programas: `sync/enviar-informes.mjs` y `sync/informe-pdf.mjs` (genera el PDF con Google Chrome, que ya viene instalado en GitHub Actions, a partir de `informe-render.js`).
+- Tarea `.github/workflows/enviar-informes.yml`, cada 10 minutos de 7:00 a 23:50 (hora de Madrid en invierno). Programas: `sync/enviar-informes.mjs` y `sync/informe-pdf.mjs`.
 - Busca los informes con `estado = pendiente` y comprueba que la jugadora es del mismo equipo. Toma los correos de la familia **de la ficha** (el entrenador no puede escribir otro destino), genera el PDF con el escudo y lo envía desde la cuenta de Gmail del club. Después marca el informe como `enviado` (con destinatarios y fecha) o como `error` (con el motivo, que se ve en la web).
 - Secretos de GitHub necesarios: `FIREBASE_SA` (ya existe), `GMAIL_USER` (dirección de la cuenta) y `GMAIL_APP_PASSWORD` (contraseña de aplicación de Google, no la contraseña normal). Mientras falten, los informes se quedan en cola sin dar error.
 - Límite de Gmail: unos 500 correos al día, de sobra para la cantera.

@@ -2,6 +2,10 @@
 
 Todos los cambios de la plataforma, del más reciente al más antiguo. El detalle técnico está en [DOCUMENTACION.md](DOCUMENTACION.md).
 
+## 24/12/2026
+
+- **Cantera · informe corto con desplegables.** Se descarta el formato de una página en negro y dorado y se vuelve al diseño de apartados en página blanca, pero en versión corta: 27 preguntas, cada una con su desplegable (valoración de 1 a 5, nota, listas de opciones), más 4 tests físicos opcionales y un comentario opcional. El mismo informe para todas las categorías y para rellenar en menos de 5 minutos por jugadora. Contador de preguntas respondidas y aviso antes de enviar si falta alguna.
+
 ## 23/12/2026
 
 - **Cantera · nuevo formato del informe**, igual que el modelo del club: una página apaisada en negro y dorado con competencias (capacidades y aspecto condicional), zonas de actuación en el campo, actitudinales, las seis estructuras e intenciones con su frase y gráfico de radar. El mismo informe para todas las categorías y rápido de rellenar (25 respuestas: botones del 1 al 5, desplegables de frases, zonas del campo y observaciones opcionales; menos de 5 minutos por jugadora). La vista previa y el PDF que recibe la familia salen del mismo dibujo (`informe-render.js`). Sustituye al formato largo anterior.

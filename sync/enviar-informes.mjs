@@ -9,7 +9,7 @@ import admin from 'firebase-admin';
 import nodemailer from 'nodemailer';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { generarPDF, cerrar } from './informe-pdf.mjs';
+import { generarPDF } from './informe-pdf.mjs';
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const ESCUDO = path.join(DIR, '..', 'escudo.png');
@@ -49,13 +49,13 @@ for (const d of pend.docs) {
     const pdf = await generarPDF(inf, ESCUDO);
     const pl = inf.plantilla, ficha = inf.ficha || {};
     const m = { jugadora: ficha.nombre || inf.jugadora || '', nombre: j.nombre || '', equipo: ficha.equipo || '', periodo: inf.periodoNombre || '', temporada: inf.temporada || '' };
-    const asunto = relleno(pl.correo && pl.correo.asunto || 'Informe {periodo} de {jugadora}', m);
-    const cuerpo = relleno(pl.correo && pl.correo.cuerpo || 'Os adjuntamos el informe del {periodo} de {jugadora}.', m);
+    const asunto = relleno(pl.correo && pl.correo.asunto || 'Informe condicional de {jugadora}', m);
+    const cuerpo = relleno(pl.correo && pl.correo.cuerpo || 'Os adjuntamos el informe condicional de {jugadora}.', m);
     const info = await tr.sendMail({
       from: { name: 'CD Castellón Femenino · Preparación Física', address: USER },
       to: para, subject: asunto, text: cuerpo,
       html: '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#111">' + cuerpo.split('\n').map(l => l.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))).join('<br>') + '</div>',
-      attachments: [{ filename: archivo(`Informe ${m.periodo} - ${m.jugadora} - ${m.temporada.replace('/', '-')}`) + '.pdf', content: pdf, contentType: 'application/pdf' }]
+      attachments: [{ filename: archivo(`Informe condicional - ${m.jugadora} - ${m.periodo} ${m.temporada.replace('/', '-')}`) + '.pdf', content: pdf, contentType: 'application/pdf' }]
     });
     await marca('enviado', { para, enviadoEn: admin.firestore.FieldValue.serverTimestamp(), id: info.messageId || '' });
     console.log(`Enviado: ${inf.equipo} · ${m.jugadora} · ${m.periodo} → ${para.length} destinatario(s)`);
@@ -64,5 +64,4 @@ for (const d of pend.docs) {
     try { await marca('error', { error: String(e.message || e).slice(0, 300), fecha: admin.firestore.FieldValue.serverTimestamp() }); } catch (x) {}
   }
 }
-await cerrar();
 process.exit(fallos ? 1 : 0);
