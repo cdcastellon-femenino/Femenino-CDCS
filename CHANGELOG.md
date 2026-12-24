@@ -4,6 +4,7 @@ Todos los cambios de la plataforma, del más reciente al más antiguo. El detall
 
 ## 24/12/2026
 
+- **Nueva pantalla de entrada** con tres botones: Femenino A, Femenino B y Cantera. En A y B solo se pide la contraseña; en Cantera se elige el equipo en un desplegable y se pone su contraseña, así cada entrenador entra solo en su equipo sin tener que recordar un nombre de usuario. La entrada con Google queda como enlace de administración. La cantera ya no tiene pantalla de acceso propia: usa esta.
 - **Cantera:** se quita el apartado «Salud y prevención». 39 preguntas.
 - **Cantera · nuevo apartado «Aspectos técnicos»** (bloque En el campo): control, pase, conducción, 1x1, finalización y uso de la pierna no dominante. También entra en los anillos de la valoración global. 42 preguntas.
 - **Cantera · Cubofit:** «Estabilidad y zona media (core)» se cambia por «Recogida y cuidado del material en Cubofit».

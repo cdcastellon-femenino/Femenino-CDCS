@@ -43,6 +43,8 @@
     '#fbImp{margin-top:14px;text-align:left}#fbImp progress{width:100%}#fbGate[hidden],#fbBar[hidden]{display:none!important}.fbEqFijo .eqsw{display:none!important}' +
     '#fbForm{display:grid;gap:10px;text-align:left;margin:0 auto 14px;max-width:320px}#fbForm label{font-size:14px;font-weight:600;color:#333}' +
     '#fbForm input{font:16px system-ui,sans-serif;padding:11px 12px;border:1px solid #999;border-radius:4px;width:100%;box-sizing:border-box}' +
+    '.fbZonas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 auto 16px;max-width:420px}#fbGate .fbZonas button{background:#fff;color:#111;padding:14px 6px}#fbGate .fbZonas button[aria-pressed=true]{background:#111;color:#fff}' +
+    '#fbForm select{font:16px system-ui,sans-serif;padding:11px 12px;border:1px solid #999;border-radius:4px;width:100%;background:#fff;color:#111}' +
     '#fbForm button{width:100%}#fbGate .sep{color:#777;font-size:13px;margin:6px 0 10px}#fbGate .lnk{background:none;border:0;color:#111;text-decoration:underline;font-weight:500;padding:6px;min-height:0;cursor:pointer}';
   document.head.appendChild(css);
 
@@ -198,22 +200,39 @@
     if (/requires-recent-login/.test(c)) return 'Por seguridad, cierra sesión, vuelve a entrar y cambia la contraseña enseguida.';
     return (e && (e.message || c)) || String(e);
   }
+  // Pantalla de entrada: Femenino A, Femenino B o Cantera (y, en la cantera, el equipo)
   function pantallaLogin(auth) {
-    msg('Plataforma interna del cuerpo técnico.');
+    msg('Plataforma interna del cuerpo técnico. Elige dónde quieres entrar.');
     var b = gate.querySelector('#fbBtns'); b.innerHTML = '';
-    var f = el('<form id="fbForm" autocomplete="on"><label for="fbU">Usuario</label><input id="fbU" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>' +
-      '<label for="fbP">Contraseña</label><input id="fbP" name="password" type="password" autocomplete="current-password" required>' +
+    var z = el('<div class="fbZonas" role="group" aria-label="Zona"><button type="button" data-z="femeninoa">Femenino A</button><button type="button" data-z="femeninob">Femenino B</button><button type="button" data-z="cantera">Cantera</button></div>');
+    var f = el('<form id="fbForm" autocomplete="on" hidden>' +
+      '<input id="fbU" name="username" autocomplete="username" style="display:none">' +
+      '<div id="fbEqW" hidden style="display:grid;gap:10px"><label for="fbEq">Equipo</label><select id="fbEq">' +
+      Object.keys(CANTERA).map(function (k) { return '<option value="' + k + '">' + CANTERA[k] + '</option>'; }).join('') + '</select></div>' +
+      '<label for="fbP" id="fbPl">Contraseña</label><input id="fbP" name="password" type="password" autocomplete="current-password" required>' +
       '<button type="submit">Entrar</button><p class="err" id="fbE" role="alert" style="margin:0"></p></form>');
+    var u = f.querySelector('#fbU'), eqw = f.querySelector('#fbEqW'), eq = f.querySelector('#fbEq'), pl = f.querySelector('#fbPl');
+    function elegir(zona, foco) {
+      z.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.z === zona)); });
+      f.hidden = false; eqw.hidden = zona !== 'cantera';
+      u.value = zona === 'cantera' ? eq.value : zona;
+      pl.textContent = 'Contraseña de ' + (zona === 'cantera' ? CANTERA[eq.value] : zona === 'femeninoa' ? 'Femenino A' : 'Femenino B');
+      try { localStorage.setItem('fb_zona', zona); } catch (x) {}
+      if (foco) setTimeout(function () { try { (zona === 'cantera' ? eq : f.fbP).focus(); } catch (x) {} }, 30);
+    }
+    z.querySelectorAll('button').forEach(function (x) { x.onclick = function () { elegir(x.dataset.z, true); }; });
+    eq.onchange = function () { try { localStorage.setItem('fb_eq', eq.value); } catch (x) {} elegir('cantera'); f.fbP.focus(); };
     f.onsubmit = function (ev) {
-      ev.preventDefault(); var e = f.querySelector('#fbE'), k = f.querySelector('button'); e.textContent = ''; k.disabled = true; k.textContent = 'Entrando…';
-      M.auth.signInWithEmailAndPassword(auth, aCorreo(f.fbU.value), f.fbP.value).catch(function (x) { e.textContent = errTxt(x); k.disabled = false; k.textContent = 'Entrar'; });
+      ev.preventDefault(); var e = f.querySelector('#fbE'), k = f.querySelector('button[type=submit]'); e.textContent = ''; k.disabled = true; k.textContent = 'Entrando…';
+      M.auth.signInWithEmailAndPassword(auth, aCorreo(u.value), f.fbP.value).catch(function (x) { e.textContent = /incorrectos/.test(errTxt(x)) ? 'Contraseña incorrecta.' : errTxt(x); k.disabled = false; k.textContent = 'Entrar'; });
     };
-    b.appendChild(f);
-    var sep = el('<p class="sep">o bien</p>'); b.appendChild(sep);
-    var g = document.createElement('button'); g.className = 'sec'; g.textContent = 'Entrar con Google';
+    b.appendChild(z); b.appendChild(f);
+    var g = document.createElement('button'); g.className = 'lnk'; g.textContent = 'Administración: entrar con Google';
     g.onclick = function () { conVentana(function () { return M.auth.signInWithPopup(auth, provider()); }).then(guardaCred).catch(alertMsg); };
     b.appendChild(g);
-    setTimeout(function () { try { f.fbU.focus(); } catch (x) {} }, 50);
+    var zg = null, eg = null; try { zg = localStorage.getItem('fb_zona'); eg = localStorage.getItem('fb_eq'); } catch (x) {}
+    if (eg && CANTERA[eg]) eq.value = eg;
+    if (zg === 'femeninoa' || zg === 'femeninob' || zg === 'cantera') elegir(zg, true);
   }
   function cambiarPass() {
     gate.hidden = false; msg('Cambiar la contraseña de ' + nombreUsu(ctx.user.email)); var imp = gate.querySelector('#fbImp'); imp.innerHTML = '';

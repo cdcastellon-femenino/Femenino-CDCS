@@ -323,7 +323,12 @@ Para dar acceso a otra persona: Firebase → Firestore → pestaña **Reglas** �
 La seguridad está en el **servidor de Google**: aunque alguien tenga el enlace de la web o vea el código en GitHub, sin una cuenta autorizada no puede leer ni un dato.
 
 ### 6.1 bis Acceso con usuario y contraseña
-Además de «Entrar con Google», la pantalla de acceso tiene **Usuario** y **Contraseña** (Firebase Authentication, proveedor «Correo electrónico/contraseña»).
+La pantalla de acceso (Firebase Authentication, proveedor «Correo electrónico/contraseña») tiene tres botones: **Femenino A**, **Femenino B** y **Cantera**.
+- Femenino A o B: solo se pide la contraseña de ese equipo (la web usa por dentro el usuario `femeninoa` o `femeninob`).
+- Cantera: se elige el **equipo** en un desplegable (Juvenil A, Cadete A, Cadete B, Infantil A, Infantil B, Alevín A, Alevín B, Benjamín) y se pone la contraseña de ese equipo. Cada entrenador solo entra en su equipo.
+- La web recuerda en ese navegador la última zona y el último equipo elegidos.
+- Debajo, el enlace **«Administración: entrar con Google»** es para la administradora.
+- Si alguien abre `cantera.html` sin haber entrado, vuelve a esta pantalla; al cerrar sesión en la cantera también.
 
 - Las cuentas **solo las crea la administradora** en Firebase → Authentication → Usuarios → Agregar usuario. El registro libre está desactivado.
 - Un usuario sin «@» (por ejemplo `fisio`) se guarda en Firebase como `fisio@femeninocdcs-4e603.firebaseapp.com`. En la web basta con escribir `fisio`.

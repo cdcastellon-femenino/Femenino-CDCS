@@ -134,10 +134,10 @@ function pantallaLogin(){gate.hidden=false;gMsg('Informes condicionales de la ca
   try{await A.signInWithEmailAndPassword(auth,aCorreo($('#lu').value),$('#lp').value)}catch(x){$('#le').textContent=/invalid|wrong|not-found/.test(x.code||'')?'Usuario o contraseña incorrectos.':/too-many/.test(x.code||'')?'Demasiados intentos. Espera unos minutos.':(x.message||x.code);b.disabled=false;b.textContent='Entrar'}};
  $('#lg').onclick=()=>{const p=new A.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});A.signInWithPopup(auth,p).catch(x=>{if(!/popup-closed|cancelled/.test(x.code||''))alert(x.message||x.code)})};
  setTimeout(()=>{try{$('#lu').focus()}catch{}},50)}
-async function salir(){await A.signOut(auth);location.href='cantera.html'}
+async function salir(){await A.signOut(auth);location.href='index.html'}
 A.onAuthStateChanged(auth,async user=>{
  S.unsub.forEach(f=>f());S.unsub=[];
- if(!user){S.user=null;pantallaLogin();return}
+ if(!user){S.user=null;location.replace('index.html');return}
  S.user=user;gMsg('Conectando…');$('#gBody').innerHTML='';
  const c=cuentaDe(user);
  if(esPass(user)){
