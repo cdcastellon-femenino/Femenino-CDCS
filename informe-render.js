@@ -69,6 +69,7 @@
     '.icn .tx{border-left:3px solid ' + ORO + ';padding:2px 0 2px 9px;margin:4px 0;white-space:pre-wrap}.icn .tx span{display:block;color:' + GRIS + ';font-size:10px}' +
     '.icn .dest{background:#000;color:#fff;border-top-color:' + ORO + '}.icn .dest h2{color:' + ORO + '}.icn .dest .op span{color:#bbb}.icn .dest .op{border-color:#333}' +
     '.icn .bf{display:grid;grid-template-columns:44% 1fr 92px;gap:8px;align-items:center;padding:2.5px 0}.icn .bf span{line-height:1.15}.icn .bt{height:11px;background:#efefef;border-radius:2px;overflow:hidden}.icn .bt div{height:100%;border-radius:2px}.icn .bf em{font-style:normal;color:' + GRIS + ';font-size:9.5px}' +
+    '.icn .dest .tx.sol{border-left:0;padding:0;font-size:12.5px;line-height:1.45}' +
     '.icn .big{font-size:15px;font-weight:600;line-height:1.3}' +
     '.icn .pie{display:flex;justify-content:space-between;padding:0 26px 12px;color:' + GRIS + ';font-size:9.5px}';
 
@@ -86,7 +87,7 @@
       else if (f.t === 'grafica') { var it = grafica(pl, f, val, d.cat); if (it.length >= 3) partes.push(anillos(it.map(function (i) { return i[0]; }), it.map(function (i) { return i[1]; }), d.ancho - 26, 250)); }
       else if (f.t === 'auto') { if (d.ficha[f.src]) partes.push('<div class="op"><span>' + esc(f.l) + '</span><b>' + esc(d.ficha[f.src]) + '</b></div>'); }
       else if (!lleno(v)) { if (f.t === 'sino' && val[f.id + '__d']) partes.push('<div class="op"><span>' + esc(f.l) + '</span><b>' + esc(val[f.id + '__d']) + '</b></div>'); }
-      else if (f.t === 'parrafo') partes.push('<div class="tx"><span>' + esc(f.l) + '</span>' + esc(v) + '</div>');
+      else if (f.t === 'parrafo') partes.push(s.f.length === 1 ? '<div class="tx sol">' + esc(v) + '</div>' : '<div class="tx"><span>' + esc(f.l) + '</span>' + esc(v) + '</div>');
       else if (f.t === 'nota10') partes.push('<div class="op"><span>' + esc(f.l) + '</span><b style="font-size:16px">' + esc(n2(v)) + ' / 10</b></div>');
       else if (f.t === 'sino') partes.push('<div class="op"><span>' + esc(f.l) + '</span><b>' + (v === 'si' ? 'Sí' : 'No') + (val[f.id + '__d'] ? ' · ' + esc(val[f.id + '__d']) : '') + '</b></div>');
       else if (f.t === 'fecha') partes.push('<div class="op"><span>' + esc(f.l) + '</span><b>' + esc(fmtF(v)) + '</b></div>');
@@ -97,7 +98,7 @@
     volcar(); volcarT();
     if (!partes.length) return null;
     var alto = 40 + partes.reduce(function (t, p) { var h = /<svg[^>]*height="(\d+)/.exec(p); return t + (h ? +h[1] + 6 : /class="br"/.test(p) ? (p.match(/class="bf"/g) || []).length * 21 : /class="tests"/.test(p) ? Math.ceil((p.match(/class="ts"/g) || []).length / 2) * 58 : /class="tx"/.test(p) ? 22 + Math.ceil(p.length / 70) * 14 : /class="big"/.test(p) ? 40 : 22); }, 0);
-    var destacada = s.f.length === 1 && s.f[0].t === 'opciones';
+    var destacada = s.f.length === 1 && (s.f[0].t === 'opciones' || s.f[0].t === 'parrafo');
     return { html: '<div class="tj' + (destacada ? ' dest' : '') + '"><h2>' + esc(s.t) + '</h2>' + partes.join('') + '</div>', alto: alto };
   }
 

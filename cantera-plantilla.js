@@ -23,7 +23,7 @@ window.CANTERA_PLANTILLA = (function () {
     periodos: ['Primer trimestre', 'Segundo trimestre', 'Tercer trimestre'],
     correo: {
       asunto: 'Informe condicional de {jugadora} · {periodo} · CD Castellón Femenino',
-      cuerpo: 'Hola, familia de {nombre}:\n\nOs adjuntamos el informe condicional de {jugadora} ({equipo}) del {periodo} de la temporada {temporada}.\n\nEn él encontraréis la valoración de su condición física, su salud y hábitos, su actitud, una gráfica con su perfil y una recomendación para seguir mejorando.\n\nPara cualquier duda, podéis hablar con su entrenador o entrenadora.\n\nUn saludo,\nÁrea de Preparación Física · CD Castellón Femenino'
+      cuerpo: 'Hola, familia de {nombre}:\n\nOs adjuntamos el informe condicional de {jugadora} ({equipo}) del {periodo} de la temporada {temporada}.\n\nEn él encontraréis la valoración de su condición física, su salud y hábitos, su actitud, una gráfica con su perfil y unas recomendaciones para seguir mejorando.\n\nPara cualquier duda, podéis hablar con su entrenador o entrenadora.\n\nUn saludo,\nÁrea de Preparación Física · CD Castellón Femenino'
     },
     secciones: [
       { id: 'ficha', t: 'Datos de la jugadora', d: 'Se rellenan solos con la ficha.', f: [
@@ -77,8 +77,8 @@ window.CANTERA_PLANTILLA = (function () {
         f('g_graf', 'Perfil de la jugadora', 'grafica'),
         f('g_com', 'Comentario de la valoración global', 'parrafo', { a: 'Opcional: puntos fuertes, aspectos a mejorar y evolución.' })
       ] },
-      { id: 'casa', t: 'Recomendación para casa', f: [
-        f('g_casa', 'Recomendación para casa', 'opciones', { o: ['Seguir con su rutina actual', 'Fuerza y zona media (core), 2 días por semana', 'Flexibilidad y movilidad, 10 minutos al día', 'Coordinación y equilibrio, 2 días por semana', 'Actividad física aeróbica complementaria (correr, bici, natación)', 'Mejorar el descanso y la alimentación', 'Seguir los ejercicios de readaptación pautados'] })
+      { id: 'casa', t: 'Recomendaciones generales', f: [
+        f('g_casa', 'Recomendaciones generales', 'parrafo', { a: 'Cualquier recomendación o comentario para la jugadora y su familia.' })
       ] }
     ]
   };
