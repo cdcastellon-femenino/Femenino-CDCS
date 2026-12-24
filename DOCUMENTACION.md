@@ -206,7 +206,7 @@ Apartado independiente del Femenino A y del Femenino B (que no cambian). Los ent
      - Hábitos en el campo (material, hidratación, venir preparada, orden, calentamiento y vuelta a la calma).
      - Actitud (esfuerzo, concentración, compañerismo).
    - **Salud:** salud y prevención (estado, lesiones del periodo, trabajo preventivo).
-   - **En el gimnasio · Cubofit:** comportamiento y respeto de las normas, actitud y esfuerzo, técnica en los ejercicios, fuerza, estabilidad y zona media, movilidad.
+   - **En el gimnasio · Cubofit:** comportamiento y respeto de las normas, actitud y esfuerzo, técnica en los ejercicios, fuerza, recogida y cuidado del material, movilidad.
    - Valoración global **sin nota**: un gráfico de **anillos de progreso** que se dibuja solo con la media de cada apartado (juego, capacidades, movimiento, hábitos, actitud, prevención y Cubofit) (cada anillo es un apartado; la vuelta completa de tres cuartos equivale a 5; el más alto en dorado) (compromiso, capacidades, movimiento, prevención, hábitos y actitud) y un **comentario** opcional.
    - Recomendaciones generales (texto libre, opcional: cualquier comentario del entrenador).
    - Contador «X de 36 preguntas», guardado automático, **vista previa del PDF** e impresión.

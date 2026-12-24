@@ -81,7 +81,7 @@ window.CANTERA_PLANTILLA = (function () {
         e5('cf_esf', 'Actitud y esfuerzo en las sesiones'),
         e5('cf_tecnica', 'Técnica en los ejercicios'),
         e5('cf_fuerza', 'Fuerza'),
-        e5('cf_core', 'Estabilidad y zona media (core)'),
+        e5('cf_material', 'Recogida y cuidado del material en Cubofit'),
         e5('cf_movil', 'Movilidad')
       ] },
       { id: 'global', grupo: 'Valoración final', t: 'Valoración global', f: [
