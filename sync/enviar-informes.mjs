@@ -9,7 +9,7 @@ import admin from 'firebase-admin';
 import nodemailer from 'nodemailer';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { generarPDF } from './informe-pdf.mjs';
+import { generarPDF, cerrar } from './informe-pdf.mjs';
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const ESCUDO = path.join(DIR, '..', 'escudo.png');
@@ -64,4 +64,5 @@ for (const d of pend.docs) {
     try { await marca('error', { error: String(e.message || e).slice(0, 300), fecha: admin.firestore.FieldValue.serverTimestamp() }); } catch (x) {}
   }
 }
+await cerrar();
 process.exit(fallos ? 1 : 0);

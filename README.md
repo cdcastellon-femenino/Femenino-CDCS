@@ -12,6 +12,7 @@ Femenino-CDCS/
 ├── index.html           # Femenino A y B (HTML + CSS + JavaScript en un solo archivo)
 ├── cantera.html         # Cantera: informes condicionales de los equipos de la cantera
 ├── cantera-plantilla.js # Plantilla recomendada del informe de la cantera
+├── informe-render.js    # Diseño del informe (vista previa y PDF)
 ├── sync/                # Tareas automáticas (sincronización de Google Forms y envío de informes)
 ├── firebase-config.js   # Configuración pública del proyecto de Firebase
 ├── firebase-adapter.js  # Conexión de la web con Firebase (base de datos, archivos y Google Sheets)

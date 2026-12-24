@@ -50,7 +50,8 @@ En GitHub solo está el **código**. **Los datos de las jugadoras no están en G
 | `firebase-adapter.js` | Capa que conecta la web con Firebase (ver apartado 4) |
 | `cantera.html` | Cantera: informes condicionales de los ocho equipos (apartado 4 ter) |
 | `cantera-plantilla.js` | Plantilla recomendada del informe |
-| `sync/enviar-informes.mjs`, `sync/informe-pdf.mjs` | Envío automático de los informes por correo y generación del PDF |
+| `informe-render.js` | Diseño del informe (vista previa y PDF) |
+| `sync/enviar-informes.mjs`, `sync/informe-pdf.mjs` | Envío automático de los informes por correo y generación del PDF con Chrome |
 | `.github/workflows/enviar-informes.yml` | Tarea programada que envía los informes cada 10 minutos |
 | `firestore.rules` | Copia de referencia de las reglas de seguridad de Firestore. **Las reglas que se aplican son las publicadas en la consola de Firebase**; este archivo hay que mantenerlo igual a mano |
 | `README.md` | Descripción general del proyecto |
@@ -204,18 +205,18 @@ Apartado independiente del Femenino A y del Femenino B (que no cambian). Los ent
    - Calidad del movimiento (carrera, saltos y aterrizajes, frenado).
    - Salud y prevención (estado, lesiones del periodo, trabajo preventivo).
    - Hábitos (descanso, alimentación) y actitud (esfuerzo, concentración, compañerismo).
-   - Valoración global **sin nota**: una **gráfica de barras** que se dibuja sola con las valoraciones de las capacidades condicionales y de la calidad del movimiento (verde: bueno o excelente; negro: adecuado; rojo: por mejorar) y un **comentario** opcional.
+   - Valoración global **sin nota**: un **gráfico de radar** que se dibuja solo con la media de cada apartado (compromiso, capacidades, movimiento, prevención, hábitos y actitud) y un **comentario** opcional.
    - Recomendación para casa (desplegable).
    - Contador «X de 23 preguntas», guardado automático, **vista previa del PDF** e impresión.
    - **Enviar a la familia**: muestra los correos de destino y avisa si falta alguna pregunta. Se puede cancelar mientras está «Enviándose». Si se modifica un informe ya enviado, se puede volver a enviar.
 2. **Jugadoras**: alta, edición y baja de las jugadoras de su equipo (nombre, apellidos, fecha de nacimiento, dorsal, posición, pierna, tutor 1 y 2 con su correo, observaciones internas). Importación desde Excel o CSV con el modelo descargable.
 
 ### Diseño del informe (PDF)
-Página A4 vertical en blanco con el escudo y los apartados en franjas negras. Las valoraciones de 1 a 5 salen con cinco cuadros y su texto (Muy por mejorar, Por mejorar, Adecuado, Bueno, Excelente). Solo aparecen las preguntas respondidas. Ocupa una o dos páginas.
+Una sola página A4 apaisada, inspirada en el modelo del club pero propia: cabecera negra con línea dorada (escudo, nombre, equipo, edad, posición, entrenador, trimestre y temporada) y debajo los apartados en tarjetas repartidas en tres columnas. Las valoraciones de 1 a 5 salen como barras (la más alta en dorado), los tests como fichas con el resultado anterior y la flecha de mejora o empeora, la valoración global como radar y la recomendación para casa destacada en negro. Solo aparece lo que se ha respondido; si no cabe, se reduce para que siga en una página. El diseño está en `informe-render.js` y lo usan la vista previa de la web y el envío automático (que genera el PDF con Google Chrome, ya instalado en GitHub Actions), así que la familia recibe exactamente lo que se ve en la vista previa.
 
 ### Plantilla del informe (solo administradora)
 - Punto de partida: `cantera-plantilla.js`. Lo que manda es lo guardado en Firestore (`cantera_plantilla/main`).
-- Desde la web se pueden añadir, quitar, reordenar y renombrar apartados y preguntas; cambiar el tipo (desplegable de 1 a 5, lista de opciones, test físico, gráfica de las valoraciones, texto…), las opciones de cada desplegable, la ayuda y en qué categorías sale cada pregunta (por defecto, en todas). También los periodos, los textos de la escala y el asunto y el texto del correo.
+- Desde la web se pueden añadir, quitar, reordenar y renombrar apartados y preguntas; cambiar el tipo (desplegable de 1 a 5, lista de opciones, test físico, gráfica de radar, texto…), las opciones de cada desplegable, la ayuda y en qué categorías sale cada pregunta (por defecto, en todas). También los periodos, los textos de la escala y el asunto y el texto del correo.
 - Al enviar, el informe guarda una copia de la plantilla, de la ficha y de los resultados anteriores: el PDF siempre sale igual aunque después se cambie la plantilla.
 
 ### Colecciones de Firestore

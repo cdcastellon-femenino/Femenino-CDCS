@@ -6,7 +6,8 @@
  *
  * Tipos de campo:
  *   auto     dato de la ficha de la jugadora (fuente: nombre, fechaNac, edad, equipo, dorsal, posicion, pierna)
- *   grafica  gráfica de barras que se dibuja sola con las valoraciones de 1 a 5 de los apartados indicados (secs)
+ *   grafica  gráfica de radar que se dibuja sola con la media de las valoraciones de 1 a 5 de cada apartado
+ *            (secs: apartados que entran; vacío = todos). eje: nombre corto del apartado en el radar
  *   escala5  desplegable de 1 a 5 · nota10  desplegable de nota de 0 a 10 · opciones  desplegable con opciones
  *   test     resultado de un test físico (número), con unidad y sentido («mayor» o «menor» es mejor);
  *            muestra el resultado anterior de la jugadora y la variación
@@ -32,7 +33,7 @@ window.CANTERA_PLANTILLA = (function () {
         f('pos', 'Posición', 'auto', { src: 'posicion' }),
         f('fin_entr', 'Entrenador o entrenadora', 'texto')
       ] },
-      { id: 'asis', t: 'Asistencia y compromiso', f: [
+      { id: 'asis', t: 'Asistencia y compromiso', eje: 'Compromiso', f: [
         f('asis', 'Asistencia a los entrenamientos', 'opciones', { o: ['Más del 90 %', 'Entre el 75 y el 90 %', 'Entre el 50 y el 75 %', 'Menos del 50 %'] }),
         e5('puntual', 'Puntualidad'),
         e5('actitud_ent', 'Actitud en los entrenamientos')
@@ -43,7 +44,7 @@ window.CANTERA_PLANTILLA = (function () {
         f('t_sh', 'Salto horizontal a pies juntos', 'test', { u: 'cm', s: 'mayor' }),
         f('t_flex', 'Flexibilidad (sit and reach)', 'test', { u: 'cm', s: 'mayor' })
       ] },
-      { id: 'cap', t: 'Capacidades condicionales', f: [
+      { id: 'cap', t: 'Capacidades condicionales', eje: 'Capacidades', f: [
         e5('c_res', 'Resistencia', 'Aguantar el esfuerzo durante el entrenamiento y el partido.'),
         e5('c_vel', 'Velocidad', 'Arrancar y correr rápido.'),
         e5('c_agil', 'Agilidad y cambios de dirección'),
@@ -53,27 +54,27 @@ window.CANTERA_PLANTILLA = (function () {
         e5('c_coord', 'Coordinación'),
         e5('c_eq', 'Equilibrio')
       ] },
-      { id: 'mov', t: 'Calidad del movimiento', f: [
+      { id: 'mov', t: 'Calidad del movimiento', eje: 'Movimiento', f: [
         e5('m_carrera', 'Técnica de carrera'),
         e5('m_salto', 'Control del cuerpo al saltar y aterrizar', 'Que la rodilla no se vaya hacia dentro.'),
         e5('m_frenado', 'Frenado y desaceleración')
       ] },
-      { id: 'salud', t: 'Salud y prevención', f: [
+      { id: 'salud', t: 'Salud y prevención', eje: 'Prevención', f: [
         f('s_estado', 'Estado actual', 'opciones', { o: ['Disponible sin limitaciones', 'Disponible con precauciones', 'En readaptación', 'De baja'] }),
         f('s_lesion', 'Lesiones en este periodo', 'opciones', { o: ['Ninguna', 'Solo molestias leves', 'Lesión leve (menos de 1 semana)', 'Lesión moderada (de 1 a 4 semanas)', 'Lesión importante (más de 4 semanas)'] }),
         e5('s_prev', 'Trabajo de prevención (calentamiento y ejercicios preventivos)')
       ] },
-      { id: 'hab', t: 'Hábitos', f: [
+      { id: 'hab', t: 'Hábitos', eje: 'Hábitos', f: [
         e5('h_sueno', 'Descanso y sueño'),
         e5('h_alim', 'Alimentación e hidratación')
       ] },
-      { id: 'psi', t: 'Actitud', f: [
+      { id: 'psi', t: 'Actitud', eje: 'Actitud', f: [
         e5('p_esfuerzo', 'Motivación y esfuerzo'),
         e5('p_conc', 'Concentración'),
         e5('p_compa', 'Compañerismo')
       ] },
       { id: 'global', t: 'Valoración global', f: [
-        f('g_graf', 'Perfil de la jugadora', 'grafica', { secs: ['cap', 'mov'] }),
+        f('g_graf', 'Perfil de la jugadora', 'grafica'),
         f('g_com', 'Comentario de la valoración global', 'parrafo', { a: 'Opcional: puntos fuertes, aspectos a mejorar y evolución.' })
       ] },
       { id: 'casa', t: 'Recomendación para casa', f: [

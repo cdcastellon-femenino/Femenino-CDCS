@@ -10,9 +10,10 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#111111">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<script src="firebase-config.js?v=18"></script>
-<script src="cantera-plantilla.js?v=18"></script>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&family=Comfortaa:wght@700&display=swap" rel="stylesheet">
+<script src="firebase-config.js?v=19"></script>
+<script src="cantera-plantilla.js?v=19"></script>
+<script src="informe-render.js?v=19"></script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0c0c0c);--ink:light-dark(#0c0c0c,#f4f4f4);--mut:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#dcdcdc,#2c2c2c);--soft:light-dark(#f3f3f3,#181818);--inv:light-dark(#0c0c0c,#f4f4f4);--invk:light-dark(#fff,#0c0c0c);--verde:light-dark(#1d8a3a,#34b354);--amar:light-dark(#8a6a00,#f2c200);--rojo:light-dark(#d4140f,#ff4a3d);--azul:light-dark(#1f5fbf,#6ea4ff)}
 *{box-sizing:border-box;min-width:0}
@@ -74,13 +75,9 @@ dialog .db{padding:16px 18px;max-height:72vh;overflow:auto}dialog .df{display:fl
 #gate{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px}
 #gate[hidden]{display:none}#gate .bx{max-width:400px;width:100%;text-align:center}#gate img{width:84px}#gate form{display:grid;gap:10px;text-align:start;margin:14px 0}
 /* informe (vista previa e impresión) */
-.inf{font-size:14px;line-height:1.45;color:#111;background:#fff;padding:18px}
-.inf .ih{display:flex;gap:16px;align-items:center;border-bottom:3px solid #111;padding-bottom:10px}.inf .ih img{width:60px}
-.inf h2{font-size:26px;text-transform:uppercase}.inf h3{background:#111;color:#fff;padding:5px 10px;font-size:17px;text-transform:uppercase;margin:16px 0 4px}
-.inf .ir{display:grid;grid-template-columns:44% 1fr;gap:10px;padding:5px 0;border-bottom:1px solid #ddd}.inf .ir b{font-weight:600}
-.inf .bloq{padding:6px 0;border-bottom:1px solid #ddd}.inf .bloq p{margin:2px 0 0;white-space:pre-wrap}
-.inf .cuad{display:inline-flex;gap:3px;vertical-align:middle;margin-inline-end:8px}.inf .cuad i{width:13px;height:13px;border:1.5px solid #111;display:inline-block}.inf .cuad i.on{background:#111}
-@media print{body>*:not(#impr){display:none!important}#impr{display:block!important}#impr .inf{padding:0}.inf h3{-webkit-print-color-adjust:exact;print-color-adjust:exact}.inf .cuad i.on{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.prev{width:100%;overflow:hidden;position:relative;background:#fff}.prevIn{transform-origin:0 0;width:1123px;position:absolute;left:0;top:0}
+@page{size:A4 landscape;margin:0}
+@media print{body>*:not(#impr){display:none!important}#impr{display:block!important;width:1123px;height:794px;overflow:hidden}#impr .icn{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 #impr{display:none}
 </style>
 </head>
@@ -93,6 +90,7 @@ dialog .db{padding:16px 18px;max-height:72vh;overflow:auto}dialog .df{display:fl
 <div id="impr"></div>
 <div id="toast" role="status"></div>
 <script type="module">
+{const st=document.createElement('style');st.textContent=InformeRender.CSS;document.head.appendChild(st)}
 const CFG=window.FIREBASE_CONFIG,B='https://www.gstatic.com/firebasejs/10.12.2/';
 const [{initializeApp},A,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
 const app=initializeApp(CFG),auth=A.getAuth(app),fdb=F.initializeFirestore(app,{experimentalForceLongPolling:true});
@@ -100,7 +98,7 @@ const DOM='@'+CFG.projectId+'.firebaseapp.com';
 const EQUIPOS=[['juvenila','Juvenil A','Juvenil'],['cadetea','Cadete A','Cadete'],['cadeteb','Cadete B','Cadete'],['infantila','Infantil A','Infantil'],['infantilb','Infantil B','Infantil'],['alevina','Alevín A','Alevín'],['alevinb','Alevín B','Alevín'],['benjamin','Benjamín','Benjamín']];
 const EQN=Object.fromEntries(EQUIPOS.map(e=>[e[0],e[1]])),EQC=Object.fromEntries(EQUIPOS.map(e=>[e[0],e[2]]));
 const CATS=['Juvenil','Cadete','Infantil','Alevín','Benjamín'];
-const TIPOS=[['texto','Texto corto'],['parrafo','Párrafo'],['numero','Número'],['escala5','Escala 1 a 5'],['nota10','Nota de 0 a 10'],['opciones','Lista de opciones'],['sino','Sí / No'],['test','Test físico'],['fecha','Fecha'],['auto','Dato de la ficha'],['grafica','Gráfica de las valoraciones']];
+const TIPOS=[['texto','Texto corto'],['parrafo','Párrafo'],['numero','Número'],['escala5','Escala 1 a 5'],['nota10','Nota de 0 a 10'],['opciones','Lista de opciones'],['sino','Sí / No'],['test','Test físico'],['fecha','Fecha'],['auto','Dato de la ficha'],['grafica','Gráfica de radar (medias de los apartados)']];
 const FUENTES=[['nombre','Nombre y apellidos'],['fechaNac','Fecha de nacimiento'],['edad','Edad'],['equipo','Equipo'],['dorsal','Dorsal'],['posicion','Posición'],['pierna','Pierna dominante']];
 const ESTADOS={enviado:'Enviado',pendiente:'Enviándose',borrador:'Borrador',error:'Error al enviar',no:'Sin empezar'};
 const $=s=>document.querySelector(s);
@@ -155,7 +153,7 @@ A.onAuthStateChanged(auth,async user=>{
  escuchar();gate.hidden=true;pintarCabecera();render()});
 function escuchar(){
  const err=x=>toast('Error de conexión: '+(x.code||x.message));
- S.unsub.push(F.onSnapshot(F.doc(fdb,'cantera_plantilla','main'),d=>{S.plantillaDoc=d.exists();S.plantilla=d.exists()?d.data():null;if(S.vista!=='plantilla')render()},err));
+ S.unsub.push(F.onSnapshot(F.doc(fdb,'cantera_plantilla','main'),d=>{S.plantillaDoc=d.exists();S.plantilla=d.exists()?d.data():null;if(!['plantilla','editar'].includes(S.vista))render()},err));
  const q=c=>S.rol==='admin'?F.collection(fdb,c):F.query(F.collection(fdb,c),F.where('equipo','==',S.eq));
  S.unsub.push(F.onSnapshot(q('cantera_jugadoras'),s=>{S.jug={};s.forEach(d=>S.jug[d.id]={...d.data(),id:d.id});if(!['plantilla','editar'].includes(S.vista))render()},err));
  S.unsub.push(F.onSnapshot(q('cantera_informes'),s=>{S.inf={};s.forEach(d=>S.inf[d.id]={...d.data(),id:d.id});if(S.vista==='editar')pintaEstadoEditor();else if(S.vista!=='plantilla')render()},err));
@@ -204,7 +202,7 @@ function rEditor(){const {id,jid}=S.abierto;const j=S.jug[jid];if(!j){S.vista='i
  const campo=f=>{const v=val[f.id];const nm=`f_${f.id}`;const ay=f.a?`<span class="ayuda">${esc(f.a)}</span>`:'';
   let w='';
   if(f.t==='auto')w=`<span>${esc(ficha[f.src]||'—')}</span>`;
-  else if(f.t==='grafica')w=`<span class="small mut">Se dibuja sola en el informe con las valoraciones de: ${esc(gSecs(pl,f).map(x=>x.t).join(', '))}.</span>`;
+  else if(f.t==='grafica')w=`<span class="small mut">Se dibuja sola en el informe: un gráfico de radar con la media de las valoraciones de ${esc(gSecs(pl,f).map(x=>x.t).join(', '))}.</span>`;
   else if(f.t==='texto'){let x=v;if(!x&&f.id==='fin_entr'){try{x=localStorage.getItem('cn_entr_'+j.equipo)||''}catch{}}w=`<input name="${nm}" value="${esc(x||'')}">`}
   else if(f.t==='parrafo')w=`<textarea name="${nm}">${esc(v||'')}</textarea>`;
   else if(f.t==='numero')w=`<div class="tst"><input name="${nm}" inputmode="decimal" value="${esc(n2(v))}"><span>${esc(f.u||'')}</span></div>`;
@@ -243,28 +241,11 @@ async function guardarInf(auto,extra){if(S.vista!=='editar')return;clearTimeout(
  try{await F.setDoc(F.doc(fdb,'cantera_informes',id),d,{merge:true});const g=$('#guardado');if(g)g.textContent='Guardado '+new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});if(!auto)toast('Borrador guardado');return true}
  catch(x){toast('No se pudo guardar: '+(x.code||x.message));return false}}
 function gSecs(pl,f){const ids=f.secs&&f.secs.length?f.secs:(pl.secciones||[]).filter(s=>(s.f||[]).some(x=>x.t==='escala5')).map(s=>s.id);return (pl.secciones||[]).filter(s=>ids.includes(s.id))}
-function gItems(pl,f,val){return gSecs(pl,f).flatMap(s=>(s.f||[]).filter(x=>x.t==='escala5'&&+val[x.id]>0).map(x=>[x.l,+val[x.id]]))}
-function svgBarras(items){const W=640,L=230,fh=20,H=items.length*fh+26;let g=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Gráfica de las valoraciones" style="max-width:640px;display:block;margin:6px 0">`;
- for(let t=1;t<=5;t++){const x=L+(W-L-20)*t/5;g+=`<line x1="${x}" y1="0" x2="${x}" y2="${H-20}" stroke="#ddd"/><text x="${x}" y="${H-6}" font-size="11" text-anchor="middle" fill="#555">${t}</text>`}
- items.forEach(([l,v],k)=>{const y=k*fh+3;g+=`<text x="${L-8}" y="${y+12}" font-size="11.5" text-anchor="end" fill="#111">${esc(l)}</text><rect x="${L}" y="${y}" width="${(W-L-20)*v/5}" height="${fh-7}" fill="${v>=4?'#1d8a3a':v===3?'#111':'#c8120d'}"/>`});return g+'</svg>'}
-function htmlInforme(pl,ficha,val,ant,meta){const secs=camposVisibles(pl,meta.cat);const esc5=k=>`<span class="cuad">${[1,2,3,4,5].map(n=>`<i class="${n<=k?'on':''}"></i>`).join('')}</span>${esc((pl.escala||[])[k-1]||'')}`;
- const fila=(l,v)=>`<div class="ir"><b>${esc(l)}</b><span>${v}</span></div>`;
- const cuerpo=secs.map(s=>{const rows=s.f.map(f=>{const v=val[f.id];
-  if(f.t==='auto')return ficha[f.src]?fila(f.l,esc(ficha[f.src])):'';
-  if(f.t==='grafica'){const it=gItems(pl,f,val);return it.length?`<div class="bloq"><b>${esc(f.l)}</b>${svgBarras(it)}<p class="small" style="color:#555">Verde: bueno o excelente · Negro: adecuado · Rojo: por mejorar</p></div>`:''}
-  if(v==null||v==='')return f.t==='sino'&&val[f.id+'__d']?fila(f.l,esc(val[f.id+'__d'])):'';
-  if(f.t==='parrafo')return `<div class="bloq"><b>${esc(f.l)}</b><p>${esc(v)}</p></div>`;
-  if(f.t==='escala5')return fila(f.l,esc5(+v));
-  if(f.t==='nota10')return fila(f.l,`<b style="font-size:18px">${n2(v)}</b> / 10`);
-  if(f.t==='sino'){const d=val[f.id+'__d'];return fila(f.l,(v==='si'?'Sí':'No')+(d?' · '+esc(d):''))}
-  if(f.t==='fecha')return fila(f.l,fmtF(v));
-  if(f.t==='numero')return fila(f.l,esc(n2(v)+' '+(f.u||'')));
-  if(f.t==='test'){const a=ant[f.id];return fila(f.l,`<b>${esc(n2(v))} ${esc(f.u||'')}</b>${a?` <span style="color:#555">· anterior ${esc(n2(a.v))} ${esc(f.u||'')}</span> · ${variacion(f,num(v),a)}`:''}`)}
-  return fila(f.l,esc(v))}).join('');return rows?`<h3>${esc(s.t)}</h3>${rows}`:''}).join('');
- return `<div class="inf"><div class="ih"><img src="escudo.png" alt=""><div><div style="font-weight:600;letter-spacing:.05em">CD CASTELLÓN FEMENINO · CANTERA</div><h2>Informe condicional</h2><div>${esc(ficha.nombre)} · ${esc(ficha.equipo)} · ${esc(meta.periodo)} · Temporada ${esc(meta.temporada)}</div></div></div>${cuerpo||'<p>El informe está vacío.</p>'}</div>`}
+function htmlInforme(pl,ficha,val,ant,meta){return InformeRender.render({pl,val,ant,ficha,cat:meta.cat,periodo:meta.periodo,temporada:meta.temporada,escudo:'escudo.png'})}
 async function previa(){const {id,jid}=S.abierto;const j=S.jug[jid];const i=S.inf[id]||{periodo:S.periodo,temporada:S.temporada};
  const h=htmlInforme(P(),fichaDe(j),leerForm(),anteriores(jid,{...i,id}),{cat:EQC[j.equipo],periodo:periodos()[i.periodo]||'',temporada:i.temporada});
- abrirDlg('Vista previa',h,[['Imprimir o guardar en PDF','imprimir',1]]);$('#impr').innerHTML=h}
+ $('#impr').innerHTML=h;abrirDlg('Vista previa',`<div class="prev"><div class="prevIn">${h}</div></div>`,[['Imprimir o guardar en PDF','imprimir',1]]);
+ const box=$('#dlgB .prev'),inn=$('#dlgB .prevIn');InformeRender.ajustar(inn);const k=Math.min(1,(box.clientWidth||700)/1123);box.style.height=(794*k)+'px';inn.style.transform=`scale(${k})`;InformeRender.ajustar($('#impr'))}
 async function enviarInf(){const {id,jid}=S.abierto;const j=S.jug[jid];const dest=[j.tutor1Correo,j.tutor2Correo].filter(correoOk);if(!dest.length)return;
  const [h,t]=cuenta();abrirDlg('Enviar el informe a la familia',`${h<t?`<p class="aviso"><b>Faltan ${t-h} de ${t} preguntas por responder.</b> No saldrán en el informe.</p>`:''}<p>Se enviará el informe de <b>${esc(nomJ(j))}</b> en PDF a:</p><ul>${dest.map(d=>`<li><b>${esc(d)}</b></li>`).join('')}</ul><p class="small mut">Revisa antes la vista previa. El correo sale en unos minutos (como máximo 10) desde la cuenta del Área de Preparación Física.</p>`,[['Sí, enviar','confEnviar',1]])}
 async function confEnviar(){cerrarDlg();const {id,jid}=S.abierto;const j=S.jug[jid];const i=S.inf[id]||{periodo:S.periodo,temporada:S.temporada};
