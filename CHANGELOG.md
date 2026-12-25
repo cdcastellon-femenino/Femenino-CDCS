@@ -2,6 +2,10 @@
 
 Todos los cambios de la plataforma, del más reciente al más antiguo. El detalle técnico está en [DOCUMENTACION.md](DOCUMENTACION.md).
 
+## 25/12/2026
+
+- **Sincronización de Google Forms más frecuente.** GitHub solo la estaba ejecutando una vez por hora (y nada entre la 1:00 y las 8:00) aunque estaba programada cada 30 minutos. Ahora se programa cada 15 minutos en minutos con menos carga, y una vez de madrugada.
+
 ## 24/12/2026
 
 - **Nueva pantalla de entrada** con tres botones: Femenino A, Femenino B y Cantera. En A y B solo se pide la contraseña; en Cantera se elige el equipo en un desplegable y se pone su contraseña, así cada entrenador entra solo en su equipo sin tener que recordar un nombre de usuario. La entrada con Google queda como enlace de administración. La cantera ya no tiene pantalla de acceso propia: usa esta.

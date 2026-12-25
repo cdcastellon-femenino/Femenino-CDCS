@@ -2,8 +2,11 @@ name: Sincronizar Google Forms
 
 on:
   schedule:
-    # Cada 30 minutos de 6:00 a 23:30 UTC (7:00 a 0:30 en Madrid en invierno)
-    - cron: '*/30 6-23 * * *'
+    # GitHub retrasa o se salta ejecuciones programadas en las horas punta (:00 y :30),
+    # así que se programa cada 15 minutos en minutos poco usados: en la práctica sale cada 15-30 minutos.
+    # De 6:00 a 23:59 UTC (7:00 a 0:59 en Madrid en invierno) y una vez de madrugada.
+    - cron: '7,22,37,52 6-23 * * *'
+    - cron: '17 2 * * *'
   workflow_dispatch: {}
 
 concurrency:
