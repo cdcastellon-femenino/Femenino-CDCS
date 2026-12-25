@@ -37,11 +37,16 @@ function agrupar(rows, map) {
   return g;
 }
 
+// Errores pasajeros de Google (servicio no disponible, demasiadas peticiones…): se reintenta
+const pasajero = e => { const c = (e && e.response && e.response.status) || (e && e.code); return [429, 500, 502, 503, 504].includes(+c) || /ECONNRESET|ETIMEDOUT|EAI_AGAIN|socket hang up/i.test(String(e && e.message)); };
+const espera = ms => new Promise(r => setTimeout(r, ms));
 async function getVals(sheet, range) {
   const client = await auth.getClient();
   const url = 'https://sheets.googleapis.com/v4/spreadsheets/' + encodeURIComponent(sheet) + '/values/' + encodeURIComponent(range) + '?valueRenderOption=FORMATTED_VALUE';
-  const r = await client.request({ url });
-  return r.data.values || [];
+  for (let i = 0; ; i++) {
+    try { const r = await client.request({ url }); return r.data.values || []; }
+    catch (e) { if (i < 4 && pasajero(e)) { await espera([5, 15, 30, 60][i] * 1000); continue; } throw e; }
+  }
 }
 
 async function leerCol(col) {
@@ -111,6 +116,11 @@ async function sincronizar(eq) {
 let fallo = false;
 for (const eq of ['B', 'A']) {
   try { await sincronizar(eq); }
-  catch (e) { fallo = true; console.error(`Femenino ${eq}: error →`, (e.response && e.response.data && JSON.stringify(e.response.data.error)) || e.message || e); }
+  catch (e) {
+    const txt = (e.response && e.response.data && JSON.stringify(e.response.data.error)) || e.message || e;
+    // Si Google sigue caído tras los reintentos, no se marca como error: la siguiente ejecución lo recoge
+    if (pasajero(e)) console.log(`::warning::Femenino ${eq}: Google no responde ahora mismo, se reintentará en la próxima ejecución (${txt})`);
+    else { fallo = true; console.error(`Femenino ${eq}: error →`, txt); }
+  }
 }
 process.exit(fallo ? 1 : 0);

@@ -4,6 +4,7 @@ Todos los cambios de la plataforma, del más reciente al más antiguo. El detall
 
 ## 25/12/2026
 
+- **Sincronización más resistente.** A las 23:26 la sincronización falló porque Google Sheets no estaba disponible unos segundos (error 503). Ahora, ante errores pasajeros de Google, se reintenta hasta 4 veces (a los 5, 15, 30 y 60 segundos); si aun así no responde, no se marca como error y se recoge en la siguiente ejecución.
 - **Sincronización de Google Forms más frecuente.** GitHub solo la estaba ejecutando una vez por hora (y nada entre la 1:00 y las 8:00) aunque estaba programada cada 30 minutos. Ahora se programa cada 15 minutos en minutos con menos carga, y una vez de madrugada.
 
 ## 24/12/2026
