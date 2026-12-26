@@ -1149,10 +1149,10 @@ function parseCSV(t){t=t.replace(/^﻿/,'');const l1=t.split(/\r?\n/)[0]||'';con
  if(c||r.length){r.push(c);rows.push(r)}return rows.filter(x=>x.some(v=>String(v).trim()))}
 let xlsxLib=null;function cargarXlsx(){if(xlsxLib)return xlsxLib;xlsxLib=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>ok(window.XLSX);s.onerror=()=>{xlsxLib=null;ko(new Error('No se pudo cargar el lector de Excel'))};document.head.appendChild(s)});return xlsxLib}
 async function leerArchivo(f){if(/\.(xlsx|xls|xlsm|ods)$/i.test(f.name)){const X=await cargarXlsx();const wb=X.read(await f.arrayBuffer(),{type:'array',cellDates:true});const ws=wb.Sheets[wb.SheetNames[0]];return X.utils.sheet_to_json(ws,{header:1,raw:true,defval:''}).map(r=>r.map(v=>v instanceof Date?ds(v):v)).filter(r=>r.some(v=>String(v).trim()))}return parseCSV(await f.text())}
-const NAMERX=/(jugador|player|nombre|name|athlete|atleta)/i,DATERX=/(^fecha|^date|^d[ií]a$|session date)/i;
+const NAMERX=/(jugador|player|nombre|name|athlete|atleta)/i,DATERX=/(^fecha|^date|^d[ií]a$|session date)/i,SESRX=/(^sesi[oó]n|^session$|^partido|^rival|^evento)/i;
 function cabecera(rows){const i=rows.findIndex(r=>r.some(v=>NAMERX.test(String(v))));return i<0?0:i}
 function adivinar(hd){const used=new Set(),m={};const n=hd.map(x=>String(x).toLowerCase().trim());
- m.nombre=n.findIndex(x=>NAMERX.test(x));if(m.nombre>=0)used.add(m.nombre);m.fecha=n.findIndex((x,i)=>!used.has(i)&&DATERX.test(x));if(m.fecha>=0)used.add(m.fecha);
+ m.nombre=n.findIndex(x=>NAMERX.test(x));if(m.nombre>=0)used.add(m.nombre);m.fecha=n.findIndex((x,i)=>!used.has(i)&&DATERX.test(x));if(m.fecha>=0)used.add(m.fecha);m.ses=n.findIndex((x,i)=>!used.has(i)&&SESRX.test(x));if(m.ses>=0)used.add(m.ses);
  for(const [k,,,rx] of GM){const i=n.findIndex((x,j)=>!used.has(j)&&rx.test(x));m[k]=i;if(i>=0)used.add(i)}return m}
 function fechaCelda(v){if(!v)return null;const s=String(v).trim();if(/^\d{4}-\d{2}-\d{2}/.test(s))return s.slice(0,10);const a=s.match(/(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/);if(a)return (+a[3]<100?2000+ +a[3]:+a[3])+'-'+pad(+a[2])+'-'+pad(+a[1]);const n=+s;if(n>30000&&n<60000){const d=new Date(Date.UTC(1899,11,30)+n*864e5);return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())}return null}
 function mapaNombres(){const mp={};for(const j of Object.values(S.jugadoras)){mp[norm(j.nombre)]=j.id;(j.alias||[]).forEach(a=>mp[a]=j.id)}return mp}
@@ -1168,7 +1168,7 @@ function gpsImp(tipo){GI={tipo,rows:null};abrirDlg(tipo==='partido'?'Importar GP
   const hi=cabecera(rows);GI.hd=rows[hi].map(x=>String(x).trim());GI.rows=rows.slice(hi+1);gpsMap()}catch(e){toast('No se pudo leer: '+((e&&e.message)||e))}}}
 function gpsMap(){const hd=GI.hd,m=adivinar(hd);const opt=sel=>`<option value="-1">— no hay —</option>`+hd.map((x,i)=>`<option value="${i}" ${i===sel?'selected':''}>${esc(x||'Columna '+(i+1))}</option>`).join('');
  $('#gMap').innerHTML=`<h3>Columnas</h3><p class="mut small" style="margin-top:-6px">${GI.rows.length} filas leídas. Revisa que cada dato apunte a su columna.</p><div class="gmap">
-  <div><label for="gm-nombre">Jugadora</label><select id="gm-nombre">${opt(m.nombre)}</select></div><div><label for="gm-fecha">Fecha (opcional)</label><select id="gm-fecha">${opt(m.fecha)}</select></div>
+  <div><label for="gm-nombre">Jugadora</label><select id="gm-nombre">${opt(m.nombre)}</select></div><div><label for="gm-fecha">Fecha (opcional)</label><select id="gm-fecha">${opt(m.fecha)}</select></div><div><label for="gm-ses">Sesión o rival (opcional)</label><select id="gm-ses">${opt(m.ses)}</select></div>
   ${GM.map(([k,l,u])=>`<div><label for="gm-${k}">${l}${u?' ('+u+')':''}</label><select id="gm-${k}">${opt(m[k])}</select></div>`).join('')}</div>
   <div id="gNoms"></div><div class="fa"><button class="pri" id="gOk">Guardar</button></div>`;
  const nomsUI=()=>{const ni=+$('#gm-nombre').value;if(ni<0){$('#gNoms').innerHTML='<p class="les">Elige la columna de la jugadora.</p>';return}const mp=mapaNombres();const sin=[...new Set(GI.rows.map(r=>String(r[ni]||'').trim()).filter(x=>x&&!mp[norm(x)]&&!/^(total|media|promedio|average|team)/i.test(x)))];
@@ -1176,12 +1176,12 @@ function gpsMap(){const hd=GI.hd,m=adivinar(hd);const opt=sel=>`<option value="-
  nomsUI();$('#gm-nombre').onchange=nomsUI;$('#gOk').onclick=gpsGuardar}
 async function gpsGuardar(){const col=k=>+$('#gm-'+k).value;const ni=col('nombre');if(ni<0){toast('Elige la columna de la jugadora');return}
  for(const s of document.querySelectorAll('#gNoms select[data-gn]'))if(s.value){const j={...S.jugadoras[s.value]};j.alias=[...new Set([...(j.alias||[]),norm(s.dataset.gn)])];await save('jugadoras',j,true)}
- const mp=mapaNombres();const fi=col('fecha'),fdef=$('#gF').value||hoy(),nom2=$('#gN').value.trim(),md=$('#gMD')?$('#gMD').value:'';const by={};let sk=0;
- for(const r of GI.rows){const nm=String(r[ni]||'').trim();const jid=mp[norm(nm)];if(!jid){sk++;continue}const f=(fi>=0&&fechaCelda(r[fi]))||fdef;const s=(by[f]=by[f]||{});const o=(s[jid]=s[jid]||{jid,n:nm});
+ const mp=mapaNombres();const fi=col('fecha'),si=$('#gm-ses')?col('ses'):-1,fdef=$('#gF').value||hoy(),nom2=$('#gN').value.trim(),md=$('#gMD')?$('#gMD').value:'';const by={};let sk=0;
+ for(const r of GI.rows){const nm=String(r[ni]||'').trim();const jid=mp[norm(nm)];if(!jid){sk++;continue}const f0=(fi>=0&&fechaCelda(r[fi]))||fdef;const sn=si>=0?String(r[si]||'').trim():'';const f=f0+(sn?'|'+sn:'');const s=(by[f]=by[f]||{});const o=(s[jid]=s[jid]||{jid,n:nm});
   for(const [k] of GM){const c=col(k);if(c<0)continue;const v=gnum(r[c]);if(v==null)continue;if(k==='vmax')o[k]=Math.max(o[k]||0,v);else o[k]=(o[k]||0)+v}}
  const fs=Object.keys(by);if(!fs.length){toast('No se ha encontrado ninguna jugadora con ficha');return}
- for(const f of fs){const id='gps-'+GI.tipo+'-'+f+(nom2?'-'+norm(nom2).replace(/[^a-z0-9]+/g,'-').slice(0,30):'');const old=S.gps[id];
-  await save('gps',{id,tipo:GI.tipo,fecha:f,nombre:nom2||(old&&old.nombre)||'',md:md||(old&&old.md)||'',filas:Object.values(by[f]).map(o=>{for(const k in o)if(typeof o[k]==='number')o[k]=Math.round(o[k]*100)/100;return o})},true)}
+ for(const k of fs){const [f,sn]=k.split('|');const nmS=sn||nom2;const id='gps-'+GI.tipo+'-'+f+(nmS?'-'+norm(nmS).replace(/[^a-z0-9]+/g,'-').slice(0,30):'');const old=S.gps[id];
+  await save('gps',{id,tipo:GI.tipo,fecha:f,nombre:nmS||(old&&old.nombre)||'',md:md||(old&&old.md)||'',filas:Object.values(by[k]).map(o=>{for(const k in o)if(typeof o[k]==='number')o[k]=Math.round(o[k]*100)/100;return o})},true)}
  close();render();toast(`${fs.length} sesión(es) importada(s)${sk?' · '+sk+' filas sin jugadora':''}`)}
 const g90=(o,k)=>o.min>0&&GSUM.includes(k)&&k!=='min'?o[k]/o.min*90:o[k];
 function refPartido(jid){const ms=Object.values(S.gps).filter(s=>s.tipo==='partido').flatMap(s=>s.filas.filter(f=>f.jid===jid&&(f.min==null||f.min>=30)));if(!ms.length)return null;const r={};for(const [k] of GM){const v=ms.map(f=>f.min?g90(f,k):f[k]).filter(x=>x!=null);r[k]=v.length?(k==='vmax'?Math.max(...v):v.reduce((a,b)=>a+b,0)/v.length):null}return r}
