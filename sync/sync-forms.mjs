@@ -94,6 +94,22 @@ async function sincronizar(eq) {
     }
   }
 
+  if (process.env.DIAG) {
+    // Comprobación (solo cifras, sin nombres: el registro de GitHub es público)
+    const norm = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+    const fw = await leerCol(cn('fw')), fr = await leerCol(cn('fr')), js = await leerCol(cn('jugadoras'));
+    const mp = new Set(); Object.values(js).forEach(j => { if (j && j.nombre) mp.add(norm(j.nombre)); (j && j.alias || []).forEach(x => mp.add(x)); });
+    for (const [et, filas, g, col] of [['Wellness', w, gw, fw], ['RPE', r, gr, fr]]) {
+      const conDatos = filas.filter(x => x && x.some(v => String(v || '').trim())).length;
+      const validas = Object.values(g).reduce((t, x) => t + x.length, 0);
+      const guardadas = Object.values(col).reduce((t, d) => t + ((d && d.rows) || []).length, 0);
+      const dias = Object.keys(col).sort();
+      const nombres = new Set(Object.values(g).flat().map(x => norm(x[0])));
+      const sinFicha = [...nombres].filter(n => !mp.has(n)).length;
+      const fuera = Object.values(g).flat().filter(x => [1, 2, 3].some(i => x[i] != null && (x[i] < 0 || x[i] > 10))).length;
+      console.log(`VERIF Femenino ${eq} ${et}: filas con datos en la hoja ${conDatos} · respuestas válidas ${validas} · guardadas en la web ${guardadas} · días ${dias.length} (${dias[0] || '-'} a ${dias[dias.length - 1] || '-'}) · jugadoras distintas ${nombres.size} · nombres sin ficha ${sinFicha} · valores fuera de 0-10 ${fuera} · fichas de jugadoras ${Object.keys(js).length}`);
+    }
+  }
   const ext = {};
   for (const [k, rg] of [['min', "'MINUTOS FSB'!A1:BZ80"], ['plan', "'CARGAS FSB'!A1:EZ3"], ['tests', 'TESTS!A1:BZ80']]) {
     try { ext[k] = await getVals(sheet, rg); } catch (e) { console.log(`Femenino ${eq}: no se pudo leer ${rg}`); }
