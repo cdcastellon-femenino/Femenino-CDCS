@@ -31,7 +31,7 @@ service cloud.firestore {
     function usuario() { return cuenta().split('@')[0]; }
     function esCantera() {
       return cuenta().matches('[a-z]+@femeninocdcs-4e603[.]firebaseapp[.]com')
-        && usuario() in ['juvenila', 'cadetea', 'cadeteb', 'infantila', 'infantilb', 'alevina', 'alevinb', 'benjamin'];
+        && usuario() in ['femeninoc', 'juvenila', 'cadetea', 'cadeteb', 'infantila', 'infantilb', 'alevina', 'alevinb', 'benjamin'];
     }
     function cantera() { return esCantera() && abierto('cerradoCantera') && abierto('cerrado_' + usuario()); }
     // Documentos de su propio equipo (el campo equipo debe ser su usuario)

@@ -96,9 +96,9 @@ const CFG=window.FIREBASE_CONFIG,B='https://www.gstatic.com/firebasejs/10.12.2/'
 const [{initializeApp},A,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
 const app=initializeApp(CFG),auth=A.getAuth(app),fdb=F.initializeFirestore(app,{experimentalForceLongPolling:true});
 const DOM='@'+CFG.projectId+'.firebaseapp.com';
-const EQUIPOS=[['juvenila','Juvenil A','Juvenil'],['cadetea','Cadete A','Cadete'],['cadeteb','Cadete B','Cadete'],['infantila','Infantil A','Infantil'],['infantilb','Infantil B','Infantil'],['alevina','Alevín A','Alevín'],['alevinb','Alevín B','Alevín'],['benjamin','Benjamín','Benjamín']];
+const EQUIPOS=[['femeninoc','Femenino C','Femenino'],['juvenila','Juvenil A','Juvenil'],['cadetea','Cadete A','Cadete'],['cadeteb','Cadete B','Cadete'],['infantila','Infantil A','Infantil'],['infantilb','Infantil B','Infantil'],['alevina','Alevín A','Alevín'],['alevinb','Alevín B','Alevín'],['benjamin','Benjamín','Benjamín']];
 const EQN=Object.fromEntries(EQUIPOS.map(e=>[e[0],e[1]])),EQC=Object.fromEntries(EQUIPOS.map(e=>[e[0],e[2]]));
-const CATS=['Juvenil','Cadete','Infantil','Alevín','Benjamín'];
+const CATS=['Femenino','Juvenil','Cadete','Infantil','Alevín','Benjamín'];
 const TIPOS=[['texto','Texto corto'],['parrafo','Párrafo'],['numero','Número'],['escala5','Escala 1 a 5'],['nota10','Nota de 0 a 10'],['opciones','Lista de opciones'],['sino','Sí / No'],['test','Test físico'],['fecha','Fecha'],['auto','Dato de la ficha'],['grafica','Gráfica de anillos (medias de los apartados)']];
 const FUENTES=[['nombre','Nombre y apellidos'],['fechaNac','Fecha de nacimiento'],['edad','Edad'],['equipo','Equipo'],['dorsal','Dorsal'],['posicion','Posición'],['pierna','Pierna dominante']];
 const ESTADOS={enviado:'Enviado',pendiente:'Enviándose',borrador:'Borrador',error:'Error al enviar',no:'Sin empezar'};
@@ -144,7 +144,7 @@ A.onAuthStateChanged(auth,async user=>{
   if(/^femenino[ab]$/.test(c)){location.replace('index.html');return}
   if(!EQN[c]){gMsg('Esta cuenta no pertenece a ningún equipo de la cantera.',true);$('#gBody').innerHTML='<button id="ls">Cerrar sesión</button>';$('#ls').onclick=salir;return}
   S.rol='equipo';S.eq=c;
- }else{S.rol='admin';S.eq=localStorage.getItem('cn_eq')||'juvenila';if(!EQN[S.eq])S.eq='juvenila'}
+ }else{S.rol='admin';S.eq=localStorage.getItem('cn_eq')||'femeninoc';if(!EQN[S.eq])S.eq='femeninoc'}
  try{
   if(S.rol==='equipo'){const a=await F.getDoc(F.doc(fdb,'control','acceso'));const d=a.exists()?a.data():{};
    if(d.todo||d.cerradoCantera||d['cerrado_'+S.eq]){gMsg('El acceso a la plataforma está cerrado temporalmente por la administradora.',true);$('#gBody').innerHTML='<button id="ls">Cerrar sesión</button>';$('#ls').onclick=salir;return}

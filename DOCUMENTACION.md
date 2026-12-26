@@ -182,6 +182,7 @@ Apartado independiente del Femenino A y del Femenino B (que no cambian). Los ent
 ### Equipos y cuentas
 | Equipo | Usuario | Correo interno en Firebase |
 |---|---|---|
+| Femenino C | `femeninoc` | `femeninoc@femeninocdcs-4e603.firebaseapp.com` |
 | Juvenil A | `juvenila` | `juvenila@femeninocdcs-4e603.firebaseapp.com` |
 | Cadete A | `cadetea` | `cadetea@femeninocdcs-4e603.firebaseapp.com` |
 | Cadete B | `cadeteb` | `cadeteb@femeninocdcs-4e603.firebaseapp.com` |
@@ -194,7 +195,7 @@ Apartado independiente del Femenino A y del Femenino B (que no cambian). Los ent
 - Al escribir el usuario se aceptan también guiones, espacios y tildes (`Juvenil A`, `juvenil-a`, `Alevín B`…).
 - Las contraseñas las crea y cambia **solo la administradora** en Firebase → Authentication → Usuarios. No están en el repositorio.
 - Una cuenta de cantera que entra por la dirección principal se redirige a `cantera.html`. Una cuenta del Femenino A o B que abre `cantera.html` vuelve a la web principal.
-- La administradora (cuenta de Google) ve los ocho equipos, el **Resumen** y la **Plantilla del informe**. Desde la web principal tiene el botón **«Cantera · informes»** y, desde la cantera, **«Femenino A / B»**.
+- La administradora (cuenta de Google) ve los nueve equipos, el **Resumen** y la **Plantilla del informe**. Desde la web principal tiene el botón **«Cantera · informes»** y, desde la cantera, **«Femenino A / B»**.
 - En **Control de acceso** hay interruptores para cerrar toda la cantera (`cerradoCantera`) o cada equipo (`cerrado_juvenila`, `cerrado_cadetea`…).
 
 ### Qué ve cada entrenador
@@ -326,7 +327,7 @@ La seguridad está en el **servidor de Google**: aunque alguien tenga el enlace 
 ### 6.1 bis Acceso con usuario y contraseña
 La pantalla de acceso (Firebase Authentication, proveedor «Correo electrónico/contraseña») tiene tres botones: **Femenino A**, **Femenino B** y **Cantera**.
 - Femenino A o B: solo se pide la contraseña de ese equipo (la web usa por dentro el usuario `femeninoa` o `femeninob`).
-- Cantera: se elige el **equipo** en un desplegable (Juvenil A, Cadete A, Cadete B, Infantil A, Infantil B, Alevín A, Alevín B, Benjamín) y se pone la contraseña de ese equipo. Cada entrenador solo entra en su equipo.
+- Cantera: se elige el **equipo** en un desplegable (Femenino C, Juvenil A, Cadete A, Cadete B, Infantil A, Infantil B, Alevín A, Alevín B, Benjamín) y se pone la contraseña de ese equipo. Cada entrenador solo entra en su equipo.
 - La web recuerda en ese navegador la última zona y el último equipo elegidos.
 - Debajo, el enlace **«Administración: entrar con Google»** es para la administradora.
 - Si alguien abre `cantera.html` sin haber entrado, vuelve a esta pantalla; al cerrar sesión en la cantera también.

@@ -12,7 +12,7 @@
   var TOKKEY = 'cf_gtoken';
   var DOM_USU = '@' + (CFG.projectId || 'castellon') + '.firebaseapp.com'; // los usuarios sin @ se convierten en usuario@<proyecto>.firebaseapp.com
   // Cuentas de los equipos de la cantera: entran en cantera.html (informes condicionales)
-  var CANTERA = { juvenila: 'Juvenil A', cadetea: 'Cadete A', cadeteb: 'Cadete B', infantila: 'Infantil A', infantilb: 'Infantil B', alevina: 'Alevín A', alevinb: 'Alevín B', benjamin: 'Benjamín' };
+  var CANTERA = { femeninoc: 'Femenino C', juvenila: 'Juvenil A', cadetea: 'Cadete A', cadeteb: 'Cadete B', infantila: 'Infantil A', infantilb: 'Infantil B', alevina: 'Alevín A', alevinb: 'Alevín B', benjamin: 'Benjamín' };
   function aCorreo(u) {
     u = String(u || '').trim().toLowerCase();
     var s = u.replace(/[-\s_]/g, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
