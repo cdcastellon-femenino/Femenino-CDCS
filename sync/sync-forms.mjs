@@ -75,7 +75,7 @@ async function sincronizar(eq) {
     throw new Error(`No encuentro la pestaña ${!tW ? 'WELLNES' : 'RPE'} en la hoja (hay: ${titulos.join(', ')})`);
   }
   const q = t => `'${t.replace(/'/g, "''")}'`;
-  if (process.env.DIAG) for (const t of [tW, tR]) { const h = await getVals(sheet, `${q(t)}!A1:M1`); console.log(`DIAG Femenino ${eq} «${t}»: ${(h[0] || []).map((x, i) => String.fromCharCode(65 + i) + '=' + String(x).slice(0, 60)).join(' | ')}`); }
+  if (process.env.DIAG) for (const t of [tW, tR]) { const h = await getVals(sheet, `${q(t)}!A1:M1`); console.log(`DIAG Femenino ${eq} «${t}»: ${(h[0] || []).map((x, i) => String.fromCharCode(65 + i) + '=' + String(x).replace(/\s+/g, ' ').slice(0, 70)).join(' | ')}`); }
   const w = await getVals(sheet, `${q(tW)}!A2:M`);
   const r = await getVals(sheet, `${q(tR)}!A2:H`);
   const gw = agrupar(w, x => [String(x[2]).trim(), num(x[3]), num(x[4]), num(x[5]), si(x[6]), String(x[7] || '').trim(), String(x[8] || '').trim(), si(x[9]), num(x[10]), String(x[0] || '')]);
