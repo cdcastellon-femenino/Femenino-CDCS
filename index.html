@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Castellón Fem">
 <meta name="theme-color" content="#111111">
-<script src="firebase-config.js?v=16"></script>
+<script src="firebase-config.js?v=21"></script>
 <script src="firebase-adapter.js?v=20"></script>
 <meta name="claude:search" content="Herramienta interna del área de salud (con informe semanal, minutos de partido y criterios de vuelta a la competición) y preparación física de un equipo de fútbol femenino. El cuerpo técnico registra jugadoras, lesiones, cargas de entrenamiento (RPE), trabajo de fuerza en gimnasio, datos GPS de partidos y entrenamientos, ejercicios preventivos, cuestionarios de bienestar y tests físicos, y ve alertas y disponibilidad de la plantilla. Diseño en blanco y negro con el escudo del club en la cabecera, tipo panel médico deportivo o control de cargas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -995,9 +995,10 @@ function agrupar(rows,map){const g={};for(const r of rows){if(!r||!r[2]||!String
 function sbMsg(t){sbTxt=t;rSb()}
 const ctaEq=()=>document.documentElement.classList.contains('fbEqFijo');
 async function sincronizar(){if(syncing)return;if(ctaEq()){sbMsg('');return}if(!hoja()){sbMsg('El Femenino A todavía no tiene una hoja de Google conectada.');return}syncing=true;sbMsg('Leyendo las respuestas de Google Forms…');
- try{const w=await getVals('WELLNES!A2:M');const r=await getVals('RPE!A2:H');
+ try{const tab=async(ns,rg)=>{let ult;for(const n of ns){try{return await getVals(`'${n}'!${rg}`)}catch(e){ult=e}}throw ult};
+  const w=(await tab(['WELLNES','WELLNESS','Wellness','Wellnes'],'A1:M')).slice(1);const r0=await tab(['RPE','Rpe','rpe'],'A1:J');const hr=r0[0]||[];let iN=hr.findIndex(h=>/nota/i.test(String(h)));if(iN<0)iN=5;const r=r0.slice(1);
   const gw=agrupar(w,x=>[String(x[2]).trim(),num(x[3]),num(x[4]),num(x[5]),si(x[6]),String(x[7]||'').trim(),String(x[8]||'').trim(),si(x[9]),num(x[10]),String(x[0]||'')]);
-  const gr=agrupar(r,x=>[String(x[2]).trim(),num(x[3]),num(x[4]),String(x[5]||'').trim(),String(x[0]||'')]);
+  const gr=agrupar(r,x=>[String(x[2]).trim(),num(x[3]),num(x[4]),String(x[iN]||'').trim(),String(x[0]||'')]);
   let n=0;for(const [col,g] of [['fw',gw],['fr',gr]])for(const f of Object.keys(g)){const old=S[col][f];if(old&&JSON.stringify(old.rows)===JSON.stringify(g[f]))continue;
    await save(col,{id:f,fecha:f,rows:g[f]},true);n++;if(n%5===0)sbMsg(`Guardando… ${n} días actualizados`)}
   const ext={};for(const [k,rg] of [['min',"'MINUTOS FSB'!A1:BZ80"],['plan',"'CARGAS FSB'!A1:EZ3"],['tests','TESTS!A1:BZ80']]){try{ext[k]=await getVals(rg)}catch(e){}}

@@ -77,9 +77,12 @@ async function sincronizar(eq) {
   const q = t => `'${t.replace(/'/g, "''")}'`;
   if (process.env.DIAG) for (const t of [tW, tR]) { const h = await getVals(sheet, `${q(t)}!A1:M1`); console.log(`DIAG Femenino ${eq} «${t}»: ${(h[0] || []).map((x, i) => String.fromCharCode(65 + i) + '=' + String(x).replace(/\s+/g, ' ').slice(0, 70)).join(' | ')}`); }
   const w = await getVals(sheet, `${q(tW)}!A2:M`);
-  const r = await getVals(sheet, `${q(tR)}!A2:H`);
+  // En la RPE, la columna de notas se busca por su título (en el A hay una columna de peso antes)
+  const r0 = await getVals(sheet, `${q(tR)}!A1:J`), hr = r0[0] || [];
+  let iN = hr.findIndex(h => /nota/i.test(String(h))); if (iN < 0) iN = 5;
+  const r = r0.slice(1);
   const gw = agrupar(w, x => [String(x[2]).trim(), num(x[3]), num(x[4]), num(x[5]), si(x[6]), String(x[7] || '').trim(), String(x[8] || '').trim(), si(x[9]), num(x[10]), String(x[0] || '')]);
-  const gr = agrupar(r, x => [String(x[2]).trim(), num(x[3]), num(x[4]), String(x[5] || '').trim(), String(x[0] || '')]);
+  const gr = agrupar(r, x => [String(x[2]).trim(), num(x[3]), num(x[4]), String(x[iN] || '').trim(), String(x[0] || '')]);
 
   let n = 0;
   for (const [col, g] of [['fw', gw], ['fr', gr]]) {
