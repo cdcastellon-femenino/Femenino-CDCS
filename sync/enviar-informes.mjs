@@ -22,13 +22,25 @@ admin.initializeApp({ credential: admin.credential.cert(cred), projectId: cred.p
 const fdb = admin.firestore();
 
 const pend = await fdb.collection('cantera_informes').where('estado', '==', 'pendiente').get();
-if (pend.empty) { console.log('No hay informes pendientes de enviar.'); process.exit(0); }
+const MANUAL = process.env.GITHUB_EVENT_NAME === 'workflow_dispatch';
+if (pend.empty && !MANUAL) { console.log('No hay informes pendientes de enviar.'); process.exit(0); }
 console.log(`${pend.size} informe(s) pendiente(s).`);
 
-const USER = process.env.GMAIL_USER, PASS = process.env.GMAIL_APP_PASSWORD;
+const USER = String(process.env.GMAIL_USER || '').trim(), PASS = process.env.GMAIL_APP_PASSWORD;
 if (!USER || !PASS) { console.log('Falta configurar la cuenta de correo (secretos GMAIL_USER y GMAIL_APP_PASSWORD): los informes siguen en cola.'); process.exit(0); }
 const tr = nodemailer.createTransport({ service: 'gmail', auth: { user: USER, pass: PASS.replace(/\s+/g, '') } });
-try { await tr.verify(); } catch (e) { console.error('No se pudo entrar en la cuenta de Gmail:', e.message); process.exit(1); }
+try { await tr.verify(); console.log('Cuenta de Gmail conectada correctamente.'); } catch (e) { console.error('No se pudo entrar en la cuenta de Gmail:', e.message); process.exit(1); }
+
+// Ejecución a mano sin informes pendientes: correo de prueba a la propia cuenta del club, con un PDF de ejemplo
+if (pend.empty && MANUAL) {
+  const { default: vm } = await import('node:vm'); const { default: fs } = await import('node:fs');
+  const ctx = { window: {} }; vm.createContext(ctx); vm.runInContext(fs.readFileSync(path.join(DIR, '..', 'cantera-plantilla.js'), 'utf8'), ctx);
+  const pl = ctx.window.CANTERA_PLANTILLA, valores = { fin_entr: 'Entrenador de ejemplo', g_com: 'Esto es un informe de prueba con datos inventados.' }; let k = 0;
+  for (const sec of pl.secciones) for (const f of sec.f) { k++; if (f.t === 'escala5') valores[f.id] = 2 + (k % 4); else if (f.t === 'opciones') valores[f.id] = f.o[k % f.o.length]; }
+  const pdf = await generarPDF({ plantilla: pl, valores, anteriores: {}, ficha: { nombre: 'Jugadora de prueba', equipo: 'Cantera', edad: '12 años', posicion: 'Centrocampista' }, categoria: '', periodoNombre: pl.periodos[0], temporada: 'prueba' }, ESCUDO);
+  await tr.sendMail({ from: { name: 'CD Castellón Femenino', address: USER }, to: USER, subject: 'Prueba de envío de informes · CD Castellón Femenino', text: 'Si recibes este correo, el envío automático de informes de la cantera funciona. Se adjunta un informe de ejemplo con datos inventados.', attachments: [{ filename: 'Informe de prueba.pdf', content: pdf, contentType: 'application/pdf' }] });
+  await cerrar(); console.log('Correo de prueba enviado a la cuenta del club.'); process.exit(0);
+}
 
 const relleno = (t, m) => String(t || '').replace(/\{(\w+)\}/g, (x, k) => m[k] != null ? m[k] : x);
 let fallos = 0;
