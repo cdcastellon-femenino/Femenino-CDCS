@@ -330,7 +330,7 @@ La seguridad está en el **servidor de Google**: aunque alguien tenga el enlace 
 La pantalla de acceso (Firebase Authentication, proveedor «Correo electrónico/contraseña») tiene tres botones: **Femenino A**, **Femenino B** y **Cantera**.
 - Femenino A o B: solo se pide la contraseña de ese equipo (la web usa por dentro el usuario `femeninoa` o `femeninob`).
 - Cantera: se elige el **equipo** en un desplegable (Femenino C, Juvenil A, Cadete A, Cadete B, Infantil A, Infantil B, Alevín A, Alevín B, Benjamín) y se pone la contraseña de ese equipo. Cada entrenador solo entra en su equipo.
-- La web recuerda en ese navegador la última zona y el último equipo elegidos.
+- Al elegir Femenino A o B solo aparece la contraseña. Al elegir Cantera, el desplegable empieza en «(Selecciona equipo)» y es obligatorio. La web recuerda en ese navegador la última zona elegida.
 - Debajo, el enlace **«Administración: entrar con Google»** es para la administradora.
 - Si alguien abre `cantera.html` sin haber entrado, vuelve a esta pantalla; al cerrar sesión en la cantera también.
 

@@ -207,31 +207,31 @@
     var z = el('<div class="fbZonas" role="group" aria-label="Zona"><button type="button" data-z="femeninoa">Femenino A</button><button type="button" data-z="femeninob">Femenino B</button><button type="button" data-z="cantera">Cantera</button></div>');
     var f = el('<form id="fbForm" autocomplete="on" hidden>' +
       '<input id="fbU" name="username" autocomplete="username" style="display:none">' +
-      '<div id="fbEqW" hidden style="display:grid;gap:10px"><label for="fbEq">Equipo</label><select id="fbEq">' +
+      '<div id="fbEqW" style="display:none;gap:10px"><label for="fbEq">Equipo</label><select id="fbEq" required><option value="" selected disabled>(Selecciona equipo)</option>' +
       Object.keys(CANTERA).map(function (k) { return '<option value="' + k + '">' + CANTERA[k] + '</option>'; }).join('') + '</select></div>' +
       '<label for="fbP" id="fbPl">Contraseña</label><input id="fbP" name="password" type="password" autocomplete="current-password" required>' +
       '<button type="submit">Entrar</button><p class="err" id="fbE" role="alert" style="margin:0"></p></form>');
     var u = f.querySelector('#fbU'), eqw = f.querySelector('#fbEqW'), eq = f.querySelector('#fbEq'), pl = f.querySelector('#fbPl');
     function elegir(zona, foco) {
       z.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.z === zona)); });
-      f.hidden = false; eqw.hidden = zona !== 'cantera';
+      f.hidden = false; eqw.style.display = zona === 'cantera' ? 'grid' : 'none';
       u.value = zona === 'cantera' ? eq.value : zona;
-      pl.textContent = 'Contraseña de ' + (zona === 'cantera' ? CANTERA[eq.value] : zona === 'femeninoa' ? 'Femenino A' : 'Femenino B');
+      pl.textContent = zona === 'cantera' ? (eq.value ? 'Contraseña de ' + CANTERA[eq.value] : 'Contraseña') : 'Contraseña de ' + (zona === 'femeninoa' ? 'Femenino A' : 'Femenino B');
       try { localStorage.setItem('fb_zona', zona); } catch (x) {}
-      if (foco) setTimeout(function () { try { (zona === 'cantera' ? eq : f.fbP).focus(); } catch (x) {} }, 30);
+      if (foco) setTimeout(function () { try { (zona === 'cantera' && !eq.value ? eq : f.fbP).focus(); } catch (x) {} }, 30);
     }
     z.querySelectorAll('button').forEach(function (x) { x.onclick = function () { elegir(x.dataset.z, true); }; });
-    eq.onchange = function () { try { localStorage.setItem('fb_eq', eq.value); } catch (x) {} elegir('cantera'); f.fbP.focus(); };
+    eq.onchange = function () { elegir('cantera'); f.fbP.focus(); };
     f.onsubmit = function (ev) {
-      ev.preventDefault(); var e = f.querySelector('#fbE'), k = f.querySelector('button[type=submit]'); e.textContent = ''; k.disabled = true; k.textContent = 'Entrando…';
+      ev.preventDefault(); var e = f.querySelector('#fbE'), k = f.querySelector('button[type=submit]'); e.textContent = '';
+      if (!u.value) { e.textContent = 'Selecciona el equipo.'; eq.focus(); return; } k.disabled = true; k.textContent = 'Entrando…';
       M.auth.signInWithEmailAndPassword(auth, aCorreo(u.value), f.fbP.value).catch(function (x) { e.textContent = /incorrectos/.test(errTxt(x)) ? 'Contraseña incorrecta.' : errTxt(x); k.disabled = false; k.textContent = 'Entrar'; });
     };
     b.appendChild(z); b.appendChild(f);
     var g = document.createElement('button'); g.className = 'lnk'; g.textContent = 'Administración: entrar con Google';
     g.onclick = function () { conVentana(function () { return M.auth.signInWithPopup(auth, provider()); }).then(guardaCred).catch(alertMsg); };
     b.appendChild(g);
-    var zg = null, eg = null; try { zg = localStorage.getItem('fb_zona'); eg = localStorage.getItem('fb_eq'); } catch (x) {}
-    if (eg && CANTERA[eg]) eq.value = eg;
+    var zg = null; try { zg = localStorage.getItem('fb_zona'); } catch (x) {}
     if (zg === 'femeninoa' || zg === 'femeninob' || zg === 'cantera') elegir(zg, true);
   }
   function cambiarPass() {
