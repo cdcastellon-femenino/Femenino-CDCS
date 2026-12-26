@@ -52,7 +52,7 @@ for (const d of pend.docs) {
     const asunto = relleno(pl.correo && pl.correo.asunto || 'Informe condicional de {jugadora}', m);
     const cuerpo = relleno(pl.correo && pl.correo.cuerpo || 'Os adjuntamos el informe condicional de {jugadora}.', m);
     const info = await tr.sendMail({
-      from: { name: 'CD Castellón Femenino · Preparación Física', address: USER },
+      from: { name: 'CD Castellón Femenino', address: USER },
       to: para, subject: asunto, text: cuerpo,
       html: '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#111">' + cuerpo.split('\n').map(l => l.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))).join('<br>') + '</div>',
       attachments: [{ filename: archivo(`Informe condicional - ${m.jugadora} - ${m.periodo} ${m.temporada.replace('/', '-')}`) + '.pdf', content: pdf, contentType: 'application/pdf' }]

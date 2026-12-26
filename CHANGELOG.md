@@ -4,6 +4,7 @@ Todos los cambios de la plataforma, del más reciente al más antiguo. El detall
 
 ## 26/12/2026
 
+- **Cuenta de Gmail del club creada** para enviar los informes. El remitente de los correos pasa a ser «CD Castellón Femenino» (sin «Preparación Física»), también en la firma del texto del correo.
 - **Cantera · nuevo equipo Femenino C** (usuario `femeninoc`): aparece en la pantalla de entrada, en los botones de la administradora, en el resumen y en el control de acceso. Hay que publicar de nuevo `firestore.rules` y crear el usuario en Firebase.
 - **Cantera · corregido:** las cuentas de equipo veían los botones para cambiar a otros equipos (y el título cambiaba, aunque no veían sus datos). Ahora cada entrenador solo ve el nombre de su equipo; los botones de equipo solo aparecen con la cuenta de la administradora.
 

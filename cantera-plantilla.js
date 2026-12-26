@@ -24,7 +24,7 @@ window.CANTERA_PLANTILLA = (function () {
     periodos: ['Primer trimestre', 'Segundo trimestre', 'Tercer trimestre'],
     correo: {
       asunto: 'Informe condicional de {jugadora} · {periodo} · CD Castellón Femenino',
-      cuerpo: 'Hola, familia de {nombre}:\n\nOs adjuntamos el informe condicional de {jugadora} ({equipo}) del {periodo} de la temporada {temporada}.\n\nEn él encontraréis la valoración de cómo interpreta el juego, su trabajo en el campo y en el gimnasio (Cubofit), sus hábitos en el campo, su actitud, una gráfica con su perfil y unas recomendaciones para seguir mejorando.\n\nPara cualquier duda, podéis hablar con su entrenador o entrenadora.\n\nUn saludo,\nÁrea de Preparación Física · CD Castellón Femenino'
+      cuerpo: 'Hola, familia de {nombre}:\n\nOs adjuntamos el informe condicional de {jugadora} ({equipo}) del {periodo} de la temporada {temporada}.\n\nEn él encontraréis la valoración de cómo interpreta el juego, su trabajo en el campo y en el gimnasio (Cubofit), sus hábitos en el campo, su actitud, una gráfica con su perfil y unas recomendaciones para seguir mejorando.\n\nPara cualquier duda, podéis hablar con su entrenador o entrenadora.\n\nUn saludo,\nCD Castellón Femenino'
     },
     secciones: [
       { id: 'ficha', t: 'Datos de la jugadora', d: 'Se rellenan solos con la ficha.', f: [
