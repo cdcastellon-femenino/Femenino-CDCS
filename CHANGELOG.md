@@ -4,6 +4,7 @@ Todos los cambios de la plataforma, del más reciente al más antiguo. El detall
 
 ## 26/12/2026
 
+- **Corregido (18:15):** desde el cambio de las 15:50 no se podía entrar en Femenino A ni Femenino B. El desplegable de equipo de la cantera, aunque oculto, estaba marcado como obligatorio y el navegador bloqueaba el botón «Entrar» sin avisar. Ahora solo se exige el equipo al entrar en Cantera. Probadas las tres entradas.
 - **Cantera · «Informe final»** en lugar de «Tercer trimestre» en todos los equipos (también si la plantilla guardada todavía decía «Tercer trimestre»). En el PDF el título queda «INFORME FINAL».
 - **Envío de informes:** la web ya no promete «como máximo 10 minutos». GitHub ejecuta la tarea cada 20-40 minutos aunque esté programada cada 10, así que ahora dice «normalmente en menos de media hora». Programación movida a minutos con menos carga.
 - **Pantalla de entrada:** al elegir Femenino A o B ya no aparece el desplegable de equipo (solo la contraseña). Al elegir Cantera, el desplegable empieza en «(Selecciona equipo)» y no deja entrar sin elegir uno.

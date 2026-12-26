@@ -207,7 +207,7 @@
     var z = el('<div class="fbZonas" role="group" aria-label="Zona"><button type="button" data-z="femeninoa">Femenino A</button><button type="button" data-z="femeninob">Femenino B</button><button type="button" data-z="cantera">Cantera</button></div>');
     var f = el('<form id="fbForm" autocomplete="on" hidden>' +
       '<input id="fbU" name="username" autocomplete="username" style="display:none">' +
-      '<div id="fbEqW" style="display:none;gap:10px"><label for="fbEq">Equipo</label><select id="fbEq" required><option value="" selected disabled>(Selecciona equipo)</option>' +
+      '<div id="fbEqW" style="display:none;gap:10px"><label for="fbEq">Equipo</label><select id="fbEq"><option value="" selected disabled>(Selecciona equipo)</option>' +
       Object.keys(CANTERA).map(function (k) { return '<option value="' + k + '">' + CANTERA[k] + '</option>'; }).join('') + '</select></div>' +
       '<label for="fbP" id="fbPl">Contraseña</label><input id="fbP" name="password" type="password" autocomplete="current-password" required>' +
       '<button type="submit">Entrar</button><p class="err" id="fbE" role="alert" style="margin:0"></p></form>');
