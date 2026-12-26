@@ -4,6 +4,7 @@ Todos los cambios de la plataforma, del más reciente al más antiguo. El detall
 
 ## 26/12/2026
 
+- **Femenino A:** la pestaña de la hoja se ha renombrado a «WELLNES» (igual que en el B); la sincronización funciona con los dos nombres. Comprobado: el A está al día. Recomendación: no cambiar el orden de las preguntas de los formularios ni añadirlas en medio (sí al final).
 - **Femenino A conectado a su hoja de Google Forms.** La hoja del A llama a la pestaña «WELLNESS» (con dos eses) y en la RPE tiene una columna de peso antes de las notas. La sincronización (automática y botón de la web) ahora busca las pestañas por nombre aproximado y la columna de notas por su título, así que funciona con las dos hojas. Primera sincronización del A: 174 días.
 - **Cantera · listas de jugadoras de los 9 equipos completas.** Preparados los Excel que faltaban (Juvenil A, Cadete A y Alevín B); el Femenino C lo tenía la administradora. Los Excel están solo en `datos/cantera/` del portátil, fuera de este repositorio público.
 - **Pantalla de entrada siempre en claro:** el recuadro de la contraseña es siempre blanco con los puntos en negro (y el desplegable de equipo igual), aunque el móvil o el ordenador estén en modo oscuro.

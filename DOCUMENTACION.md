@@ -160,6 +160,7 @@ La aplicación pide los archivos con rutas del tipo `/_blob/{id}`. El adaptador 
 - Este botón solo lo tiene la administradora. Las cuentas de equipo no lo ven: en su lugar aparece «Se actualiza sola cada 30 minutos» (apartado 4.6).
 
 ### 4.6 Sincronización automática con GitHub Actions
+- **Hojas:** el Femenino B usa la hoja «FSB CONTROL CARGAS»; el **Femenino A** usa su propia hoja, conectada desde Wellness → «Conectar hoja de Google» y compartida como lector con la cuenta de servicio. Las pestañas WELLNES/WELLNESS y RPE se buscan por nombre aproximado y la columna de notas de la RPE por su título; el resto de columnas se leen por posición, así que **no hay que cambiar el orden de las preguntas** de los formularios (las nuevas, al final). Para revisar los títulos de las columnas: Actions → «Sincronizar Google Forms» → Run workflow con «diag» = 1.
 Para que los datos de los formularios se actualicen sin que nadie tenga que pulsar «Sincronizar ahora»:
 
 - **Qué hace:** cada 15 minutos (minutos 7, 22, 37 y 52), de 7:00 a 1:00 (hora de Madrid en invierno; una hora más tarde en verano), y una vez de madrugada, GitHub ejecuta `sync/sync-forms.mjs`. El programa lee la hoja de Google (pestañas WELLNES, RPE, MINUTOS FSB, CARGAS FSB y TESTS) y escribe en Firestore exactamente lo mismo que el botón de la web: `fw`, `fr`, `fx` y `cfg/main.lastSync`. Solo escribe los días que han cambiado.
