@@ -237,6 +237,7 @@ A diferencia del Femenino A y B, estos documentos se guardan con sus campos a la
 - Busca los informes con `estado = pendiente` y comprueba que la jugadora es del mismo equipo. Toma los correos de la familia **de la ficha** (el entrenador no puede escribir otro destino), genera el PDF con el escudo y lo envía desde la cuenta de Gmail del club. Después marca el informe como `enviado` (con destinatarios y fecha) o como `error` (con el motivo, que se ve en la web).
 - Secretos de GitHub necesarios: `FIREBASE_SA` (ya existe), `GMAIL_USER` (dirección de la cuenta) y `GMAIL_APP_PASSWORD` (contraseña de aplicación de Google, no la contraseña normal). Mientras falten, los informes se quedan en cola sin dar error.
 - Límite de Gmail: unos 500 correos al día, de sobra para la cantera.
+- **Prueba:** en GitHub → Actions → «Enviar informes de la cantera» → **Run workflow**. Si no hay informes pendientes, se envía un correo de prueba con un PDF de ejemplo a la propia cuenta del club.
 
 ### Protección de datos
 Los informes incluyen datos de salud de menores. El club debe tener el consentimiento de las familias para tratar esos datos y enviarlos por correo, y comprobar que los correos de las fichas son los de los tutores legales.
@@ -439,7 +440,8 @@ Los datos de la federación son públicos, pero **se guardan solo en Firebase**,
 - [x] 23/12/2026 · Sincronización automática cada 30 minutos programada en GitHub Actions (apartado 4.6).
 - [x] 23/12/2026 · Sincronización automática activada: secreto `FIREBASE_SA` guardado en GitHub y hoja compartida con la cuenta de servicio. Primera ejecución correcta a las 17:51. Clave cambiada a las 18:04 y sincronización comprobada de nuevo.
 - [x] 23/12/2026 · Cantera: informes condicionales con plantilla editable, cuentas por equipo, PDF y envío automático a las familias (apartado 4 ter).
-- [ ] **Cantera · puesta en marcha:** publicar las reglas nuevas de `firestore.rules`; crear las ocho cuentas en Authentication; crear la cuenta de Gmail del club con verificación en dos pasos y una contraseña de aplicación, y guardar `GMAIL_USER` y `GMAIL_APP_PASSWORD` como secretos de GitHub; cargar las jugadoras con los correos de las familias.
+- [x] 26/12/2026 · Cantera en marcha: reglas publicadas, 9 usuarios creados (con Femenino C), cuenta de Gmail del club con verificación en dos pasos y contraseña de aplicación guardadas como secretos; correo de prueba enviado correctamente.
+- [ ] **Cantera:** cargar las jugadoras de cada equipo con los correos de las familias.
 - [ ] **Cantera · protección de datos:** confirmar con el club el consentimiento de las familias para enviar los informes por correo.
 - [ ] **Wellness**: hay un nombre en el formulario, «T. JUEGO», sin asignar a ninguna jugadora (aviso en la sección Wellness).
 - [ ] **Decidir qué versión se usa en el día a día.** La versión dentro de Claude y la de GitHub ya **no comparten datos**: lo que se registre en una no aparece en la otra. Recomendado: usar solo la de GitHub.
