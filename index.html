@@ -1181,6 +1181,7 @@ async function gpsGuardar(){const col=k=>+$('#gm-'+k).value;const ni=col('nombre
  for(const r of GI.rows){const nm=String(r[ni]||'').trim();const jid=mp[norm(nm)];if(!jid){sk++;continue}const f0=(fi>=0&&fechaCelda(r[fi]))||fdef;const sn=si>=0?String(r[si]||'').trim():'';const f=f0+(sn?'|'+sn:'');const s=(by[f]=by[f]||{});const o=(s[jid]=s[jid]||{jid,n:nm});
   for(const [k] of GM){const c=col(k);if(c<0)continue;const v=gnum(r[c]);if(v==null)continue;if(k==='vmax')o[k]=Math.max(o[k]||0,v);else o[k]=(o[k]||0)+v}}
  const fs=Object.keys(by);if(!fs.length){toast('No se ha encontrado ninguna jugadora con ficha');return}
+ for(const f of new Set(fs.filter(k=>k.includes('|')).map(k=>k.split('|')[0]))){const viejo='gps-'+GI.tipo+'-'+f;if(S.gps[viejo]&&!S.gps[viejo].nombre&&!S.gps[viejo].jornada)await del('gps',viejo)}
  for(const k of fs){const [f,sn]=k.split('|');const nmS=sn||nom2;const id='gps-'+GI.tipo+'-'+f+(nmS?'-'+norm(nmS).replace(/[^a-z0-9]+/g,'-').slice(0,30):'');const old=S.gps[id];
   await save('gps',jorRiv({...(old&&old.tipo==='partido'?{jornada:old.jornada,rival:old.rival}:{}),id,tipo:GI.tipo,fecha:f,nombre:nmS||(old&&old.nombre)||'',md:md||(old&&old.md)||'',filas:Object.values(by[k]).map(o=>{for(const k in o)if(typeof o[k]==='number')o[k]=Math.round(o[k]*100)/100;return o})}),true)}
  close();render();toast(`${fs.length} sesión(es) importada(s)${sk?' · '+sk+' filas sin jugadora':''}`)}
