@@ -1174,6 +1174,7 @@ function gpsMap(){const hd=GI.hd,m=adivinar(hd);const opt=sel=>`<option value="-
  const nomsUI=()=>{const ni=+$('#gm-nombre').value;if(ni<0){$('#gNoms').innerHTML='<p class="les">Elige la columna de la jugadora.</p>';return}const mp=mapaNombres();const sin=[...new Set(GI.rows.map(r=>String(r[ni]||'').trim()).filter(x=>x&&!mp[norm(x)]&&!/^(total|media|promedio|average|team)/i.test(x)))];
   $('#gNoms').innerHTML=sin.length?`<h3>Nombres sin ficha</h3><p class="mut small" style="margin-top:-6px">Asígnalos a su jugadora (se recordará para la próxima vez) o déjalos sin importar.</p><div class="sinl">${sin.map(x=>`<div><span>${esc(x)}</span><select data-gn="${esc(x)}"><option value="">No importar</option>${jOpts().map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('')}</select></div>`).join('')}</div>`:''};
  nomsUI();$('#gm-nombre').onchange=nomsUI;$('#gOk').onclick=gpsGuardar}
+function jorRiv(o){if(!o||o.tipo!=='partido'||o.jornada||o.rival)return o;const n=String(o.nombre||'');const m=n.match(/^\s*(J\s*\d+|Amistoso|Copa[^·]*)\s*[·\-–|]\s*(.+)$/i);if(m){o.jornada=m[1].replace(/\s+/g,'');o.rival=m[2].trim()}else if(n){const v=n.match(/^\s*J\s*(\d+)\s+vs\.?\s+(.+)$/i);if(v){o.jornada='J'+v[1];o.rival=v[2].trim()}else o.rival=n}return o}
 async function gpsGuardar(){const col=k=>+$('#gm-'+k).value;const ni=col('nombre');if(ni<0){toast('Elige la columna de la jugadora');return}
  for(const s of document.querySelectorAll('#gNoms select[data-gn]'))if(s.value){const j={...S.jugadoras[s.value]};j.alias=[...new Set([...(j.alias||[]),norm(s.dataset.gn)])];await save('jugadoras',j,true)}
  const mp=mapaNombres();const fi=col('fecha'),si=$('#gm-ses')?col('ses'):-1,fdef=$('#gF').value||hoy(),nom2=$('#gN').value.trim(),md=$('#gMD')?$('#gMD').value:'';const by={};let sk=0;
@@ -1181,7 +1182,7 @@ async function gpsGuardar(){const col=k=>+$('#gm-'+k).value;const ni=col('nombre
   for(const [k] of GM){const c=col(k);if(c<0)continue;const v=gnum(r[c]);if(v==null)continue;if(k==='vmax')o[k]=Math.max(o[k]||0,v);else o[k]=(o[k]||0)+v}}
  const fs=Object.keys(by);if(!fs.length){toast('No se ha encontrado ninguna jugadora con ficha');return}
  for(const k of fs){const [f,sn]=k.split('|');const nmS=sn||nom2;const id='gps-'+GI.tipo+'-'+f+(nmS?'-'+norm(nmS).replace(/[^a-z0-9]+/g,'-').slice(0,30):'');const old=S.gps[id];
-  await save('gps',{id,tipo:GI.tipo,fecha:f,nombre:nmS||(old&&old.nombre)||'',md:md||(old&&old.md)||'',filas:Object.values(by[k]).map(o=>{for(const k in o)if(typeof o[k]==='number')o[k]=Math.round(o[k]*100)/100;return o})},true)}
+  await save('gps',jorRiv({...(old&&old.tipo==='partido'?{jornada:old.jornada,rival:old.rival}:{}),id,tipo:GI.tipo,fecha:f,nombre:nmS||(old&&old.nombre)||'',md:md||(old&&old.md)||'',filas:Object.values(by[k]).map(o=>{for(const k in o)if(typeof o[k]==='number')o[k]=Math.round(o[k]*100)/100;return o})}),true)}
  close();render();toast(`${fs.length} sesión(es) importada(s)${sk?' · '+sk+' filas sin jugadora':''}`)}
 const g90=(o,k)=>o.min>0&&GSUM.includes(k)&&k!=='min'?o[k]/o.min*90:o[k];
 function refPartido(jid){const ms=Object.values(S.gps).filter(s=>s.tipo==='partido').flatMap(s=>s.filas.filter(f=>f.jid===jid&&(f.min==null||f.min>=30)));if(!ms.length)return null;const r={};for(const [k] of GM){const v=ms.map(f=>f.min?g90(f,k):f[k]).filter(x=>x!=null);r[k]=v.length?(k==='vmax'?Math.max(...v):v.reduce((a,b)=>a+b,0)/v.length):null}return r}
@@ -1621,7 +1622,7 @@ $('#eqT').textContent='FEMENINO '+EQ;document.title='Castellón Femenino · Feme
  try{db=window.claude&&window.claude.use?await window.claude.use('db'):null}catch{db=null}
  if(!db){clearTimeout(tm);sync.textContent='Sin conexión';aviso('No hay conexión con la base de datos del club: puedes probar la herramienta, pero los cambios no se guardarán. Inicia sesión con una cuenta con permiso de editor.');return}
  const got=new Set();let autoS=0;
- COLS.forEach(c=>{try{db.collection(cn(c)).onSnapshot(snap=>{const o={};snap.docs.forEach(d=>{const v=d.data();const id=d.id||v.id;o[id]={...v,id}});S[c]=o;
+ COLS.forEach(c=>{try{db.collection(cn(c)).onSnapshot(snap=>{const o={};snap.docs.forEach(d=>{const v=d.data();const id=d.id||v.id;o[id]={...v,id};if(c==='gps')jorRiv(o[id])});S[c]=o;
   if(!snap.metadata||snap.metadata.fromCache===false||got.size<COLS.length)got.add(c);if(got.size===COLS.length){clearTimeout(tm);sync.textContent='Datos sincronizados';aviso('');if(!autoS){autoS=1;const l=cfg().lastSync;if(!l||Date.now()-new Date(l)>15*60e3)setTimeout(sincronizar,300)}}render()},
   err=>{clearTimeout(tm);sync.textContent='Error de acceso';aviso('No se pueden leer los datos: '+(err&&err.message||err)+'. Solo las personas con permiso de editor pueden ver y registrar datos de salud.')})}catch(e){aviso('Error al conectar: '+e.message)}});
 })();
