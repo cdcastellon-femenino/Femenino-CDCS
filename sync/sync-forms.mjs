@@ -30,7 +30,8 @@ function fTemp(t) {
   else { const d = new Date(); const st = d.getMonth() + 1 >= 7 ? d.getFullYear() : d.getFullYear() - 1; y = mo >= 7 ? st : st + 1; }
   return y + '-' + pad(mo) + '-' + pad(+m[1]);
 }
-function fISO(t) { const m = String(t || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? m[3] + '-' + pad(+m[2]) + '-' + pad(+m[1]) : null; }
+// Si la fecha elegida tiene un año imposible (p. ej. 0026), se usa la marca temporal de la respuesta
+function fISO(t) { const m = String(t || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m && +m[3] >= 2000 && +m[3] < 2100 ? m[3] + '-' + pad(+m[2]) + '-' + pad(+m[1]) : null; }
 function agrupar(rows, map) {
   const g = {};
   for (const r of rows) { if (!r || !r[2] || !String(r[2]).trim()) continue; const f = fISO(r[1]) || fISO(r[0]); if (!f) continue; (g[f] = g[f] || []).push(map(r)); }
@@ -87,6 +88,7 @@ async function sincronizar(eq) {
   let n = 0;
   for (const [col, g] of [['fw', gw], ['fr', gr]]) {
     const old = await leerCol(cn(col));
+    for (const f of Object.keys(old)) if (!/^20\d\d-/.test(f) && !g[f]) { await fdb.collection(cn(col)).doc(f).delete(); console.log(`Femenino ${eq}: borrado un día con fecha imposible (${f}) en ${col}`); n++; }
     for (const f of Object.keys(g)) {
       if (old[f] && JSON.stringify(old[f].rows) === JSON.stringify(g[f])) continue;
       await fdb.collection(cn(col)).doc(f).set(enc({ id: f, fecha: f, rows: g[f], mod: new Date().toISOString() }));
