@@ -63,8 +63,20 @@ async function sincronizar(eq) {
   const sheet = eq === 'B' ? SHEET_B : (cfg.sheet || '');
   if (!sheet) { console.log(`Femenino ${eq}: sin hoja conectada, se omite.`); return; }
 
-  const w = await getVals(sheet, 'WELLNES!A2:M');
-  const r = await getVals(sheet, 'RPE!A2:H');
+  // Las pestañas se buscan por nombre aproximado (WELLNES, Wellness, Respuestas wellness…)
+  const client = await auth.getClient();
+  const meta = (await client.request({ url: 'https://sheets.googleapis.com/v4/spreadsheets/' + encodeURIComponent(sheet) + '?fields=sheets.properties.title' })).data;
+  const titulos = (meta.sheets || []).map(x => x.properties.title);
+  const busca = re => titulos.find(t => re.test(t.normalize('NFD').replace(/[\u0300-\u036f]/g, '')));
+  const tW = busca(/^wellnes{1,2}$/i) || busca(/wellnes/i), tR = busca(/^rpe$/i) || busca(/rpe/i);
+  if (!tW || !tR) {
+    console.log(`Femenino ${eq}: pestañas de la hoja → ${titulos.map(t => '«' + t + '»').join(', ')}`);
+    for (const t of titulos.slice(0, 6)) { try { const h = await getVals(sheet, `'${t.replace(/'/g, "''")}'!A1:P1`); console.log(`  «${t}» columnas: ${(h[0] || []).join(' | ')}`); } catch (e) {} }
+    throw new Error(`No encuentro la pestaña ${!tW ? 'WELLNES' : 'RPE'} en la hoja (hay: ${titulos.join(', ')})`);
+  }
+  const q = t => `'${t.replace(/'/g, "''")}'`;
+  const w = await getVals(sheet, `${q(tW)}!A2:M`);
+  const r = await getVals(sheet, `${q(tR)}!A2:H`);
   const gw = agrupar(w, x => [String(x[2]).trim(), num(x[3]), num(x[4]), num(x[5]), si(x[6]), String(x[7] || '').trim(), String(x[8] || '').trim(), si(x[9]), num(x[10]), String(x[0] || '')]);
   const gr = agrupar(r, x => [String(x[2]).trim(), num(x[3]), num(x[4]), String(x[5] || '').trim(), String(x[0] || '')]);
 
