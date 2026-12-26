@@ -4,6 +4,7 @@ Todos los cambios de la plataforma, del más reciente al más antiguo. El detall
 
 ## 26/12/2026
 
+- **Cantera · «Informe final»** en lugar de «Tercer trimestre» en todos los equipos (también si la plantilla guardada todavía decía «Tercer trimestre»). En el PDF el título queda «INFORME FINAL».
 - **Envío de informes:** la web ya no promete «como máximo 10 minutos». GitHub ejecuta la tarea cada 20-40 minutos aunque esté programada cada 10, así que ahora dice «normalmente en menos de media hora». Programación movida a minutos con menos carga.
 - **Pantalla de entrada:** al elegir Femenino A o B ya no aparece el desplegable de equipo (solo la contraseña). Al elegir Cantera, el desplegable empieza en «(Selecciona equipo)» y no deja entrar sin elegir uno.
 - **Cantera · listas de jugadoras preparadas** para importar en la web (Infantil A, Infantil B, Cadete B, Benjamín y Alevín A), en el formato de «Importar desde Excel». Por tratarse de datos de menores, los Excel **no se suben a este repositorio público**: están en la carpeta `datos/cantera/` del portátil (excluida con `.gitignore`). Pendientes: Femenino C, Juvenil A, Cadete A y Alevín B.

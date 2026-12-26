@@ -60,6 +60,7 @@ for (const d of pend.docs) {
     if (!inf.plantilla) throw new Error('Falta la plantilla del informe: vuelve a pulsar «Enviar a la familia».');
     const pdf = await generarPDF(inf, ESCUDO);
     const pl = inf.plantilla, ficha = inf.ficha || {};
+    if (inf.periodoNombre === 'Tercer trimestre') inf.periodoNombre = 'Informe final';
     const m = { jugadora: ficha.nombre || inf.jugadora || '', nombre: j.nombre || '', equipo: ficha.equipo || '', periodo: inf.periodoNombre || '', temporada: inf.temporada || '' };
     const asunto = relleno(pl.correo && pl.correo.asunto || 'Informe condicional de {jugadora}', m);
     const cuerpo = relleno(pl.correo && pl.correo.cuerpo || 'Os adjuntamos el informe condicional de {jugadora}.', m);

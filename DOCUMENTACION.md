@@ -199,7 +199,7 @@ Apartado independiente del Femenino A y del Femenino B (que no cambian). Los ent
 - En **Control de acceso** hay interruptores para cerrar toda la cantera (`cerradoCantera`) o cada equipo (`cerrado_juvenila`, `cerrado_cadetea`…).
 
 ### Qué ve cada entrenador
-1. **Informes**: elige periodo (primer, segundo o tercer trimestre) y temporada, y ve la lista de sus jugadoras con el estado del informe (Sin empezar, Borrador, Enviándose, Enviado, Error). El informe es **el mismo para todas las categorías**, con **una pregunta y un desplegable** por aspecto, para rellenarlo en **unos 5 minutos por jugadora** (39 preguntas):
+1. **Informes**: elige periodo (primer trimestre, segundo trimestre o informe final) y temporada, y ve la lista de sus jugadoras con el estado del informe (Sin empezar, Borrador, Enviándose, Enviado, Error). El informe es **el mismo para todas las categorías**, con **una pregunta y un desplegable** por aspecto, para rellenarlo en **unos 5 minutos por jugadora** (39 preguntas):
    - Datos de la jugadora (salen solos de la ficha) y entrenador/a (se recuerda para las siguientes jugadoras).
    - **En el campo:**
      - **Interpretación del juego** (entrenamientos y partidos): si es proactiva o reactiva, valentía, calidad en las situaciones de juego, si propone situaciones de juego nuevas, toma de decisiones, lectura del juego y anticipación, comprensión de las consignas y si rinde más en partidos o en entrenamientos.

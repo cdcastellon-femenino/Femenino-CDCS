@@ -129,7 +129,7 @@
     tjs.forEach(function (t) { if (ci < NC - 1 && alt[ci] > 0 && alt[ci] + t.alto / 2 > objetivo) ci++; cols[ci].push(t.html); alt[ci] += t.alto + 12; });
     return '<div class="icn">' +
       '<div class="cab"><img src="' + esc(d.escudo || 'escudo.png') + '" alt=""><div class="q"><small>CD CASTELLÓN FEMENINO · CANTERA · INFORME CONDICIONAL</small><h1>' + esc(ficha.nombre || '') + '</h1><div class="meta">' + meta.join('') + '</div></div>' +
-      '<div class="per"><span>INFORME</span><b>' + esc(String(d.periodo || '').toUpperCase()) + '</b><span style="margin-top:6px">TEMPORADA ' + esc(d.temporada || '') + '</span></div></div>' +
+      '<div class="per">' + (/^informe/i.test(d.periodo || '') ? '' : '<span>INFORME</span>') + '<b>' + esc(String(d.periodo || '').toUpperCase()) + '</b><span style="margin-top:6px">TEMPORADA ' + esc(d.temporada || '') + '</span></div></div>' +
       '<div class="cue">' + cols.map(function (c) { return '<div class="col">' + c.join('') + '</div>'; }).join('') + '</div>' +
       '<div class="pie"><span>CD Castellón Femenino · Cantera</span><span>Escala: ' + (pl.escala || []).map(function (t, k) { return (k + 1) + ' ' + esc(t); }).join(' · ') + '</span></div>' +
       '</div>';
