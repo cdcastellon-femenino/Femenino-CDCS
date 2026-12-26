@@ -11,9 +11,9 @@
 <meta name="theme-color" content="#111111">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&family=Comfortaa:wght@700&display=swap" rel="stylesheet">
-<script src="firebase-config.js?v=19"></script>
-<script src="cantera-plantilla.js?v=26"></script>
-<script src="informe-render.js?v=22"></script>
+<script src="firebase-config.js?v=20"></script>
+<script src="cantera-plantilla.js?v=27"></script>
+<script src="informe-render.js?v=23"></script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0c0c0c);--ink:light-dark(#0c0c0c,#f4f4f4);--mut:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#dcdcdc,#2c2c2c);--soft:light-dark(#f3f3f3,#181818);--inv:light-dark(#0c0c0c,#f4f4f4);--invk:light-dark(#fff,#0c0c0c);--verde:light-dark(#1d8a3a,#34b354);--amar:light-dark(#8a6a00,#f2c200);--rojo:light-dark(#d4140f,#ff4a3d);--azul:light-dark(#1f5fbf,#6ea4ff)}
 *{box-sizing:border-box;min-width:0}
@@ -37,7 +37,7 @@ header{border-bottom:3px solid var(--inv)}
 nav.tabs{display:flex;gap:0;overflow-x:auto;background:var(--inv)}
 nav.tabs button{background:transparent;color:var(--invk);border:0;border-bottom:4px solid transparent;font-size:17px;padding:0 18px;white-space:nowrap}
 nav.tabs button[aria-current=true]{border-bottom-color:var(--invk)}
-.eqs{display:flex;flex-wrap:wrap;gap:6px;padding:14px 0}
+.eqs{display:flex;flex-wrap:wrap;gap:6px;padding:14px 0}.eqs[hidden]{display:none!important}
 .eqs button{min-height:38px;font-size:15px}.eqs button[aria-current=true]{background:var(--inv);color:var(--invk)}
 main{padding:22px 0 90px}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.row>*{flex:1 1 200px}
@@ -136,7 +136,7 @@ function pantallaLogin(){gate.hidden=false;gMsg('Informes condicionales de la ca
  setTimeout(()=>{try{$('#lu').focus()}catch{}},50)}
 async function salir(){await A.signOut(auth);location.href='index.html'}
 A.onAuthStateChanged(auth,async user=>{
- S.unsub.forEach(f=>f());S.unsub=[];
+ S.unsub.forEach(f=>f());S.unsub=[];S.rol=null;
  if(!user){S.user=null;location.replace('index.html');return}
  S.user=user;gMsg('Conectando…');$('#gBody').innerHTML='';
  const c=cuentaDe(user);
@@ -338,8 +338,8 @@ function cerrarDlg(){const d=$('#dlg');if(d.open)d.close()}
 /* ---------- acciones ---------- */
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-x]');if(!t)return;const x=t.dataset.x,v=t.dataset.v;
  if(x==='vista'){if(S.vista==='editar')await guardarInf(true);if(S.vista==='plantilla'&&v!=='plantilla')PL=null;S.vista=v;window.scrollTo(0,0);render()}
- else if(x==='eq'){if(S.vista==='editar'){await guardarInf(true);S.vista='informes'}S.eq=v;try{localStorage.setItem('cn_eq',v)}catch{};render()}
- else if(x==='irEq'){S.eq=v;try{localStorage.setItem('cn_eq',v)}catch{};S.vista='informes';render()}
+ else if(x==='eq'){if(S.rol!=='admin')return;if(S.vista==='editar'){await guardarInf(true);S.vista='informes'}S.eq=v;try{localStorage.setItem('cn_eq',v)}catch{};render()}
+ else if(x==='irEq'){if(S.rol!=='admin')return;S.eq=v;try{localStorage.setItem('cn_eq',v)}catch{};S.vista='informes';render()}
  else if(x==='salir')salir();
  else if(x==='abrirInf')abrirInforme(v);
  else if(x==='volver'){await guardarInf(true);S.vista='informes';render()}

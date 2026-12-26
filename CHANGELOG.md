@@ -2,6 +2,10 @@
 
 Todos los cambios de la plataforma, del más reciente al más antiguo. El detalle técnico está en [DOCUMENTACION.md](DOCUMENTACION.md).
 
+## 26/12/2026
+
+- **Cantera · corregido:** las cuentas de equipo veían los botones para cambiar a otros equipos (y el título cambiaba, aunque no veían sus datos). Ahora cada entrenador solo ve el nombre de su equipo; los botones de equipo solo aparecen con la cuenta de la administradora.
+
 ## 25/12/2026
 
 - **Sincronización más resistente.** A las 23:26 la sincronización falló porque Google Sheets no estaba disponible unos segundos (error 503). Ahora, ante errores pasajeros de Google, se reintenta hasta 4 veces (a los 5, 15, 30 y 60 segundos); si aun así no responde, no se marca como error y se recoge en la siguiente ejecución.
