@@ -450,7 +450,10 @@ Los datos de la federación son públicos, pero **se guardan solo en Firebase**,
 - [x] Botón **Exportar copia de seguridad** en la web (apartado 4.2 bis).
 - [ ] **Copias de seguridad**: el plan gratuito no las hace automáticamente. Falta acordar quién descarga la copia, cada cuánto (recomendado: una vez por semana) y dónde se guarda.
 - [ ] **Archivos huérfanos**: al borrar un registro con PDF o fotos, el archivo sigue en `blobs`. No molesta, pero ocupa espacio; si un día se acerca al límite del plan gratuito (1 GB) habrá que limpiarlos.
-- [ ] **Femenino A**: conectar su hoja de Google Forms, cargar sus PDF de GPS y los datos de su liga en la federación (FFCV) cuando estén disponibles.
+- [x] **Femenino A**: hoja de Google Forms conectada (wellness y RPE) y GPS de la temporada 2026/27 cargado hasta el 19/12/2026 (20 partidos y 63 entrenamientos).
+- [ ] **Femenino A**: datos de su liga en la federación (FFCV) cuando estén disponibles; GPS de la J1, J3 y J7 si existen.
+
+**Importar GPS con muchas sesiones en un solo archivo.** El importador de GPS reconoce una columna «Sesión», «Partido» o «Rival»: cada valor distinto se guarda como una sesión aparte. En partidos, un nombre del tipo «J2 · Mislata CF» o «Amistoso · Levante B» se separa en jornada y rival. Al reimportar, las sesiones sin nombre de esas mismas fechas se borran para que no queden duplicadas. Los Excel de la temporada están en `datos/femenino-a/` del portátil (no en GitHub).
 - [ ] **Federación (FFCV)**: la actualización de clasificación, actas y rivales sigue siendo manual (la hace Claude con el navegador). Valorar automatizarla.
 - [ ] **Protección de datos (RGPD)**: hay datos de salud de jugadoras, algunas menores. Revisar con el club el consentimiento de las familias, quién tiene acceso, cuánto tiempo se guardan los datos y aceptar los términos de tratamiento de datos de Google Cloud / Firebase para el proyecto.
 - [ ] **Opcional**: activar la Verificación de aplicaciones (App Check) de Firebase como protección extra frente a abusos, y valorar la verificación de la app en Google para quitar el aviso «Google no ha verificado esta aplicación».
