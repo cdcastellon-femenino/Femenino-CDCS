@@ -2,8 +2,9 @@ name: Enviar informes de la cantera
 
 on:
   schedule:
-    # Cada 10 minutos de 6:00 a 22:50 UTC (7:00 a 23:50 en Madrid en invierno)
-    - cron: '*/10 6-22 * * *'
+    # Programado cada 10 minutos en minutos poco usados, de 6:00 a 22:59 UTC (7:00 a 23:59 en Madrid en invierno).
+    # GitHub retrasa las tareas programadas cuando tiene carga: en la práctica sale cada 20-40 minutos.
+    - cron: '4,14,24,34,44,54 6-22 * * *'
   workflow_dispatch: {}
 
 concurrency:

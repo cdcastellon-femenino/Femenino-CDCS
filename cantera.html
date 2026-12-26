@@ -184,7 +184,7 @@ function rInformes(){selPeriodo();const js=jugsEq(S.eq);
  <div class="row" style="margin-top:14px"><label>Periodo<select id="selPer">${periodos().map((p,i)=>`<option value="${i}" ${i===S.periodo?'selected':''}>${esc(p)}</option>`).join('')}</select></label><label>Temporada<select id="selTemp">${temporadas().map(t=>`<option ${t===S.temporada?'selected':''}>${t}</option>`).join('')}</select></label></div>
  <div class="kpis"><div><b>${js.length}</b>Jugadoras</div><div><b class="st-enviado">${cnt('enviado')}</b>Enviados</div><div><b class="st-pendiente">${cnt('pendiente')}</b>Enviándose</div><div><b class="st-borrador">${cnt('borrador')}</b>Borradores</div><div><b>${cnt('no')}</b>Sin empezar</div>${cnt('error')?`<div><b class="st-error">${cnt('error')}</b>Con error</div>`:''}</div>
  ${js.length?`<table><thead><tr><th>Jugadora</th><th>Estado</th><th></th></tr></thead><tbody>${filas}</tbody></table>`:`<div class="card">Todavía no hay jugadoras en este equipo. Añádelas en el apartado <b>Jugadoras</b>.</div>`}
- <p class="small mut">Los informes se envían por correo a la familia en PDF. Al pulsar «Enviar a la familia» salen en unos minutos (como máximo 10).</p>`;
+ <p class="small mut">Los informes se envían por correo a la familia en PDF. Al pulsar «Enviar a la familia» normalmente llegan en menos de media hora (entre las 7:00 y las 0:00).</p>`;
  $('#selPer').onchange=e=>{S.periodo=+e.target.value;render()};$('#selTemp').onchange=e=>{S.temporada=e.target.value;render()}}
 
 /* ---------- informes: editor ---------- */
@@ -228,7 +228,7 @@ function pintaProgreso(){const e=$('#progreso');if(!e)return;const [h,t]=cuenta(
 function pintaEstadoEditor(){if(S.vista!=='editar')return;const i=S.inf[S.abierto.id];const e=estadoInf(i);const j=S.jug[S.abierto.jid];const box=$('#estadoEd');if(!box)return;
  const dest=[j.tutor1Correo,j.tutor2Correo].filter(correoOk);
  box.innerHTML=(e==='enviado'?`<div class="card"><span class="tag st-enviado">Enviado</span> el ${fmtTs(i.envio&&i.envio.enviadoEn)} a ${esc((i.envio&&i.envio.para||[]).join(', '))}. Si lo modificas, puedes volver a enviarlo.</div>`:'')+
- (e==='pendiente'?`<div class="card"><span class="tag st-pendiente">Enviándose</span> Saldrá en unos minutos hacia ${esc(dest.join(', '))}. <button class="mini" data-x="cancelarEnv">Cancelar el envío</button></div>`:'')+
+ (e==='pendiente'?`<div class="card"><span class="tag st-pendiente">Enviándose</span> Saldrá en menos de media hora hacia ${esc(dest.join(', '))}. <button class="mini" data-x="cancelarEnv">Cancelar el envío</button></div>`:'')+
  (e==='error'?`<div class="card err">No se pudo enviar: ${esc(i.envio&&i.envio.error)}</div>`:'')+
  (dest.length?'':`<div class="aviso">Esta jugadora no tiene ningún correo de la familia. Añádelo en <b>Jugadoras</b> para poder enviar el informe.</div>`);
  const b=$('#btEnv');if(b)b.disabled=!dest.length||e==='pendiente'}
@@ -248,10 +248,10 @@ async function previa(){const {id,jid}=S.abierto;const j=S.jug[jid];const i=S.in
  $('#impr').innerHTML=h;abrirDlg('Vista previa',`<div class="prev"><div class="prevIn">${h}</div></div>`,[['Imprimir o guardar en PDF','imprimir',1]]);
  const box=$('#dlgB .prev'),inn=$('#dlgB .prevIn');InformeRender.ajustar(inn);const k=Math.min(1,(box.clientWidth||700)/1123);box.style.height=(794*k)+'px';inn.style.transform=`scale(${k})`;InformeRender.ajustar($('#impr'))}
 async function enviarInf(){const {id,jid}=S.abierto;const j=S.jug[jid];const dest=[j.tutor1Correo,j.tutor2Correo].filter(correoOk);if(!dest.length)return;
- const [h,t]=cuenta();abrirDlg('Enviar el informe a la familia',`${h<t?`<p class="aviso"><b>Faltan ${t-h} de ${t} preguntas por responder.</b> No saldrán en el informe.</p>`:''}<p>Se enviará el informe de <b>${esc(nomJ(j))}</b> en PDF a:</p><ul>${dest.map(d=>`<li><b>${esc(d)}</b></li>`).join('')}</ul><p class="small mut">Revisa antes la vista previa. El correo sale en unos minutos (como máximo 10) desde la cuenta del Área de Preparación Física.</p>`,[['Sí, enviar','confEnviar',1]])}
+ const [h,t]=cuenta();abrirDlg('Enviar el informe a la familia',`${h<t?`<p class="aviso"><b>Faltan ${t-h} de ${t} preguntas por responder.</b> No saldrán en el informe.</p>`:''}<p>Se enviará el informe de <b>${esc(nomJ(j))}</b> en PDF a:</p><ul>${dest.map(d=>`<li><b>${esc(d)}</b></li>`).join('')}</ul><p class="small mut">Revisa antes la vista previa. El correo suele llegar en menos de media hora (los envíos se hacen entre las 7:00 y las 0:00).</p>`,[['Sí, enviar','confEnviar',1]])}
 async function confEnviar(){cerrarDlg();const {id,jid}=S.abierto;const j=S.jug[jid];const i=S.inf[id]||{periodo:S.periodo,temporada:S.temporada};
  const ok=await guardarInf(true,{estado:'pendiente',plantilla:clon(P()),ficha:fichaDe(j),categoria:EQC[j.equipo],anteriores:anteriores(jid,{...i,id}),solicitado:F.serverTimestamp(),solicitadoPor:cuentaDe(S.user)||S.user.email,envio:F.deleteField()});
- if(ok)toast('Informe en cola: saldrá en unos minutos')}
+ if(ok)toast('Informe en cola: llegará en menos de media hora')}
 async function cancelarEnv(){const {id}=S.abierto;try{await F.updateDoc(F.doc(fdb,'cantera_informes',id),{estado:'borrador'});toast('Envío cancelado')}catch(x){toast('No se pudo cancelar: '+(x.code||x.message))}}
 
 /* ---------- jugadoras ---------- */

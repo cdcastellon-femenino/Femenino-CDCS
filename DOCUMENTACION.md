@@ -52,7 +52,7 @@ En GitHub solo está el **código**. **Los datos de las jugadoras no están en G
 | `cantera-plantilla.js` | Plantilla recomendada del informe |
 | `informe-render.js` | Diseño del informe (vista previa y PDF) |
 | `sync/enviar-informes.mjs`, `sync/informe-pdf.mjs` | Envío automático de los informes por correo y generación del PDF con Chrome |
-| `.github/workflows/enviar-informes.yml` | Tarea programada que envía los informes cada 10 minutos |
+| `.github/workflows/enviar-informes.yml` | Tarea programada que envía los informes (programada cada 10 minutos; en la práctica cada 20-40) |
 | `firestore.rules` | Copia de referencia de las reglas de seguridad de Firestore. **Las reglas que se aplican son las publicadas en la consola de Firebase**; este archivo hay que mantenerlo igual a mano |
 | `README.md` | Descripción general del proyecto |
 | `.gitignore` | Impide subir la carpeta `datos/` (copias de seguridad con datos de jugadoras) y `node_modules/` |
@@ -234,7 +234,7 @@ Una sola página A4 apaisada, inspirada en el modelo del club pero propia: cabec
 A diferencia del Femenino A y B, estos documentos se guardan con sus campos a la vista (no dentro de `j`), para que las reglas de seguridad puedan comprobar el equipo.
 
 ### Envío automático de los correos (GitHub Actions)
-- Tarea `.github/workflows/enviar-informes.yml`, cada 10 minutos de 7:00 a 23:50 (hora de Madrid en invierno). Programas: `sync/enviar-informes.mjs` y `sync/informe-pdf.mjs`.
+- Tarea `.github/workflows/enviar-informes.yml`, programada cada 10 minutos de 7:00 a 23:59 (hora de Madrid en invierno). GitHub retrasa las tareas programadas cuando tiene carga, así que en la práctica se ejecuta cada 20-40 minutos: un informe suele llegar en menos de media hora y, como mucho, en unos 45 minutos. Lo que se envíe por la noche sale a partir de las 7:00. Para enviarlo al momento: GitHub → Actions → «Enviar informes de la cantera» → Run workflow. Programas: `sync/enviar-informes.mjs` y `sync/informe-pdf.mjs`.
 - Busca los informes con `estado = pendiente` y comprueba que la jugadora es del mismo equipo. Toma los correos de la familia **de la ficha** (el entrenador no puede escribir otro destino), genera el PDF con el escudo y lo envía desde la cuenta de Gmail del club. Después marca el informe como `enviado` (con destinatarios y fecha) o como `error` (con el motivo, que se ve en la web).
 - Secretos de GitHub necesarios: `FIREBASE_SA` (ya existe), `GMAIL_USER` (dirección de la cuenta) y `GMAIL_APP_PASSWORD` (contraseña de aplicación de Google, no la contraseña normal). Mientras falten, los informes se quedan en cola sin dar error.
 - Límite de Gmail: unos 500 correos al día, de sobra para la cantera.
