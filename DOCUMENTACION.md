@@ -411,6 +411,8 @@ La FFCV no permite consultar sus datos desde otra web, así que la actualizació
    - `riv/propias`: detalle de cada partido del Castellón B (once, banquillo, cambios, goles, tarjetas).
 3. Antes de guardar se comprueba que el resultado es idéntico al calculado por separado y que las goleadoras coinciden con la tabla oficial.
 
+**Femenino A (Tercera Federación, Grupo VI)**: se hace igual, con la API pública de la web de competiciones de la FFCV (`api/filtros/jornadas_fetch.php`, `api/partidos/resultados_por_grupo_jornada_data.php`, `api/partidos/ficha_partido_ajax.php` y `api/clasificaciones/clasificaciones_ajax.php`; competición 905431518, grupo 905431519). La clasificación se toma de la oficial (incluye los desempates por enfrentamiento directo) y se guarda en `a_riv/liga`, `a_riv/plantillas` y `a_riv/propias`.
+
 Los datos de la federación son públicos, pero **se guardan solo en Firebase**, igual que el resto: el repositorio no contiene datos.
 
 ## 9. Estado: qué está hecho y qué falta
@@ -451,7 +453,8 @@ Los datos de la federación son públicos, pero **se guardan solo en Firebase**,
 - [ ] **Copias de seguridad**: el plan gratuito no las hace automáticamente. Falta acordar quién descarga la copia, cada cuánto (recomendado: una vez por semana) y dónde se guarda.
 - [ ] **Archivos huérfanos**: al borrar un registro con PDF o fotos, el archivo sigue en `blobs`. No molesta, pero ocupa espacio; si un día se acerca al límite del plan gratuito (1 GB) habrá que limpiarlos.
 - [x] **Femenino A**: hoja de Google Forms conectada (wellness y RPE) y GPS de la temporada 2026/27 cargado hasta el 19/12/2026 (20 partidos y 63 entrenamientos).
-- [ ] **Femenino A**: datos de su liga en la federación (FFCV) cuando estén disponibles; GPS de la J1, J3 y J7 si existen.
+- [x] **27/12/2026 · Femenino A: datos de la federación (Tercera Federación Femenina, Grupo VI) cargados hasta la jornada 13**: clasificación oficial, calendario de las jornadas 14–26, goleadoras, plantillas y estadísticas de los 14 equipos y estadísticas propias del Castellón A (colección `a_riv`).
+- [ ] **Femenino A**: GPS de la J1, J3 y J7 si existen.
 
 **Importar GPS con muchas sesiones en un solo archivo.** El importador de GPS reconoce una columna «Sesión», «Partido» o «Rival»: cada valor distinto se guarda como una sesión aparte. En partidos, un nombre del tipo «J2 · Mislata CF» o «Amistoso · Levante B» se separa en jornada y rival. Al reimportar, las sesiones sin nombre de esas mismas fechas se borran para que no queden duplicadas. Los Excel de la temporada están en `datos/femenino-a/` del portátil (no en GitHub).
 - [ ] **Federación (FFCV)**: la actualización de clasificación, actas y rivales sigue siendo manual (la hace Claude con el navegador). Valorar automatizarla.
