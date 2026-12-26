@@ -442,7 +442,7 @@ Los datos de la federación son públicos, pero **se guardan solo en Firebase**,
 - [x] 23/12/2026 · Sincronización automática activada: secreto `FIREBASE_SA` guardado en GitHub y hoja compartida con la cuenta de servicio. Primera ejecución correcta a las 17:51. Clave cambiada a las 18:04 y sincronización comprobada de nuevo.
 - [x] 23/12/2026 · Cantera: informes condicionales con plantilla editable, cuentas por equipo, PDF y envío automático a las familias (apartado 4 ter).
 - [x] 26/12/2026 · Cantera en marcha: reglas publicadas, 9 usuarios creados (con Femenino C), cuenta de Gmail del club con verificación en dos pasos y contraseña de aplicación guardadas como secretos; correo de prueba enviado correctamente.
-- [ ] **Cantera:** cargar las jugadoras de cada equipo con los correos de las familias.
+- [ ] **Cantera:** importar las jugadoras de cada equipo (Excel preparados en `datos/cantera/` del portátil para Infantil A, Infantil B, Cadete B, Benjamín y Alevín A; faltan Femenino C, Juvenil A, Cadete A y Alevín B) y añadir los correos de las familias.
 - [ ] **Cantera · protección de datos:** confirmar con el club el consentimiento de las familias para enviar los informes por correo.
 - [ ] **Wellness**: hay un nombre en el formulario, «T. JUEGO», sin asignar a ninguna jugadora (aviso en la sección Wellness).
 - [ ] **Decidir qué versión se usa en el día a día.** La versión dentro de Claude y la de GitHub ya **no comparten datos**: lo que se registre en una no aparece en la otra. Recomendado: usar solo la de GitHub.

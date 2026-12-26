@@ -4,6 +4,7 @@ Todos los cambios de la plataforma, del más reciente al más antiguo. El detall
 
 ## 26/12/2026
 
+- **Cantera · listas de jugadoras preparadas** para importar en la web (Infantil A, Infantil B, Cadete B, Benjamín y Alevín A), en el formato de «Importar desde Excel». Por tratarse de datos de menores, los Excel **no se suben a este repositorio público**: están en la carpeta `datos/cantera/` del portátil (excluida con `.gitignore`). Pendientes: Femenino C, Juvenil A, Cadete A y Alevín B.
 - **Cantera · nuevo apartado «Comentarios del cuerpo técnico»**, justo debajo de la valoración global: texto libre y opcional para cualquier otro aspecto. Las recomendaciones generales siguen destacadas en negro.
 - **14:26 · Envío de informes activado.** Secretos `GMAIL_USER` y `GMAIL_APP_PASSWORD` guardados en GitHub; la cuenta de Gmail del club se conecta bien y se ha enviado un correo de prueba con un PDF de ejemplo a la propia cuenta. Al lanzar a mano «Enviar informes de la cantera» sin informes pendientes, se manda ese correo de prueba.
 - **Cuenta de Gmail del club creada** para enviar los informes. El remitente de los correos pasa a ser «CD Castellón Femenino» (sin «Preparación Física»), también en la firma del texto del correo.
