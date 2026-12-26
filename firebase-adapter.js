@@ -33,7 +33,7 @@
   /* ---------- interfaz: pantalla de acceso y botones ---------- */
   var css = document.createElement('style');
   css.textContent =
-    '#fbGate{position:fixed;inset:0;z-index:9999;background:#fff;color:#111;display:flex;align-items:center;justify-content:center;font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;padding:24px}' +
+    '#fbGate{color-scheme:light only;position:fixed;inset:0;z-index:9999;background:#fff;color:#111;display:flex;align-items:center;justify-content:center;font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;padding:24px}' +
     '#fbGate .bx{max-width:420px;width:100%;text-align:center}#fbGate img{width:84px;height:auto;margin-bottom:12px}' +
     '#fbGate h1{font-size:22px;margin:0 0 4px;letter-spacing:.02em}#fbGate p{color:#555;margin:6px 0 18px}' +
     '#fbGate button,#fbBar button{font:600 15px system-ui,sans-serif;border:1px solid #111;background:#111;color:#fff;padding:12px 18px;min-height:44px;cursor:pointer;border-radius:4px}' +
@@ -42,9 +42,9 @@
     '#fbBar button{font-size:13px;padding:8px 12px;min-height:36px}#fbBar button.sec{background:#fff;color:#111}' +
     '#fbImp{margin-top:14px;text-align:left}#fbImp progress{width:100%}#fbGate[hidden],#fbBar[hidden]{display:none!important}.fbEqFijo .eqsw{display:none!important}' +
     '#fbForm{display:grid;gap:10px;text-align:left;margin:0 auto 14px;max-width:320px}#fbForm label{font-size:14px;font-weight:600;color:#333}' +
-    '#fbForm input{font:16px system-ui,sans-serif;padding:11px 12px;border:1px solid #999;border-radius:4px;width:100%;box-sizing:border-box}' +
+    '#fbForm input{font:16px system-ui,sans-serif;padding:11px 12px;border:1px solid #111;border-radius:4px;width:100%;box-sizing:border-box;background:#fff!important;color:#111!important;-webkit-text-fill-color:#111!important;caret-color:#111}#fbForm input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px #fff inset!important;-webkit-text-fill-color:#111!important}#fbForm input::placeholder{color:#777;-webkit-text-fill-color:#777}' +
     '.fbZonas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 auto 16px;max-width:420px}#fbGate .fbZonas button{background:#fff;color:#111;padding:14px 6px}#fbGate .fbZonas button[aria-pressed=true]{background:#111;color:#fff}' +
-    '#fbForm select{font:16px system-ui,sans-serif;padding:11px 12px;border:1px solid #999;border-radius:4px;width:100%;background:#fff;color:#111}' +
+    '#fbForm select{font:16px system-ui,sans-serif;padding:11px 12px;border:1px solid #111;border-radius:4px;width:100%;background:#fff!important;color:#111!important;-webkit-text-fill-color:#111}' +
     '#fbForm button{width:100%}#fbGate .sep{color:#777;font-size:13px;margin:6px 0 10px}#fbGate .lnk{background:none;border:0;color:#111;text-decoration:underline;font-weight:500;padding:6px;min-height:0;cursor:pointer}';
   document.head.appendChild(css);
 
