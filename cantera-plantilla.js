@@ -12,6 +12,7 @@
  *   test     resultado de un test físico (número), con unidad y sentido («mayor» o «menor» es mejor);
  *            muestra el resultado anterior de la jugadora y la variación
  *   texto, parrafo, numero, fecha, sino: también disponibles
+ * destacar: true para que el apartado salga en una tarjeta negra destacada en el informe
  * grupo: bloque al que pertenece el apartado (En el campo, En el gimnasio · Cubofit…); sale encima del título
  * cats: categorías en las que aparece el campo (vacío = todas)
  */
@@ -91,7 +92,10 @@ window.CANTERA_PLANTILLA = (function () {
         f('g_graf', 'Perfil de la jugadora', 'grafica'),
         f('g_com', 'Comentario de la valoración global', 'parrafo', { a: 'Opcional: puntos fuertes, aspectos a mejorar y evolución.' })
       ] },
-      { id: 'casa', grupo: 'Valoración final', t: 'Recomendaciones generales', f: [
+      { id: 'ct', grupo: 'Valoración final', t: 'Comentarios del cuerpo técnico', f: [
+        f('ct_com', 'Comentarios del cuerpo técnico', 'parrafo', { a: 'Opcional: cualquier otro aspecto que el cuerpo técnico quiera destacar o tener en cuenta.' })
+      ] },
+      { id: 'casa', grupo: 'Valoración final', destacar: true, t: 'Recomendaciones generales', f: [
         f('g_casa', 'Recomendaciones generales', 'parrafo', { a: 'Cualquier recomendación o comentario para la jugadora y su familia.' })
       ] }
     ]

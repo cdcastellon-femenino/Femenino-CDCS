@@ -99,7 +99,7 @@
     volcar(); volcarT();
     if (!partes.length) return null;
     var alto = (s.grupo ? 54 : 40) + partes.reduce(function (t, p) { var h = /<svg[^>]*height="(\d+)/.exec(p); return t + (h ? +h[1] + 6 : /class="br"/.test(p) ? (p.match(/class="bf"/g) || []).length * 21 : /class="tests"/.test(p) ? Math.ceil((p.match(/class="ts"/g) || []).length / 2) * 58 : /class="tx"/.test(p) ? 22 + Math.ceil(p.length / 70) * 14 : /class="big"/.test(p) ? 40 : 22); }, 0);
-    var destacada = s.f.length === 1 && (s.f[0].t === 'opciones' || s.f[0].t === 'parrafo');
+    var destacada = s.destacar != null ? !!s.destacar : (s.f.length === 1 && s.f[0].t === 'opciones');
     var gym = /cubofit|gimnas/i.test(s.grupo || '');
     return { html: '<div class="tj' + (destacada ? ' dest' : '') + (gym ? ' gym' : '') + '">' + (s.grupo ? '<small class="gr">' + esc(String(s.grupo).toUpperCase()) + '</small>' : '') + '<h2>' + esc(s.t) + '</h2>' + partes.join('') + '</div>', alto: alto };
   }
@@ -131,7 +131,7 @@
       '<div class="cab"><img src="' + esc(d.escudo || 'escudo.png') + '" alt=""><div class="q"><small>CD CASTELLÓN FEMENINO · CANTERA · INFORME CONDICIONAL</small><h1>' + esc(ficha.nombre || '') + '</h1><div class="meta">' + meta.join('') + '</div></div>' +
       '<div class="per"><span>INFORME</span><b>' + esc(String(d.periodo || '').toUpperCase()) + '</b><span style="margin-top:6px">TEMPORADA ' + esc(d.temporada || '') + '</span></div></div>' +
       '<div class="cue">' + cols.map(function (c) { return '<div class="col">' + c.join('') + '</div>'; }).join('') + '</div>' +
-      '<div class="pie"><span>CD Castellón Femenino · Área de Preparación Física</span><span>Escala: ' + (pl.escala || []).map(function (t, k) { return (k + 1) + ' ' + esc(t); }).join(' · ') + '</span></div>' +
+      '<div class="pie"><span>CD Castellón Femenino · Cantera</span><span>Escala: ' + (pl.escala || []).map(function (t, k) { return (k + 1) + ' ' + esc(t); }).join(' · ') + '</span></div>' +
       '</div>';
   }
 

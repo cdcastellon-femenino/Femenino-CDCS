@@ -210,6 +210,7 @@ Apartado independiente del Femenino A y del Femenino B (que no cambian). Los ent
      - Actitud (esfuerzo, concentración, compañerismo).
    - **En el gimnasio · Cubofit:** comportamiento y respeto de las normas, actitud y esfuerzo, técnica en los ejercicios, fuerza, recogida y cuidado del material, movilidad.
    - Valoración global **sin nota**: un gráfico de **anillos de progreso** que se dibuja solo con la media de cada apartado (juego, técnica, capacidades, movimiento, hábitos, actitud y Cubofit) (cada anillo es un apartado; la vuelta completa de tres cuartos equivale a 5; el más alto en dorado) (compromiso, capacidades, movimiento, prevención, hábitos y actitud) y un **comentario** opcional.
+   - **Comentarios del cuerpo técnico** (texto libre, opcional: cualquier otro aspecto a destacar o tener en cuenta), justo debajo de la valoración global.
    - Recomendaciones generales (texto libre, opcional: cualquier comentario del entrenador).
    - Contador «X de 39 preguntas», guardado automático, **vista previa del PDF** e impresión.
    - **Enviar a la familia**: muestra los correos de destino y avisa si falta alguna pregunta. Se puede cancelar mientras está «Enviándose». Si se modifica un informe ya enviado, se puede volver a enviar.
