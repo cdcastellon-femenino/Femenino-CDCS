@@ -7,7 +7,12 @@ on:
     # De 6:00 a 23:59 UTC (7:00 a 0:59 en Madrid en invierno) y una vez de madrugada.
     - cron: '7,22,37,52 6-23 * * *'
     - cron: '17 2 * * *'
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      diag:
+        description: 'Mostrar en el registro los títulos de las columnas de las hojas (para revisar)'
+        required: false
+        default: ''
 
 concurrency:
   group: sync-forms
@@ -32,4 +37,5 @@ jobs:
         working-directory: sync
         env:
           FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          DIAG: ${{ github.event.inputs.diag }}
         run: node sync-forms.mjs
