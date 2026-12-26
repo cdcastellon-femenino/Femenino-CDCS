@@ -175,7 +175,7 @@ function render(){pintarCabecera();const v=S.vista;
 function periodos(){return P().periodos||[]}
 function temporadas(){const s=new Set([temporadaDe(),S.temporada]);Object.values(S.inf).forEach(i=>i.temporada&&s.add(i.temporada));return [...s].sort().reverse()}
 function estadoInf(i){return i?(i.estado==='enviando'?'pendiente':(i.estado||'borrador')):'no'}
-function selPeriodo(){if(S.periodo==null||S.periodo>=periodos().length){const m=new Date().getMonth()+1;S.periodo=m>=9&&m<=11?0:m===12||m<=2?1:m<=5?2:3;if(S.periodo>=periodos().length)S.periodo=0}}
+function selPeriodo(){if(S.periodo==null||S.periodo>=periodos().length){const m=new Date().getMonth()+1;S.periodo=(m>=7||m===1)?0:m<=4?1:2;if(S.periodo>=periodos().length)S.periodo=0}}
 function rInformes(){selPeriodo();const js=jugsEq(S.eq);
  const filas=js.map(j=>{const i=S.inf[idInf(j.id,S.periodo,S.temporada)];const e=estadoInf(i);const sinC=![j.tutor1Correo,j.tutor2Correo].some(correoOk);
   return `<tr><td><b>${esc(nomJ(j))}</b>${j.dorsal?` <span class="mut">#${esc(j.dorsal)}</span>`:''}${sinC?'<br><span class="small err">Sin correo de la familia</span>':''}</td><td><span class="tag st-${e}">${ESTADOS[e]}</span>${i&&e==='enviado'?`<div class="small mut">${fmtTs(i.envio&&i.envio.enviadoEn)}</div>`:''}${e==='error'?`<div class="small err">${esc(i.envio&&i.envio.error)}</div>`:''}</td><td style="text-align:end"><button class="mini ${e==='no'?'pri':''}" data-x="abrirInf" data-v="${esc(j.id)}">${e==='no'?'Empezar informe':e==='enviado'?'Ver / modificar':'Continuar'}</button></td></tr>`}).join('');
