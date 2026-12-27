@@ -4,6 +4,7 @@ Todos los cambios de la plataforma, del más reciente al más antiguo. El detall
 
 ## 27/12/2026
 
+- **Correo de los informes · aviso de no responder.** Al final de todos los correos que reciben las familias se añade siempre, separado y en negrita: «IMPORTANTE: por favor, no respondáis a este correo electrónico bajo ningún concepto.»
 - **Femenino A · rivales de Tercera RFEF.** Cargados desde la FFCV (Tercera Federación Femenina, Grupo VI) hasta la jornada 13: clasificación oficial, calendario de las jornadas 14 a 26 con fecha, hora y campo, máximas goleadoras, plantillas y estadísticas de los 14 equipos (once probable, minutos, goles, tarjetas, sistema) y estadísticas propias del Castellón A. Se guardan en Firebase (`a_riv`), no en el repositorio.
 - **Clasificación con el orden oficial.** Si la clasificación trae la posición oficial (desempates por enfrentamiento directo), la web respeta ese orden.
 

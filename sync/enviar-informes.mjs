@@ -64,10 +64,12 @@ for (const d of pend.docs) {
     const m = { jugadora: ficha.nombre || inf.jugadora || '', nombre: j.nombre || '', equipo: ficha.equipo || '', periodo: inf.periodoNombre || '', temporada: inf.temporada || '' };
     const asunto = relleno(pl.correo && pl.correo.asunto || 'Informe condicional de {jugadora}', m);
     const cuerpo = relleno(pl.correo && pl.correo.cuerpo || 'Os adjuntamos el informe condicional de {jugadora}.', m);
+    // Aviso fijo al final de todos los correos (no se puede quitar desde la plantilla)
+    const AVISO = 'IMPORTANTE: por favor, no respondáis a este correo electrónico bajo ningún concepto.';
     const info = await tr.sendMail({
       from: { name: 'CD Castellón Femenino', address: USER },
-      to: para, subject: asunto, text: cuerpo,
-      html: '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#111">' + cuerpo.split('\n').map(l => l.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))).join('<br>') + '</div>',
+      to: para, subject: asunto, text: cuerpo + '\n\n---\n' + AVISO,
+      html: '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#111">' + cuerpo.split('\n').map(l => l.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))).join('<br>') + '<hr style="border:0;border-top:1px solid #ccc;margin:22px 0 10px"><p style="font-size:13px;color:#444;margin:0"><b>' + AVISO + '</b></p></div>',
       attachments: [{ filename: archivo(`Informe condicional - ${m.jugadora} - ${m.periodo} ${m.temporada.replace('/', '-')}`) + '.pdf', content: pdf, contentType: 'application/pdf' }]
     });
     await marca('enviado', { para, enviadoEn: admin.firestore.FieldValue.serverTimestamp(), id: info.messageId || '' });
