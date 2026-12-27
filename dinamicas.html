@@ -204,8 +204,16 @@ function vCal(){
   return `<h1>Calendario</h1><p class="m">Sesiones confirmadas entre equipos, por orden de fecha.</p><div class="card" style="margin-top:16px">${l.length?l.map(s=>`<a class="ses" href="#${s.id}" style="color:inherit;text-decoration:none;${s.fecha<today()?"opacity:.55":""}"><div class="day">${new Date(s.fecha+"T12:00:00").getDate()}<small>${new Date(s.fecha+"T12:00:00").toLocaleDateString("es-ES",{month:"short"}).replace(".","")}</small></div><div><b>${esc(s.origen)} → ${esc(s.solicita)}</b><small class="m" style="display:block">${fd(s.fecha)} · ${esc(s.ini)}–${esc(s.fin)} · ${esc(s.lugar)} · ${esc(s.tipo)}</small>${s.jugadoras&&s.jugadoras.length?`<small class="m">${esc(s.jugadoras.join(", "))}</small>`:""}</div></a>`).join(""):`<div class="empty">Cuando un equipo confirme una solicitud, la sesión aparecerá aquí.</div>`}</div>`;
 }
 
+function vCorreos(){if(!isEditor)return "";
+  return `<div class="card" style="margin-top:16px"><div class="hd"><div><h3>Correos para los avisos</h3><p class="m">Solo los ves tú. Cuando un equipo recibe una solicitud o le responden a una suya, se avisa por correo a su cuerpo técnico y siempre a coordinación. Varios correos separados por comas.</p></div></div><div class="f"><div class="w"><label for="cr-coord">Coordinación de las dinámicas (reciben todos los avisos)</label><input id="cr-coord" value="${esc((correos.coordinacion||[]).join(", "))}"></div>${TEAMS.map((t,i)=>`<div><label for="cr-${i}">${esc(t)}</label><input id="cr-${i}" value="${esc(((correos.equipos||{})[t]||[]).join(", "))}" placeholder="Sin correo"></div>`).join("")}</div><div class="btns"><button class="btn pri" data-act="guardaCorreos">Guardar correos</button></div></div>`;
+}
+async function guardaCorreos(){const sp=v=>[...new Set(String(v||"").split(/[,;\s]+/).map(x=>x.trim().toLowerCase()).filter(Boolean))];
+  const mal=[];const eq={};TEAMS.forEach((t,i)=>{const l=sp($("#cr-"+i).value);l.forEach(c=>{if(!/^[^@]+@[^@]+\.[^@]{2,}$/.test(c))mal.push(c)});if(l.length)eq[t]=l});
+  const co=sp($("#cr-coord").value);co.forEach(c=>{if(!/^[^@]+@[^@]+\.[^@]{2,}$/.test(c))mal.push(c)});
+  if(mal.length)return toast("Revisa estos correos: "+mal.join(", "));
+  try{await F.setDoc(F.doc(fdb,"din_config","avisos"),{equipos:eq,coordinacion:co,mod:Date.now()});toast("Correos guardados.")}catch(e){toast("No se pudieron guardar los correos.")}}
 function vTeams(){
-  return `<h1>Equipos</h1><p class="m">Plantilla de cada equipo para elegir jugadoras al responder. Solo nombre; sin datos médicos ni personales. Cada cuerpo técnico edita la suya y coordinación edita todas.</p><div class="grid" style="margin-top:16px">${TEAMS.map((t,i)=>{const r=rosters[t]||[];return `<div class="card"><div class="hd"><h3>${esc(t)}</h3><span class="m">${plural(r.length,"jugadora","jugadoras")}</span></div><div class="tags" style="margin-bottom:10px">${r.map((n,j)=>`<span class="tag">${esc(n)}${canTeam(t)?`<button data-act="rm" data-t="${i}" data-j="${j}" aria-label="Quitar a ${esc(n)}">×</button>`:""}</span>`).join("")||`<span class="m">Sin jugadoras todavía.</span>`}</div>${canTeam(t)?`<div style="display:flex;gap:6px"><input id="add-${i}" data-add="${i}" placeholder="Nombre (o varios con comas)" aria-label="Añadir jugadora a ${esc(t)}"><button class="btn" data-act="add" data-t="${i}">Añadir</button></div>`:""}</div>`}).join("")}</div>`;
+  return `${vCorreos()}<h1>Equipos</h1><p class="m">Plantilla de cada equipo para elegir jugadoras al responder. Solo nombre; sin datos médicos ni personales. Cada cuerpo técnico edita la suya y coordinación edita todas.</p><div class="grid" style="margin-top:16px">${TEAMS.map((t,i)=>{const r=rosters[t]||[];return `<div class="card"><div class="hd"><h3>${esc(t)}</h3><span class="m">${plural(r.length,"jugadora","jugadoras")}</span></div><div class="tags" style="margin-bottom:10px">${r.map((n,j)=>`<span class="tag">${esc(n)}${canTeam(t)?`<button data-act="rm" data-t="${i}" data-j="${j}" aria-label="Quitar a ${esc(n)}">×</button>`:""}</span>`).join("")||`<span class="m">Sin jugadoras todavía.</span>`}</div>${canTeam(t)?`<div style="display:flex;gap:6px"><input id="add-${i}" data-add="${i}" placeholder="Nombre (o varios con comas)" aria-label="Añadir jugadora a ${esc(t)}"><button class="btn" data-act="add" data-t="${i}">Añadir</button></div>`:""}</div>`}).join("")}</div>`;
 }
 
 /* ===== Pestaña Partidos: entrenadores por partido ===== */
@@ -299,7 +307,9 @@ async function pSend(){
   if(d.conv&&d.conv>=d.ini)return toast("La convocatoria debe ser antes de la hora del partido.");
   const n=Math.max(0,...pars.map(x=>x.n))+1,now=Date.now();
   const s={...d,n,id:"par-"+String(n).padStart(3,"0"),estado:"pendiente",entrenadores:[],nota:"",creada:now,historial:[{ts:now,por:who(),t:"Solicitud enviada",d:`El cuerpo técnico de ${d.solicita} pide ${plural(d.cant,"entrenador","entrenadores")} para el partido contra ${d.rival}.`},{ts:now+1,t:"Pendiente de respuesta",d:`El equipo técnico de ${d.origen} debe confirmar disponibilidad.`}]};
-  await putPar(s);toast("Solicitud enviada.");location.hash=s.id;
+  await putPar(s);
+  await avisar(s.origen,`Dinámicas · ${s.solicita} os pide ${plural(s.cant,"entrenador","entrenadores")} (${pcode(s)})`,`${s.solicita} pide ${plural(s.cant,"entrenador","entrenadores")} de ${s.origen}${s.rol?" ("+s.rol+")":""} para el partido contra ${s.rival}.\n\nFecha: ${fl(s.fecha)}\nHora del partido: ${s.ini}${s.conv?"\nConvocatoria: "+s.conv:""}\nLugar: ${s.lugar}\nCompetición: ${s.comp} · ${s.cond}${s.obj?"\nIndicaciones: "+s.obj:""}\n\nEntrad en Dinámicas para confirmar quién va o rechazarla.`,s.id);
+  toast("Solicitud enviada. Se avisará por correo a "+s.origen+".");location.hash=s.id;
 }
 async function pAnswer(ok){
   const s0=pars.find(x=>x.id===location.hash.slice(1));const s=s0&&JSON.parse(JSON.stringify(s0));if(!s||!canAns(s))return toast("No tienes permiso para responder por este equipo.");
@@ -310,7 +320,9 @@ async function pAnswer(ok){
     const names=[...new Set([...document.querySelectorAll(".ck input:checked")].map(i=>i.value).concat($("#r-otras").value.split(",").map(x=>x.trim()).filter(Boolean)))];
     if(!names.length)return toast("Elige o escribe al menos un entrenador para confirmar.");
     s.estado="confirmada";s.entrenadores=names;s.nota=nota;s.historial.push({ts:Date.now(),por:who(),t:"Confirmada",d:`${s.origen} confirma ${plural(names.length,"entrenador","entrenadores")}: ${names.join(", ")}.`})}
-  await putPar(s);toast(ok?"Solicitud confirmada.":"Solicitud rechazada.");render();
+  await putPar(s);
+  await avisar(s.solicita,`Dinámicas · ${s.origen} ha ${ok?"confirmado":"rechazado"} vuestra solicitud ${pcode(s)}`,ok?`${s.origen} confirma ${plural(s.entrenadores.length,"entrenador","entrenadores")} para el partido contra ${s.rival} del ${fl(s.fecha)} (${s.ini}, ${s.lugar}):\n${s.entrenadores.map(x=>"· "+x).join("\n")}${s.nota?"\n\nNota: "+s.nota:""}`:`${s.origen} no puede ceder entrenadores para el partido contra ${s.rival} del ${fl(s.fecha)}.\n\nMotivo: ${s.nota}`,s.id);
+  toast(ok?"Solicitud confirmada.":"Solicitud rechazada.");render();
 }
 async function addSt(i){
   const e=$("#padd-"+i),t=TEAMS[i];if(!e||!canTeam(t))return;const nv=e.value.split(",").map(x=>x.trim()).filter(Boolean);if(!nv.length)return;
@@ -351,7 +363,9 @@ async function send(){
   if(d.fin<=d.ini)return toast("La hora de fin debe ser posterior a la de inicio.");
   const n=Math.max(0,...sols.map(x=>x.n))+1,now=Date.now();
   const s={...d,n,id:"sol-"+String(n).padStart(3,"0"),estado:"pendiente",jugadoras:[],nota:"",creada:now,historial:[{ts:now,por:who(),t:"Solicitud enviada",d:`El cuerpo técnico de ${d.solicita} creó la solicitud.`},{ts:now+1,t:"Pendiente de respuesta",d:`El equipo técnico de ${d.origen} debe confirmar disponibilidad.`}]};
-  await putSol(s);toast("Solicitud enviada.");location.hash=s.id;
+  await putSol(s);
+  await avisar(s.origen,`Dinámicas · ${s.solicita} os pide ${plural(s.cant,"jugadora","jugadoras")} (${code(s)})`,`${s.solicita} pide ${plural(s.cant,"jugadora","jugadoras")} de ${s.origen} para una sesión de ${s.tipo.toLowerCase()}.\n\nFecha: ${fl(s.fecha)}\nHorario: ${s.ini}–${s.fin}\nLugar: ${s.lugar}${s.perfil?"\nPerfil: "+s.perfil:""}${s.obj?"\nObjetivo: "+s.obj:""}\n\nEntrad en Dinámicas para confirmar qué jugadoras van o rechazarla.`,s.id);
+  toast("Solicitud enviada. Se avisará por correo a "+s.origen+".");location.hash=s.id;
 }
 async function answer(ok){
   const s0=sols.find(x=>x.id===location.hash.slice(1));const s=s0&&JSON.parse(JSON.stringify(s0));if(!s||!canAns(s))return toast("No tienes permiso para responder por este equipo.");
@@ -362,7 +376,9 @@ async function answer(ok){
     const names=[...new Set([...document.querySelectorAll(".ck input:checked")].map(i=>i.value).concat($("#r-otras").value.split(",").map(x=>x.trim()).filter(Boolean)))];
     if(!names.length)return toast("Elige o escribe al menos una jugadora para confirmar.");
     s.estado="confirmada";s.jugadoras=names;s.nota=nota;s.historial.push({ts:Date.now(),por:who(),t:"Confirmada",d:`${s.origen} confirma ${plural(names.length,"jugadora","jugadoras")}: ${names.join(", ")}.`})}
-  await putSol(s);toast(ok?"Solicitud confirmada.":"Solicitud rechazada.");render();
+  await putSol(s);
+  await avisar(s.solicita,`Dinámicas · ${s.origen} ha ${ok?"confirmado":"rechazado"} vuestra solicitud ${code(s)}`,ok?`${s.origen} confirma ${plural(s.jugadoras.length,"jugadora","jugadoras")} para la sesión del ${fl(s.fecha)} (${s.ini}–${s.fin}, ${s.lugar}):\n${s.jugadoras.map(x=>"· "+x).join("\n")}${s.nota?"\n\nNota: "+s.nota:""}`:`${s.origen} no puede ceder jugadoras para la sesión del ${fl(s.fecha)} (${s.ini}–${s.fin}).\n\nMotivo: ${s.nota}`,s.id);
+  toast(ok?"Solicitud confirmada.":"Solicitud rechazada.");render();
 }
 async function addPl(i){
   const e=$("#add-"+i),t=TEAMS[i];if(!e||!canTeam(t))return;const nv=e.value.split(",").map(x=>x.trim()).filter(Boolean);if(!nv.length)return;
@@ -372,7 +388,7 @@ document.addEventListener("click",e=>{
   const g=e.target.closest("[data-go]");if(g){location.hash=g.dataset.go;return}
   const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
   if(a==="login"){loginOpen=true;render();const t=$("#lg-t");if(t)t.focus();window.scrollTo(0,0)}else if(a==="cancelLogin"){loginOpen=false;render()}else if(a==="doLogin")doLogin();else if(a==="logout")logout();else if(a==="send")send();else if(a==="conf")answer(true);else if(a==="rej")answer(false);
-  else if(a==="read"){try{localStorage.setItem(seenKey(),String(Date.now()))}catch(x){}render()}else if(a==="add")addPl(+b.dataset.t);
+  else if(a==="read"){try{localStorage.setItem(seenKey(),String(Date.now()))}catch(x){}render()}else if(a==="add")addPl(+b.dataset.t);else if(a==="guardaCorreos")guardaCorreos();
   else if(a==="psend")pSend();else if(a==="pconf")pAnswer(true);else if(a==="prej")pAnswer(false);else if(a==="padd")addSt(+b.dataset.t);
   else if(a==="pread"){try{localStorage.setItem(pseenKey(),String(Date.now()))}catch(x){}render()}
   else if(a==="prm"){const i=+b.dataset.t,t=TEAMS[i];staff[t]=(staff[t]||[]).filter((_,j)=>j!==+b.dataset.j);putStaff(i);render()}
@@ -382,6 +398,12 @@ document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="lg-k"
 document.addEventListener("change",e=>{if(e.target.id==="flt"){filter=e.target.value;render()}if(e.target.id==="pflt"){pfilter=e.target.value;render()}});
 window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0)});
 
+// Avisos por correo: se dejan en din_avisos y el envío automático (GitHub Actions) los manda
+// al equipo afectado y a coordinación con los correos de din_config/avisos.
+const URLD="https://cdcastellon-femenino.github.io/Femenino-CDCS/dinamicas.html";
+async function avisar(para,asunto,texto,id){try{const r=F.doc(F.collection(fdb,"din_avisos"));await F.setDoc(r,{para:[para],asunto,texto,enlace:URLD+"#"+id,creado:Date.now(),por:cuentaU||"",estado:"pendiente"})}catch(e){toast("La solicitud se ha guardado, pero no se pudo preparar el aviso por correo.")}}
+let correos={equipos:{},coordinacion:[]};
+const hora=(a,b)=>esc(a)+(b?"–"+esc(b):"");
 function gMsg(t,body){const g=$("#gate");g.style.display="grid";$("#gMsg").textContent=t;$("#gBody").innerHTML=body||""}
 let unsub=[];
 async function init(){
@@ -404,6 +426,7 @@ async function init(){
     unsub.push(db.collection("solicitudes").onSnapshot(s=>{clearTimeout(t);offline=false;ready=true;sols=s.docs.map(d=>d.data()).sort((a,b)=>b.n-a.n);refresh()},()=>{clearTimeout(t);ready=true;offline=true;refresh()}));
     unsub.push(db.collection("equipos").onSnapshot(s=>{const r={};s.docs.forEach(d=>{const x=d.data();r[x.team]=x.jugadoras||[]});rosters=r;refresh()},()=>{}));
     unsub.push(db.collection("partidos").onSnapshot(s=>{pars=s.docs.map(d=>d.data()).sort((a,b)=>b.n-a.n);refresh()},()=>{}));
+    if(isEditor)unsub.push(F.onSnapshot(F.doc(fdb,"din_config","avisos"),d=>{correos=d.exists()?d.data():{equipos:{},coordinacion:[]};refresh()},()=>{}));
     unsub.push(db.collection("staff").onSnapshot(s=>{const r={};s.docs.forEach(d=>{const x=d.data();r[x.team]=x.entrenadores||[]});staff=r;refresh()},()=>{}));
   });
 }

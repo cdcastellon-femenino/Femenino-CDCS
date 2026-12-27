@@ -73,6 +73,11 @@ service cloud.firestore {
     match /din_equipos/{doc} { allow read, write: if cantera(); }
     match /din_partidos/{doc} { allow read, write: if cantera(); }
     match /din_staff/{doc} { allow read, write: if cantera(); }
+    // Avisos por correo de Dinámicas: las cuentas de la cantera solo pueden dejarlos en la cola;
+    // los envía el proceso automático. Los correos de cada equipo (din_config) solo los ve la administradora.
+    match /din_avisos/{id} {
+      allow create: if cantera() && request.resource.data.estado == 'pendiente' && request.resource.data.por == usuario();
+    }
     // Femenino A: colecciones que empiezan por a_ · Femenino B: el resto (salvo las de la cantera y Dinámicas)
     match /{coleccion}/{doc} {
       allow read, write: if (equipoA() && coleccion.matches('a_.*'))
