@@ -4,6 +4,7 @@ Todos los cambios de la plataforma, del más reciente al más antiguo. El detall
 
 ## 27/12/2026
 
+- **Dinámicas · plantillas completas.** Añadidas las plantillas del Cadete A (19 jugadoras) y del Cadete B (23); ya están los 9 equipos. Los nombres se guardan solo en Firebase (`din_equipos`), no en este repositorio.
 - **Dinámicas · sin el Filial.** El Filial y el Femenino A van aparte: se quita «Filial» de la lista de equipos de Dinámicas y se borra su plantilla de Dinámicas.
 - **Dinámicas · avisos por correo.** Cuando un equipo pide jugadoras o entrenadores a otro, se avisa por correo al cuerpo técnico del equipo al que se lo piden; cuando este responde (confirma o rechaza), se avisa al equipo que lo pidió. Coordinación recibe una copia de todos los avisos. El correo lleva un botón «Abrir en Dinámicas» y el aviso de no responder. Los correos de cada equipo los gestiona la administradora en Dinámicas → Equipos → «Correos para los avisos» (colección `din_config`, solo visible para ella). Los envía el mismo proceso automático que los informes (`sync/enviar-informes.mjs`), normalmente en menos de media hora.
 - **Registro público de GitHub Actions**: el envío de informes ya no escribe el nombre de la jugadora en el registro, solo el equipo y el periodo.
