@@ -43,7 +43,7 @@
     '#fbImp{margin-top:14px;text-align:left}#fbImp progress{width:100%}#fbGate[hidden],#fbBar[hidden]{display:none!important}.fbEqFijo .eqsw{display:none!important}' +
     '#fbForm{display:grid;gap:10px;text-align:left;margin:0 auto 14px;max-width:320px}#fbForm label{font-size:14px;font-weight:600;color:#333}' +
     '#fbForm input{font:16px system-ui,sans-serif;padding:11px 12px;border:1px solid #111;border-radius:4px;width:100%;box-sizing:border-box;background:#fff!important;color:#111!important;-webkit-text-fill-color:#111!important;caret-color:#111}#fbForm input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px #fff inset!important;-webkit-text-fill-color:#111!important}#fbForm input::placeholder{color:#777;-webkit-text-fill-color:#777}' +
-    '.fbZonas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 auto 16px;max-width:420px}#fbGate .fbZonas button{background:#fff;color:#111;padding:14px 6px}#fbGate .fbZonas button[aria-pressed=true]{background:#111;color:#fff}' +
+    '.fbZonas{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:0 auto 16px;max-width:420px}#fbGate .fbZonas button{background:#fff;color:#111;padding:14px 6px}#fbGate .fbZonas button[aria-pressed=true]{background:#111;color:#fff}' +
     '#fbForm select{font:16px system-ui,sans-serif;padding:11px 12px;border:1px solid #111;border-radius:4px;width:100%;background:#fff!important;color:#111!important;-webkit-text-fill-color:#111}' +
     '#fbForm button{width:100%}#fbGate .sep{color:#777;font-size:13px;margin:6px 0 10px}#fbGate .lnk{background:none;border:0;color:#111;text-decoration:underline;font-weight:500;padding:6px;min-height:0;cursor:pointer}';
   document.head.appendChild(css);
@@ -78,6 +78,7 @@
     }
     if (esAdminCta()) {
       var cn = document.createElement('button'); cn.textContent = 'Cantera · informes'; cn.onclick = function () { location.href = 'cantera.html'; }; bar.appendChild(cn);
+      var dn = document.createElement('button'); dn.textContent = 'Dinámicas'; dn.onclick = function () { location.href = 'dinamicas.html'; }; bar.appendChild(dn);
       var cb = document.createElement('button'); cb.className = 'sec'; cb.textContent = 'Control de acceso'; cb.onclick = panelControl; bar.appendChild(cb);
     }
     if (!equipoCuenta()) {
@@ -117,7 +118,7 @@
         return;
       }
       ctx = { auth: auth, fdb: fdb, user: user };
-      if (CANTERA[nombreUsu(user.email)]) { location.replace('cantera.html'); return; }
+      if (CANTERA[nombreUsu(user.email)]) { var zz = ''; try { zz = localStorage.getItem('fb_zona'); } catch (x) {} location.replace(zz === 'dinamicas' ? 'dinamicas.html' : 'cantera.html'); return; }
       etapaMsg('Conectando con la base de datos (' + nombreUsu(user.email) + ')…');
       // cuenta de equipo: forzar su equipo y ocultar el selector
       var eqC = equipoCuenta();
@@ -200,11 +201,11 @@
     if (/requires-recent-login/.test(c)) return 'Por seguridad, cierra sesión, vuelve a entrar y cambia la contraseña enseguida.';
     return (e && (e.message || c)) || String(e);
   }
-  // Pantalla de entrada: Femenino A, Femenino B o Cantera (y, en la cantera, el equipo)
+  // Pantalla de entrada: Femenino A, Femenino B, Cantera o Dinámicas (y, en la cantera y en Dinámicas, el equipo)
   function pantallaLogin(auth) {
     msg('Plataforma interna del cuerpo técnico. Elige dónde quieres entrar.');
     var b = gate.querySelector('#fbBtns'); b.innerHTML = '';
-    var z = el('<div class="fbZonas" role="group" aria-label="Zona"><button type="button" data-z="femeninoa">Femenino A</button><button type="button" data-z="femeninob">Femenino B</button><button type="button" data-z="cantera">Cantera</button></div>');
+    var z = el('<div class="fbZonas" role="group" aria-label="Zona"><button type="button" data-z="femeninoa">Femenino A</button><button type="button" data-z="femeninob">Femenino B</button><button type="button" data-z="cantera">Cantera</button><button type="button" data-z="dinamicas">Dinámicas</button></div>');
     var f = el('<form id="fbForm" autocomplete="on" hidden>' +
       '<input id="fbU" name="username" autocomplete="username" style="display:none">' +
       '<div id="fbEqW" style="display:none;gap:10px"><label for="fbEq">Equipo</label><select id="fbEq"><option value="" selected disabled>(Selecciona equipo)</option>' +
@@ -212,16 +213,18 @@
       '<label for="fbP" id="fbPl">Contraseña</label><input id="fbP" name="password" type="password" autocomplete="current-password" required>' +
       '<button type="submit">Entrar</button><p class="err" id="fbE" role="alert" style="margin:0"></p></form>');
     var u = f.querySelector('#fbU'), eqw = f.querySelector('#fbEqW'), eq = f.querySelector('#fbEq'), pl = f.querySelector('#fbPl');
+    var zonaAct = '';
     function elegir(zona, foco) {
       z.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.z === zona)); });
-      f.hidden = false; eqw.style.display = zona === 'cantera' ? 'grid' : 'none';
-      u.value = zona === 'cantera' ? eq.value : zona;
-      pl.textContent = zona === 'cantera' ? (eq.value ? 'Contraseña de ' + CANTERA[eq.value] : 'Contraseña') : 'Contraseña de ' + (zona === 'femeninoa' ? 'Femenino A' : 'Femenino B');
+      var conEq = zona === 'cantera' || zona === 'dinamicas'; zonaAct = zona;
+      f.hidden = false; eqw.style.display = conEq ? 'grid' : 'none';
+      u.value = conEq ? eq.value : zona;
+      pl.textContent = conEq ? (eq.value ? 'Contraseña de ' + CANTERA[eq.value] : 'Contraseña') : 'Contraseña de ' + (zona === 'femeninoa' ? 'Femenino A' : 'Femenino B');
       try { localStorage.setItem('fb_zona', zona); } catch (x) {}
-      if (foco) setTimeout(function () { try { (zona === 'cantera' && !eq.value ? eq : f.fbP).focus(); } catch (x) {} }, 30);
+      if (foco) setTimeout(function () { try { (conEq && !eq.value ? eq : f.fbP).focus(); } catch (x) {} }, 30);
     }
     z.querySelectorAll('button').forEach(function (x) { x.onclick = function () { elegir(x.dataset.z, true); }; });
-    eq.onchange = function () { elegir('cantera'); f.fbP.focus(); };
+    eq.onchange = function () { elegir(zonaAct === 'dinamicas' ? 'dinamicas' : 'cantera'); f.fbP.focus(); };
     f.onsubmit = function (ev) {
       ev.preventDefault(); var e = f.querySelector('#fbE'), k = f.querySelector('button[type=submit]'); e.textContent = '';
       if (!u.value) { e.textContent = 'Selecciona el equipo.'; eq.focus(); return; } k.disabled = true; k.textContent = 'Entrando…';
@@ -232,7 +235,7 @@
     g.onclick = function () { conVentana(function () { return M.auth.signInWithPopup(auth, provider()); }).then(guardaCred).catch(alertMsg); };
     b.appendChild(g);
     var zg = null; try { zg = localStorage.getItem('fb_zona'); } catch (x) {}
-    if (zg === 'femeninoa' || zg === 'femeninob' || zg === 'cantera') elegir(zg, true);
+    if (zg === 'femeninoa' || zg === 'femeninob' || zg === 'cantera' || zg === 'dinamicas') elegir(zg, true);
   }
   function cambiarPass() {
     gate.hidden = false; msg('Cambiar la contraseña de ' + nombreUsu(ctx.user.email)); var imp = gate.querySelector('#fbImp'); imp.innerHTML = '';

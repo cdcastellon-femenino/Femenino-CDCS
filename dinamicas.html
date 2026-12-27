@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Dinámicas · Cantera Femenina · CD Castellón</title>
+<link rel="icon" href="favicon.ico"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f4f4;--card:#fff;--ink:#111;--mute:#666;--line:#e2e2e2;--soft:#efefef;--acc:#111;--acct:#fff;--link:#111;--nav:#0b0b0b;--amb:#fff0cf;--ambt:#7a5200;--grn:#dcf5e3;--grnt:#17653a;--red:#fde2e2;--redt:#9b1c1c;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a0a0a;--card:#161616;--ink:#f2f2f2;--mute:#a0a0a0;--line:#2a2a2a;--soft:#222;--acc:#fff;--acct:#111;--link:#fff;--amb:#3a2d0c;--ambt:#f3c969;--grn:#12311f;--grnt:#7fe0a4;--red:#3b1618;--redt:#f5a3a3;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a0a0a;--card:#161616;--ink:#f2f2f2;--mute:#a0a0a0;--line:#2a2a2a;--soft:#222;--acc:#fff;--acct:#111;--link:#fff;--amb:#3a2d0c;--ambt:#f3c969;--grn:#12311f;--grnt:#7fe0a4;--red:#3b1618;--redt:#f5a3a3;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+.side{background:var(--nav);color:#ddd;padding:18px 14px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh}
+.brand{display:flex;gap:10px;align-items:center;color:#fff;text-decoration:none}
+.logo{width:46px;height:46px;display:grid;place-items:center;flex:none}.logo img{width:100%;height:100%;object-fit:contain;border-radius:50%}
+.brand b{display:block;font-size:14px}.brand small{font-size:11px;color:#999}
+nav{display:flex;flex-direction:column;gap:4px}
+nav a{display:flex;justify-content:space-between;align-items:center;color:#ddd;text-decoration:none;padding:9px 12px;border-radius:9px;font-weight:500}
+nav a:hover{background:#222}nav a.on{background:#fff;color:#000}.bd{background:#fff;color:#000;border-radius:99px;font-size:11px;font-weight:700;padding:1px 7px}nav a.on .bd{background:#000;color:#fff}
+.sf{margin-top:auto;font-size:12px;color:#999}
+main{min-width:0}
+.top{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding:14px 28px;background:var(--card);border-bottom:1px solid var(--line);font-size:12px;color:var(--mute)}
+.top b{color:var(--ink);font-weight:600}
+.chip{border:1px solid var(--line);border-radius:8px;padding:4px 9px;font-size:12px;color:var(--ink)}
+.pg{padding:24px 28px;max-width:1120px}
+h1{font-size:30px;margin:2px 0 4px;letter-spacing:-.02em;font-weight:800}
+h3{font-size:15px;margin:0}
+.m{color:var(--mute);margin:2px 0 0;font-size:13px}
+.hero{background:repeating-linear-gradient(90deg,#000 0 30px,#1b1b1b 30px 60px);color:#fff;border-radius:16px;padding:26px;position:relative;overflow:hidden;margin-bottom:16px}
+.hero h1{font-size:34px}.hero p{margin:0 0 16px;color:#ddd}
+.hero svg{position:absolute;right:0;top:0;height:100%;opacity:.3}
+.hero .k{font-size:12px;color:#ccc;font-weight:600;margin-bottom:6px}
+.det{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.btn{font:inherit;font-weight:600;border-radius:9px;padding:9px 14px;border:1px solid var(--line);background:var(--card);color:var(--link);cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--acct)}
+.btn.lime{background:#fff;border-color:#fff;color:#000}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.stat{display:flex;align-items:center;gap:12px;justify-content:space-between;margin:0}
+.stat b{font-size:26px;font-weight:700}.stat span{display:block;font-weight:600}.stat small{color:var(--mute)}
+.cols{display:grid;grid-template-columns:1.7fr 1fr;gap:16px;align-items:start}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.row{display:grid;grid-template-columns:1.6fr 1fr auto 14px;gap:12px;align-items:center;padding:12px 4px;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+.row:hover{background:var(--soft)}
+.row small{color:var(--mute);display:block}.row .id{color:var(--link);font-weight:600;font-size:11px}
+.pill{font-size:11px;font-weight:600;border-radius:7px;padding:3px 9px;white-space:nowrap}
+.pill.pendiente{background:var(--amb);color:var(--ambt)}.pill.confirmada{background:var(--grn);color:var(--grnt)}.pill.rechazada{background:var(--red);color:var(--redt)}
+.ses{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.day{background:var(--soft);border-radius:9px;width:44px;text-align:center;padding:4px 0;font-weight:700;line-height:1.1}.day small{display:block;font-size:10px;color:var(--mute);font-weight:500}
+.note{background:var(--soft);color:var(--ink);border-radius:12px;padding:12px 14px;font-size:12px;margin-top:12px}.note b{display:block;margin-bottom:2px}
+.warn{background:var(--amb);color:var(--ambt);border-radius:10px;padding:10px 12px;font-size:12px;margin:12px 0}
+.tags{display:flex;flex-wrap:wrap;gap:6px}.tag{background:var(--soft);border-radius:7px;padding:3px 9px;font-size:12px}
+.tag button{border:0;background:none;color:var(--mute);cursor:pointer;padding:0 0 0 4px;font-size:14px}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:14px}.f.three{grid-template-columns:repeat(3,1fr)}.f .w{grid-column:1/-1}
+label{display:block;font-weight:600;font-size:12px;margin-bottom:5px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:9px 11px}
+textarea{min-height:84px;resize:vertical}
+.ck{display:flex;align-items:center;gap:8px;font-weight:500;margin:0;padding:6px 0}.ck input{width:auto}
+.info{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.info div{background:var(--soft);border-radius:10px;padding:10px 12px}.info small{color:var(--mute);display:block;font-size:11px}.info b{font-weight:600}
+.hist{display:flex;gap:12px;padding:11px 0;border-top:1px solid var(--line)}.hist small{color:var(--mute)}.hist time{margin-left:auto;color:var(--mute);font-size:11px;white-space:nowrap}
+.btns{display:flex;gap:8px;margin-top:12px}
+.empty{text-align:center;padding:26px 10px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}.grid .card{margin:0}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#111;border:1px solid #444;color:#fff;border-radius:10px;padding:10px 16px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;max-width:90vw}
+#toast.on{opacity:1}.who{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.who select{width:auto;padding:4px 8px;font-size:12px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ink);margin-right:6px}
+a{color:var(--link)}
+.tabs{display:flex;gap:4px;background:#1c1c1c;border-radius:11px;padding:4px}
+.tabs a{flex:1;display:flex;justify-content:center;align-items:center;gap:6px;padding:8px 6px;border-radius:8px;color:#bbb;text-decoration:none;font-weight:600;font-size:12.5px;line-height:1.2;text-align:center}
+.tabs a:hover{color:#fff}.tabs a.on{background:#fff;color:#000}.tabs a.on .bd{background:#000;color:#fff}
+.tag .m{font-size:11px}
+@media(max-width:860px){.tabs{flex:none}.app{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;align-items:center;overflow-x:auto;padding:10px 12px}.side nav{flex-direction:row}.sf,.brand small{display:none}.pg{padding:16px}.top{padding:12px 16px}.cols,.stats,.f,.f.three,.info{grid-template-columns:1fr}.row{grid-template-columns:1fr auto}.row>:nth-child(2),.row>:nth-child(4){display:none}.hero svg{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+<a class="brand" href="#panel"><span class="logo" id="crest"><img src="escudo.png" alt="Escudo del CD Castellón"></span><span><b>Cantera Femenina</b><small>CD Castellón</small></span></a>
+<div class="tabs" id="tabs" role="tablist" aria-label="Secciones"></div>
+<nav id="nav"></nav>
+<div class="sf">Uso interno del club</div>
+</aside>
+<main id="m"></main>
+</div>
+<div id="toast" role="status"></div>
+<div id="gate" style="position:fixed;inset:0;background:#0b0b0b;color:#fff;display:grid;place-items:center;z-index:50;padding:20px;text-align:center"><div><img src="escudo.png" alt="" style="width:90px;height:90px;object-fit:contain"><h2 style="margin:12px 0 6px">Dinámicas · Cantera Femenina</h2><p id="gMsg" style="color:#ccc;margin:0 0 14px">Cargando…</p><div id="gBody"></div></div></div>
+<script src="firebase-config.js?v=21"></script>
+<script type="module">
+const CFG=window.FIREBASE_CONFIG,FB="https://www.gstatic.com/firebasejs/10.12.2/";
+const [{initializeApp},A,F]=await Promise.all([import(FB+"firebase-app.js"),import(FB+"firebase-auth.js"),import(FB+"firebase-firestore.js")]);
+const app=initializeApp(CFG),fauth=A.getAuth(app),fdb=F.initializeFirestore(app,{experimentalForceLongPolling:true});
+const DOM="@"+CFG.projectId+".firebaseapp.com";
+// Cuenta de cada equipo de la cantera → nombre del equipo en Dinámicas
+const CUENTAS={femeninoc:"Femenino C",juvenila:"Juvenil",cadetea:"Cadete A",cadeteb:"Cadete B",infantila:"Infantil A",infantilb:"Infantil B",alevina:"Alevín A",alevinb:"Alevín B",benjamin:"Benjamín"};
+// Base de datos: colecciones din_solicitudes, din_equipos, din_partidos y din_staff de Firestore
+// Cada documento se guarda como {j: JSON, mod}, igual que los datos del Femenino A y B
+const dec=v=>{if(v&&typeof v.j==="string"){try{return JSON.parse(v.j)}catch(e){}}return v};
+const fsDb={doc:p=>({set:o=>F.setDoc(F.doc(fdb,...("din_"+p).split("/")),{j:JSON.stringify(o),mod:new Date().toISOString()})}),collection:c=>({onSnapshot:(ok,ko)=>F.onSnapshot(F.collection(fdb,"din_"+c),q=>ok({docs:q.docs.map(d=>({id:d.id,data:()=>dec(d.data())}))}),ko)})};
+const TEAMS=["Benjamín","Alevín A","Alevín B","Infantil A","Infantil B","Cadete A","Cadete B","Juvenil","Femenino C","Filial"];
+const DYN=["Entrenamiento combinado","Partido reducido","Trabajo de portería","Circuito técnico","Entrenamiento táctico"];
+const NAV=[["panel","Panel de coordinación"],["avisos","Avisos"],["solicitudes","Solicitudes"],["calendario","Calendario"],["equipos","Equipos"]];
+const ST={pendiente:"Pendiente",confirmada:"Confirmada",rechazada:"Rechazada"};
+const NAVP=[["p-panel","Panel de partidos"],["p-avisos","Avisos"],["p-solicitudes","Solicitudes"],["p-calendario","Calendario"],["p-staff","Cuerpo técnico"]];
+const ROLES=["Primer entrenador/a","Segundo entrenador/a","Delegado/a","Preparador/a físico/a","Entrenador/a de porteras"];
+const COMP=["Liga","Copa","Torneo","Amistoso"];
+let pars=[],staff={},pfilter="todos";
+let sols=[],rosters={},db=null,ready=false,offline=false,filter="todos";
+let perm="lectura",myteam="",isEditor=false,noWrite=false,auth="",loginOpen=false,cuentaU="";
+function setPerm(){perm=noWrite?"lectura":isEditor||auth==="Coordinación"?"coord":auth?"tecnico":"lectura";myteam=auth&&auth!=="Coordinación"?auth:""}
+const admin=()=>perm==="coord",canW=()=>perm!=="lectura";
+function whoBox(){
+  const links=`<a class="btn" href="cantera.html">Informes</a>${isEditor?`<a class="btn" href="index.html">Femenino A / B</a>`:""}`;
+  return `<span class="chip">${isEditor?"Coordinación (administración)":esc(auth||"Solo consulta")}</span>${links}<button class="btn" data-act="logout">Cerrar sesión${cuentaU?" ("+esc(cuentaU)+")":""}</button>`;
+}
+function loginForm(){return ""}
+async function doLogin(){}
+async function logout(){try{await A.signOut(fauth)}catch(e){}location.href="index.html"}
+const canAns=s=>canW()&&(admin()||myteam===s.origen);
+const canTeam=t=>canW()&&(admin()||myteam===t);
+const who=()=>admin()?"Coordinación":myteam?"Cuerpo técnico de "+myteam:"Cuerpo técnico";
+const seenKey=()=>"cf-seen-"+(myteam||"all");
+function seen(){try{return +localStorage.getItem(seenKey())||0}catch(e){return 0}}
+function avisos(){
+  const out=[];if(!myteam&&!admin())return out;
+  sols.forEach(s=>{
+    if(!myteam||s.origen===myteam)out.push({ts:s.creada,s,txt:`${s.solicita} pide ${plural(s.cant,"jugadora","jugadoras")} de ${s.origen} para el ${fd(s.fecha)}.`});
+    if(s.estado!=="pendiente"&&(!myteam||s.solicita===myteam)){const h=s.historial.filter(x=>x.t==="Confirmada"||x.t==="Rechazada").pop();if(h)out.push({ts:h.ts,s,txt:`${s.origen} ha ${s.estado==="confirmada"?"confirmado":"rechazado"} la solicitud ${code(s)} de ${s.solicita}.`})}
+  });
+  return out.sort((a,b)=>b.ts-a.ts);
+}
+const unread=()=>avisos().filter(a=>a.ts>seen()).length;
+function vAv(){
+  const l=avisos(),s0=seen();
+  return `<div class="hd"><div><h1>Avisos</h1><p class="m">${myteam?`Novedades de ${esc(myteam)}.`:admin()?"Novedades de todos los equipos.":"Entra con el usuario de tu equipo para ver sus avisos."}</p></div>${l.some(a=>a.ts>s0)?`<button class="btn" data-act="read">Marcar como leídos</button>`:""}</div><div class="card">${l.length?l.map(a=>`<a class="row" href="#${a.s.id}"><div>${a.ts>s0?'<span class="dot"></span>':""}<b>${esc(a.txt)}</b><small>${code(a.s)}</small></div><div><small>${ts(a.ts)}</small></div>${pill(a.s.estado)}<span>›</span></a>`).join(""):`<div class="empty">No hay avisos todavía.</div>`}</div><div class="note"><b>Cómo funcionan los avisos</b>Se generan cuando otro equipo te pide jugadoras o responde a tu solicitud. Los verás al abrir esta página; no se envían por correo ni al móvil.</div>`;
+}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fd=f=>new Date(f+"T12:00:00").toLocaleDateString("es-ES",{weekday:"short",day:"numeric",month:"short"}).replace(/\./g,"");
+const fl=f=>new Date(f+"T12:00:00").toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+const ts=t=>new Date(t).toLocaleString("es-ES",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}).replace(/\./g,"");
+const code=s=>"SOL-"+String(s.n).padStart(3,"0");
+const pill=e=>`<span class="pill ${e}">${ST[e]}</span>`;
+const plural=(n,a,b)=>n+" "+(n===1?a:b);
+const today=()=>new Date().toISOString().slice(0,10);
+let tt;function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("on"),3200)}
+const opts=(arr,ph)=>`<option value="">${ph}</option>`+arr.map(x=>`<option>${esc(x)}</option>`).join("");
+
+async function putSol(s){
+  sols=sols.filter(x=>x.id!==s.id).concat(s).sort((a,b)=>b.n-a.n);
+  if(db){try{await db.doc("solicitudes/"+s.id).set(s)}catch(e){toast("No se pudo guardar. Comprueba tu conexión e inténtalo de nuevo.")}}
+}
+async function putRoster(i){
+  if(db){try{await db.doc("equipos/t"+i).set({team:TEAMS[i],jugadoras:rosters[TEAMS[i]]||[]})}catch(e){toast("No se pudo guardar la plantilla. Inténtalo de nuevo.")}}
+}
+
+function row(s){return `<a class="row" href="#${s.id}"><div><span class="id">${code(s)}</span><b>${esc(s.origen)} → ${esc(s.solicita)}</b><small>${plural(s.cant,"jugadora","jugadoras")} · ${esc(s.tipo)}</small></div><div><b>${fd(s.fecha)}</b><small>${esc(s.ini)}–${esc(s.fin)}</small></div>${pill(s.estado)}<span>›</span></a>`}
+const emptyBox=`<div class="empty">Aún no hay solicitudes. <a href="#nueva">Crea la primera</a> para pedir jugadoras a otro equipo.</div>`;
+
+function vPanel(){
+  const p=sols.filter(s=>s.estado==="pendiente").length,c=sols.filter(s=>s.estado==="confirmada").length;
+  const prox=sols.filter(s=>s.estado==="confirmada"&&s.fecha>=today()).sort((a,b)=>(a.fecha+a.ini).localeCompare(b.fecha+b.ini)).slice(0,4);
+  const un=unread();return `${un?`<div class="warn" style="margin:0 0 14px">Tienes ${plural(un,"aviso sin leer","avisos sin leer")}. <a href="#avisos">Ver avisos</a></div>`:""}<div class="hero"><svg viewBox="0 0 420 160" fill="none" stroke="#fff" stroke-width="1.5"><rect x="150" y="-1" width="280" height="162"/><circle cx="290" cy="80" r="40"/><path d="M290 0v160"/><rect x="380" y="45" width="50" height="70"/><path d="M200 140Q300 110 380 25" stroke="#fff" stroke-dasharray="3 5"/></svg>
+<div class="k">Cantera femenina · ${TEAMS.length} equipos</div><h1>Panel de coordinación</h1><p>Solicita jugadoras para entrenar con otros equipos y haz seguimiento desde un único lugar.</p>${canW()?`<button class="btn lime" data-go="nueva">+ Nueva solicitud</button>`:""}</div>
+<div class="stats"><div class="card stat"><div><span>Pendientes</span><small>Por responder</small></div><b>${String(p).padStart(2,"0")}</b></div><div class="card stat"><div><span>Confirmadas</span><small>Próximos entrenamientos</small></div><b>${String(c).padStart(2,"0")}</b></div><div class="card stat"><div><span>Equipos</span><small>De benjamín a filial</small></div><b>${TEAMS.length}</b></div></div>
+<div class="cols"><div class="card"><div class="hd"><div><h3>Solicitudes recientes</h3><p class="m">Consulta el estado y el equipo responsable de responder.</p></div></div>${sols.length?sols.slice(0,5).map(row).join("")+`<div class="hd" style="margin:10px 0 0"><span class="m">${plural(sols.length,"solicitud","solicitudes")} en total</span><a href="#solicitudes">Ver todas las solicitudes</a></div>`:emptyBox}</div>
+<div><div class="card"><h3>Próximas sesiones</h3><p class="m">Solo solicitudes confirmadas.</p>${prox.length?prox.map(s=>`<a class="ses" href="#${s.id}" style="color:inherit;text-decoration:none"><div class="day">${new Date(s.fecha+"T12:00:00").getDate()}<small>${new Date(s.fecha+"T12:00:00").toLocaleDateString("es-ES",{month:"short"}).replace(".","")}</small></div><div><b>${esc(s.origen)} → ${esc(s.solicita)}</b><small class="m" style="display:block">${esc(s.ini)} · ${esc(s.tipo)}</small></div></a>`).join(""):`<div class="empty">Sin sesiones confirmadas.</div>`}<div class="note"><b>Todo queda registrado</b>El equipo de origen confirma la disponibilidad y cada respuesta queda en el historial de la solicitud.</div></div></div></div>
+<div class="card"><h3>Equipos participantes</h3><div class="tags" style="margin-top:10px">${TEAMS.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div></div>`;
+}
+
+function vList(){
+  const l=filter==="todos"?sols:sols.filter(s=>s.estado===filter);
+  return `<div class="hd"><div><h1>Solicitudes</h1><p class="m">Historial completo de peticiones entre equipos.</p></div>${canW()?`<button class="btn pri" data-go="nueva">+ Nueva solicitud</button>`:""}</div>
+<div class="card"><div class="hd"><h3>${plural(l.length,"solicitud","solicitudes")}</h3><select id="flt" style="width:auto"><option value="todos">Todos los estados</option>${Object.keys(ST).map(k=>`<option value="${k}"${filter===k?" selected":""}>${ST[k]}</option>`).join("")}</select></div>${l.length?l.map(row).join(""):emptyBox}</div>`;
+}
+
+function vNew(){if(!canW())return `<h1>Nueva solicitud</h1><div class="warn">Tu acceso es de solo lectura. Pide a coordinación permiso de edición para crear solicitudes.</div>`;
+  const n=[1,2,3,4,5,6,7,8].map(x=>`<option value="${x}">${x}</option>`).join("");
+  return `<a href="#solicitudes">‹ Volver a solicitudes</a><h1>Nueva solicitud</h1><p class="m">Pide jugadoras de otro equipo para una sesión concreta. El equipo de origen recibirá la solicitud para responder.</p>
+<div class="cols" style="margin-top:16px"><div><div class="card"><h3>1. Equipos y jugadoras</h3><p class="m" style="margin-bottom:12px">Indica quién solicita las jugadoras y qué equipo debe responder.</p><div class="f"><div><label for="f-sol">Equipo que solicita *</label><select id="f-sol"${!admin()&&myteam?" disabled":""}>${opts(TEAMS,"Seleccionar equipo").replace(`<option>${esc(myteam)}</option>`,`<option selected>${esc(myteam)}</option>`)}</select></div><div><label for="f-ori">Equipo de origen *</label><select id="f-ori">${opts(TEAMS,"Seleccionar equipo")}</select></div><div><label for="f-n">Número de jugadoras *</label><select id="f-n"><option value="">Seleccionar cantidad</option>${n}</select></div><div><label for="f-per">Perfil o posición (opcional)</label><input id="f-per" placeholder="Ej. Una portera y una centrocampista"></div></div></div>
+<div class="card"><h3>2. Datos del entrenamiento</h3><p class="m" style="margin-bottom:12px">Añade el horario, el lugar y el motivo para que el otro equipo pueda valorar la solicitud.</p><div class="f three"><div><label for="f-fec">Fecha *</label><input id="f-fec" type="date"></div><div><label for="f-ini">Hora de inicio *</label><input id="f-ini" type="time"></div><div><label for="f-fin">Hora de fin *</label><input id="f-fin" type="time"></div></div><div class="f" style="margin-top:14px"><div><label for="f-lug">Lugar *</label><input id="f-lug" placeholder="Ej. Campo 2"></div><div><label for="f-tip">Tipo de dinámica *</label><select id="f-tip">${opts(DYN,"Seleccionar dinámica")}</select></div><div class="w"><label for="f-obj">Objetivo o indicaciones (opcional)</label><textarea id="f-obj" placeholder="Ej. Queremos practicar la salida de balón en un partido reducido."></textarea></div></div></div>
+<div class="card hd" style="margin:0"><span class="m">* Campos obligatorios</span><span><button class="btn" data-go="solicitudes">Cancelar</button> <button class="btn pri" data-act="send">Enviar solicitud</button></span></div></div>
+<div><div class="card"><h3>Qué pasa después</h3><p class="m">Sigue todo desde la misma solicitud.</p><p><b>1.</b> Envías la solicitud: queda registrada como pendiente.</p><p><b>2.</b> El equipo de origen responde: confirma qué jugadoras asistirán o rechaza con un motivo.</p><p><b>3.</b> Se incorpora al calendario: las sesiones confirmadas aparecen en el calendario del club.</p></div><div class="note"><b>Privacidad de las jugadoras</b>No añadas datos personales ni médicos en las notas. La asignación de jugadoras corresponde al equipo de origen.</div></div></div>`;
+}
+
+function vDet(s){
+  if(!s)return `<h1>Solicitud no encontrada</h1><p class="m">Puede que aún se esté cargando o que no exista. <a href="#solicitudes">Volver a solicitudes</a></p>`;
+  const ro=rosters[s.origen]||[];
+  const resp=s.estado==="pendiente"&&!canAns(s)?`<h3>Gestionar respuesta</h3><div class="warn">${canW()?`Solo el cuerpo técnico de ${esc(s.origen)} o coordinación puede responder. Entra con el usuario de ${esc(s.origen)} para responder.`:"Tu acceso es de solo lectura."}</div>`:s.estado==="pendiente"?`<h3>Gestionar respuesta</h3><p class="m">Visto como cuerpo técnico de ${esc(s.origen)}.</p><div class="warn"><b>Por responder</b><br>Confirma si puedes ceder ${plural(s.cant,"jugadora","jugadoras")} para esta sesión.</div><label>Jugadoras que asistirán</label>${ro.length?ro.map(n=>`<label class="ck"><input type="checkbox" value="${esc(n)}"> ${esc(n)}</label>`).join(""):`<p class="m">Aún no hay plantilla de ${esc(s.origen)}. <a href="#equipos">Añádela en Equipos</a> o escribe los nombres abajo.</p>`}<div style="margin-top:8px"><input id="r-otras" placeholder="Otras jugadoras (separadas por comas)" aria-label="Otras jugadoras"></div><div style="margin-top:12px"><label for="r-nota">Nota de respuesta</label><textarea id="r-nota" placeholder="Añadir indicaciones o el motivo del rechazo"></textarea><small class="m">Obligatoria si se rechaza la solicitud.</small></div><div class="btns"><button class="btn" data-act="rej">Rechazar</button><button class="btn pri" data-act="conf">✓ Confirmar</button></div>`
+  :`<h3>Respuesta de ${esc(s.origen)}</h3><p style="margin:10px 0">${pill(s.estado)}</p>${s.jugadoras&&s.jugadoras.length?`<label>Jugadoras que asisten</label><div class="tags">${s.jugadoras.map(n=>`<span class="tag">${esc(n)}</span>`).join("")}</div>`:""}${s.nota?`<p style="margin-top:12px"><label>Nota</label>${esc(s.nota)}</p>`:""}`;
+  return `<a href="#solicitudes">‹ Volver a solicitudes</a><h1>Detalle de solicitud</h1><p class="m">Consulta qué se ha pedido, quién debe responder y cuándo se actualizó.</p>
+<div class="hero" style="margin-top:14px"><div class="det"><div><div class="k">${code(s)} · ${esc(s.tipo)}</div><h1 style="margin:0">${esc(s.solicita)} ← ${esc(s.origen)}</h1><p style="margin:6px 0 0">${plural(s.cant,"jugadora solicitada","jugadoras solicitadas")} · ${fl(s.fecha)}</p></div>${pill(s.estado)}</div></div>
+<div class="cols"><div><div class="card"><h3>Datos del entrenamiento</h3><p class="m" style="margin-bottom:12px">Información facilitada por el cuerpo técnico de ${esc(s.solicita)}.</p><div class="info"><div><small>Fecha</small><b>${fd(s.fecha)}</b></div><div><small>Horario</small><b>${esc(s.ini)}–${esc(s.fin)}</b></div><div><small>Lugar</small><b>${esc(s.lugar)}</b></div></div><div class="info"><div><small>Equipo de origen</small><b>${esc(s.origen)}</b></div><div><small>Equipo que solicita</small><b>${esc(s.solicita)}</b></div><div><small>Perfil</small><b>${esc(s.perfil||"Sin especificar")}</b></div></div>${s.obj?`<small class="m">Objetivo de la dinámica</small><p style="margin:2px 0 0">${esc(s.obj)}</p>`:""}</div>
+<div class="card"><h3>Historial de la solicitud</h3><p class="m">Registro de acciones para los equipos implicados y coordinación.</p>${s.historial.slice().sort((a,b)=>b.ts-a.ts).map(h=>`<div class="hist"><div><b>${esc(h.t)}</b><br><small>${esc(h.d)}${h.por?" · "+esc(h.por):""}</small></div><time>${ts(h.ts)}</time></div>`).join("")}</div></div>
+<div><div class="card">${resp}</div><div class="note"><b>Registro compartido</b>La respuesta se guarda en el historial y queda visible para ambos equipos y coordinación.</div></div></div>`;
+}
+
+function vCal(){
+  const l=sols.filter(s=>s.estado==="confirmada").sort((a,b)=>(a.fecha+a.ini).localeCompare(b.fecha+b.ini));
+  return `<h1>Calendario</h1><p class="m">Sesiones confirmadas entre equipos, por orden de fecha.</p><div class="card" style="margin-top:16px">${l.length?l.map(s=>`<a class="ses" href="#${s.id}" style="color:inherit;text-decoration:none;${s.fecha<today()?"opacity:.55":""}"><div class="day">${new Date(s.fecha+"T12:00:00").getDate()}<small>${new Date(s.fecha+"T12:00:00").toLocaleDateString("es-ES",{month:"short"}).replace(".","")}</small></div><div><b>${esc(s.origen)} → ${esc(s.solicita)}</b><small class="m" style="display:block">${fd(s.fecha)} · ${esc(s.ini)}–${esc(s.fin)} · ${esc(s.lugar)} · ${esc(s.tipo)}</small>${s.jugadoras&&s.jugadoras.length?`<small class="m">${esc(s.jugadoras.join(", "))}</small>`:""}</div></a>`).join(""):`<div class="empty">Cuando un equipo confirme una solicitud, la sesión aparecerá aquí.</div>`}</div>`;
+}
+
+function vTeams(){
+  return `<h1>Equipos</h1><p class="m">Plantilla de cada equipo para elegir jugadoras al responder. Solo nombre; sin datos médicos ni personales. Cada cuerpo técnico edita la suya y coordinación edita todas.</p><div class="grid" style="margin-top:16px">${TEAMS.map((t,i)=>{const r=rosters[t]||[];return `<div class="card"><div class="hd"><h3>${esc(t)}</h3><span class="m">${plural(r.length,"jugadora","jugadoras")}</span></div><div class="tags" style="margin-bottom:10px">${r.map((n,j)=>`<span class="tag">${esc(n)}${canTeam(t)?`<button data-act="rm" data-t="${i}" data-j="${j}" aria-label="Quitar a ${esc(n)}">×</button>`:""}</span>`).join("")||`<span class="m">Sin jugadoras todavía.</span>`}</div>${canTeam(t)?`<div style="display:flex;gap:6px"><input id="add-${i}" data-add="${i}" placeholder="Nombre (o varios con comas)" aria-label="Añadir jugadora a ${esc(t)}"><button class="btn" data-act="add" data-t="${i}">Añadir</button></div>`:""}</div>`}).join("")}</div>`;
+}
+
+/* ===== Pestaña Partidos: entrenadores por partido ===== */
+const pcode=s=>"PAR-"+String(s.n).padStart(3,"0");
+const dd=f=>new Date(f+"T12:00:00").getDate(),mm=f=>new Date(f+"T12:00:00").toLocaleDateString("es-ES",{month:"short"}).replace(".","");
+const PSVG=`<svg viewBox="0 0 420 160" fill="none" stroke="#fff" stroke-width="1.5"><rect x="150" y="-1" width="280" height="162"/><circle cx="290" cy="80" r="40"/><path d="M290 0v160"/><rect x="380" y="45" width="50" height="70"/><rect x="150" y="45" width="50" height="70"/></svg>`;
+async function putPar(s){
+  pars=pars.filter(x=>x.id!==s.id).concat(s).sort((a,b)=>b.n-a.n);
+  if(db){try{await db.doc("partidos/"+s.id).set(s)}catch(e){toast("No se pudo guardar. Comprueba tu conexión e inténtalo de nuevo.")}}
+}
+async function putStaff(i){
+  if(db){try{await db.doc("staff/s"+i).set({team:TEAMS[i],entrenadores:staff[TEAMS[i]]||[]})}catch(e){toast("No se pudo guardar el cuerpo técnico. Inténtalo de nuevo.")}}
+}
+function pavisos(){
+  const out=[];if(!myteam&&!admin())return out;
+  pars.forEach(s=>{
+    if(!myteam||s.origen===myteam)out.push({ts:s.creada,s,txt:`${s.solicita} pide ${plural(s.cant,"entrenador","entrenadores")} de ${s.origen} para el partido contra ${s.rival} del ${fd(s.fecha)}.`});
+    if(s.estado!=="pendiente"&&(!myteam||s.solicita===myteam)){const h=s.historial.filter(x=>x.t==="Confirmada"||x.t==="Rechazada").pop();if(h)out.push({ts:h.ts,s,txt:`${s.origen} ha ${s.estado==="confirmada"?"confirmado":"rechazado"} la solicitud ${pcode(s)} de ${s.solicita}.`})}
+  });
+  return out.sort((a,b)=>b.ts-a.ts);
+}
+const pseenKey=()=>"cf-pseen-"+(myteam||"all");
+function pseen(){try{return +localStorage.getItem(pseenKey())||0}catch(e){return 0}}
+const punread=()=>pavisos().filter(a=>a.ts>pseen()).length;
+function matches(){
+  const m={};
+  pars.filter(s=>s.estado!=="rechazada").forEach(s=>{
+    const k=[s.solicita,s.fecha,s.ini,(s.rival||"").toLowerCase()].join("|");
+    const x=m[k]||(m[k]={k,id:s.id,solicita:s.solicita,rival:s.rival,fecha:s.fecha,ini:s.ini,lugar:s.lugar,comp:s.comp,cond:s.cond,ent:[],pend:0});
+    if(s.estado==="confirmada")(s.entrenadores||[]).forEach(n=>x.ent.push({n,o:s.origen}));else x.pend++;
+  });
+  return Object.values(m).sort((a,b)=>(a.fecha+a.ini).localeCompare(b.fecha+b.ini));
+}
+const mItem=x=>`<a class="ses" href="#${x.id}" style="color:inherit;text-decoration:none;align-items:flex-start;${x.fecha<today()?"opacity:.55":""}"><div class="day">${dd(x.fecha)}<small>${mm(x.fecha)}</small></div><div style="min-width:0"><b>${esc(x.solicita)} vs ${esc(x.rival)}</b><small class="m" style="display:block">${fd(x.fecha)} · ${esc(x.ini)} · ${esc(x.lugar)} · ${esc(x.comp)} · ${esc(x.cond)}</small><div class="tags" style="margin-top:6px">${x.ent.length?x.ent.map(e=>`<span class="tag">${esc(e.n)} <span class="m">· ${esc(e.o)}</span></span>`).join(""):`<span class="m">Sin entrenadores confirmados todavía.</span>`}</div>${x.pend?`<small class="m" style="display:block;margin-top:4px">${plural(x.pend,"solicitud pendiente","solicitudes pendientes")}</small>`:""}</div></a>`;
+function pRow(s){return `<a class="row" href="#${s.id}"><div><span class="id">${pcode(s)}</span><b>${esc(s.solicita)} vs ${esc(s.rival)}</b><small>${plural(s.cant,"entrenador","entrenadores")} de ${esc(s.origen)} · ${esc(s.comp)} · ${esc(s.cond)}</small></div><div><b>${fd(s.fecha)}</b><small>${esc(s.ini)}</small></div>${pill(s.estado)}<span>›</span></a>`}
+const pEmpty=`<div class="empty">Aún no hay solicitudes de entrenadores. <a href="#p-nueva">Crea la primera</a> para organizar un partido.</div>`;
+
+function vPPanel(){
+  const p=pars.filter(s=>s.estado==="pendiente").length,c=pars.filter(s=>s.estado==="confirmada").length;
+  const fut=matches().filter(x=>x.fecha>=today()),un=punread();
+  return `${un?`<div class="warn" style="margin:0 0 14px">Tienes ${plural(un,"aviso sin leer","avisos sin leer")}. <a href="#p-avisos">Ver avisos</a></div>`:""}<div class="hero">${PSVG}<div class="k">Cantera femenina · Partidos</div><h1>Entrenadores en partidos</h1><p>Pide entrenadores de otros equipos de la cantera para cada partido y comprueba con quién vas a contar.</p>${canW()?`<button class="btn lime" data-go="p-nueva">+ Nueva solicitud</button>`:""}</div>
+<div class="stats"><div class="card stat"><div><span>Pendientes</span><small>Por responder</small></div><b>${String(p).padStart(2,"0")}</b></div><div class="card stat"><div><span>Confirmadas</span><small>Entrenadores asignados</small></div><b>${String(c).padStart(2,"0")}</b></div><div class="card stat"><div><span>Próximos partidos</span><small>Con alguna solicitud</small></div><b>${String(fut.length).padStart(2,"0")}</b></div></div>
+<div class="cols"><div class="card"><div class="hd"><div><h3>Solicitudes recientes</h3><p class="m">Entrenadores pedidos para cada partido y quién debe responder.</p></div></div>${pars.length?pars.slice(0,5).map(pRow).join("")+`<div class="hd" style="margin:10px 0 0"><span class="m">${plural(pars.length,"solicitud","solicitudes")} en total</span><a href="#p-solicitudes">Ver todas las solicitudes</a></div>`:pEmpty}</div>
+<div><div class="card"><h3>Próximos partidos</h3><p class="m">Entrenadores confirmados para cada partido.</p>${fut.length?fut.slice(0,4).map(mItem).join(""):`<div class="empty">Sin próximos partidos con solicitudes.</div>`}<div class="note"><b>Un partido, varios equipos</b>Si pides entrenadores a varios equipos para el mismo partido, aquí se juntan todos los confirmados.</div></div></div></div>`;
+}
+function vPList(){
+  const l=pfilter==="todos"?pars:pars.filter(s=>s.estado===pfilter);
+  return `<div class="hd"><div><h1>Solicitudes de entrenadores</h1><p class="m">Historial completo de entrenadores pedidos para partidos.</p></div>${canW()?`<button class="btn pri" data-go="p-nueva">+ Nueva solicitud</button>`:""}</div>
+<div class="card"><div class="hd"><h3>${plural(l.length,"solicitud","solicitudes")}</h3><select id="pflt" style="width:auto"><option value="todos">Todos los estados</option>${Object.keys(ST).map(k=>`<option value="${k}"${pfilter===k?" selected":""}>${ST[k]}</option>`).join("")}</select></div>${l.length?l.map(pRow).join(""):pEmpty}</div>`;
+}
+function vPNew(){if(!canW())return `<h1>Nueva solicitud de entrenadores</h1><div class="warn">Tu acceso es de solo lectura. Entra con el usuario de tu equipo para pedir entrenadores.</div>`;
+  const n=[1,2,3,4].map(x=>`<option value="${x}">${x}</option>`).join("");
+  return `<a href="#p-solicitudes">‹ Volver a solicitudes</a><h1>Nueva solicitud de entrenadores</h1><p class="m">Pide entrenadores de otro equipo de la cantera para un partido. El equipo de origen recibirá la solicitud para responder.</p>
+<div class="cols" style="margin-top:16px"><div><div class="card"><h3>1. Datos del partido</h3><p class="m" style="margin-bottom:12px">Qué equipo juega, contra quién, cuándo y dónde.</p><div class="f"><div><label for="f-sol">Equipo que juega *</label><select id="f-sol"${!admin()&&myteam?" disabled":""}>${opts(TEAMS,"Seleccionar equipo").replace(`<option>${esc(myteam)}</option>`,`<option selected>${esc(myteam)}</option>`)}</select></div><div><label for="p-riv">Rival *</label><input id="p-riv" placeholder="Ej. Villarreal CF"></div><div><label for="p-comp">Competición *</label><select id="p-comp">${opts(COMP,"Seleccionar competición")}</select></div><div><label for="p-cond">Local o visitante *</label><select id="p-cond"><option value="">Seleccionar</option><option>Local</option><option>Visitante</option></select></div></div><div class="f three" style="margin-top:14px"><div><label for="f-fec">Fecha *</label><input id="f-fec" type="date"></div><div><label for="f-ini">Hora del partido *</label><input id="f-ini" type="time"></div><div><label for="p-conv">Hora de convocatoria</label><input id="p-conv" type="time"></div></div><div class="f" style="margin-top:14px"><div class="w"><label for="f-lug">Campo *</label><input id="f-lug" placeholder="Ej. Ciudad Deportiva, campo 2"></div></div></div>
+<div class="card"><h3>2. Entrenadores que necesitas</h3><p class="m" style="margin-bottom:12px">A qué equipo se los pides y para qué función.</p><div class="f"><div><label for="f-ori">Equipo de origen *</label><select id="f-ori">${opts(TEAMS,"Seleccionar equipo")}</select></div><div><label for="f-n">Número de entrenadores *</label><select id="f-n"><option value="">Seleccionar cantidad</option>${n}</select></div><div class="w"><label for="p-rol">Función (opcional)</label><select id="p-rol">${opts(ROLES,"Sin especificar")}</select></div><div class="w"><label for="f-obj">Indicaciones (opcional)</label><textarea id="f-obj" placeholder="Ej. Nos falta segundo entrenador porque el nuestro está de viaje."></textarea></div></div></div>
+<div class="card hd" style="margin:0"><span class="m">* Campos obligatorios</span><span><button class="btn" data-go="p-solicitudes">Cancelar</button> <button class="btn pri" data-act="psend">Enviar solicitud</button></span></div></div>
+<div><div class="card"><h3>Qué pasa después</h3><p class="m">Sigue todo desde la misma solicitud.</p><p><b>1.</b> Envías la solicitud: queda registrada como pendiente.</p><p><b>2.</b> El equipo de origen responde: confirma qué entrenadores irán o rechaza con un motivo.</p><p><b>3.</b> Se incorpora al calendario de partidos con los entrenadores confirmados.</p></div><div class="note"><b>Varios equipos</b>Si necesitas entrenadores de dos equipos distintos, crea una solicitud para cada uno con los mismos datos del partido: se agruparán solas.</div></div></div>`;
+}
+function vPDet(s){
+  if(!s)return `<h1>Solicitud no encontrada</h1><p class="m">Puede que aún se esté cargando o que no exista. <a href="#p-solicitudes">Volver a solicitudes</a></p>`;
+  const ro=staff[s.origen]||[];
+  const mt=matches().find(x=>x.solicita===s.solicita&&x.fecha===s.fecha&&x.ini===s.ini&&(x.rival||"").toLowerCase()===(s.rival||"").toLowerCase());
+  const otros=mt?mt.ent.filter(e=>!(s.entrenadores||[]).includes(e.n)||e.o!==s.origen):[];
+  const resp=s.estado==="pendiente"&&!canAns(s)?`<h3>Gestionar respuesta</h3><div class="warn">${canW()?`Solo el cuerpo técnico de ${esc(s.origen)} o coordinación puede responder.`:"Tu acceso es de solo lectura."}</div>`:s.estado==="pendiente"?`<h3>Gestionar respuesta</h3><p class="m">Visto como cuerpo técnico de ${esc(s.origen)}.</p><div class="warn"><b>Por responder</b><br>Confirma si puedes ceder ${plural(s.cant,"entrenador","entrenadores")} para este partido.</div><label>Entrenadores que irán</label>${ro.length?ro.map(n=>`<label class="ck"><input type="checkbox" value="${esc(n)}"> ${esc(n)}</label>`).join(""):`<p class="m">Aún no hay cuerpo técnico de ${esc(s.origen)}. <a href="#p-staff">Añádelo en Cuerpo técnico</a> o escribe los nombres abajo.</p>`}<div style="margin-top:8px"><input id="r-otras" placeholder="Otros entrenadores (separados por comas)" aria-label="Otros entrenadores"></div><div style="margin-top:12px"><label for="r-nota">Nota de respuesta</label><textarea id="r-nota" placeholder="Añadir indicaciones o el motivo del rechazo"></textarea><small class="m">Obligatoria si se rechaza la solicitud.</small></div><div class="btns"><button class="btn" data-act="prej">Rechazar</button><button class="btn pri" data-act="pconf">✓ Confirmar</button></div>`
+  :`<h3>Respuesta de ${esc(s.origen)}</h3><p style="margin:10px 0">${pill(s.estado)}</p>${s.entrenadores&&s.entrenadores.length?`<label>Entrenadores que van</label><div class="tags">${s.entrenadores.map(n=>`<span class="tag">${esc(n)}</span>`).join("")}</div>`:""}${s.nota?`<p style="margin-top:12px"><label>Nota</label>${esc(s.nota)}</p>`:""}`;
+  return `<a href="#p-solicitudes">‹ Volver a solicitudes</a><h1>Detalle de solicitud</h1><p class="m">Qué partido es, cuántos entrenadores se piden y quién debe responder.</p>
+<div class="hero" style="margin-top:14px"><div class="det"><div><div class="k">${pcode(s)} · ${esc(s.comp)} · ${esc(s.cond)}</div><h1 style="margin:0">${esc(s.solicita)} vs ${esc(s.rival)}</h1><p style="margin:6px 0 0">${plural(s.cant,"entrenador solicitado","entrenadores solicitados")} a ${esc(s.origen)} · ${fl(s.fecha)}</p></div>${pill(s.estado)}</div></div>
+<div class="cols"><div><div class="card"><h3>Datos del partido</h3><p class="m" style="margin-bottom:12px">Información facilitada por el cuerpo técnico de ${esc(s.solicita)}.</p><div class="info"><div><small>Fecha</small><b>${fd(s.fecha)}</b></div><div><small>Hora del partido</small><b>${esc(s.ini)}</b></div><div><small>Convocatoria</small><b>${esc(s.conv||"Sin indicar")}</b></div></div><div class="info"><div><small>Campo</small><b>${esc(s.lugar)}</b></div><div><small>Equipo de origen</small><b>${esc(s.origen)}</b></div><div><small>Función</small><b>${esc(s.rol||"Sin especificar")}</b></div></div>${s.obj?`<small class="m">Indicaciones</small><p style="margin:2px 0 0">${esc(s.obj)}</p>`:""}</div>
+${otros.length?`<div class="card"><h3>Otros entrenadores para este partido</h3><p class="m" style="margin-bottom:10px">Confirmados en otras solicitudes del mismo partido.</p><div class="tags">${otros.map(e=>`<span class="tag">${esc(e.n)} <span class="m">· ${esc(e.o)}</span></span>`).join("")}</div></div>`:""}
+<div class="card"><h3>Historial de la solicitud</h3><p class="m">Registro de acciones para los equipos implicados y coordinación.</p>${s.historial.slice().sort((a,b)=>b.ts-a.ts).map(h=>`<div class="hist"><div><b>${esc(h.t)}</b><br><small>${esc(h.d)}${h.por?" · "+esc(h.por):""}</small></div><time>${ts(h.ts)}</time></div>`).join("")}</div></div>
+<div><div class="card">${resp}</div><div class="note"><b>Registro compartido</b>La respuesta se guarda en el historial y queda visible para ambos equipos y coordinación.</div></div></div>`;
+}
+function vPCal(){
+  const l=matches();
+  return `<h1>Calendario de partidos</h1><p class="m">Cada partido con los entrenadores de la cantera con los que cuenta, por orden de fecha.</p><div class="card" style="margin-top:16px">${l.length?l.map(mItem).join(""):`<div class="empty">Cuando se pidan entrenadores para un partido, aparecerá aquí.</div>`}</div>`;
+}
+function vPAv(){
+  const l=pavisos(),s0=pseen();
+  return `<div class="hd"><div><h1>Avisos de partidos</h1><p class="m">${myteam?`Novedades de ${esc(myteam)}.`:admin()?"Novedades de todos los equipos.":"Entra con el usuario de tu equipo para ver sus avisos."}</p></div>${l.some(a=>a.ts>s0)?`<button class="btn" data-act="pread">Marcar como leídos</button>`:""}</div><div class="card">${l.length?l.map(a=>`<a class="row" href="#${a.s.id}"><div>${a.ts>s0?'<span class="dot"></span>':""}<b>${esc(a.txt)}</b><small>${pcode(a.s)}</small></div><div><small>${ts(a.ts)}</small></div>${pill(a.s.estado)}<span>›</span></a>`).join(""):`<div class="empty">No hay avisos todavía.</div>`}</div><div class="note"><b>Cómo funcionan los avisos</b>Se generan cuando otro equipo te pide entrenadores para un partido o responde a tu solicitud. Los verás al abrir esta página.</div>`;
+}
+function vPStaff(){
+  return `<h1>Cuerpo técnico</h1><p class="m">Entrenadores de cada equipo para elegir entrenadores al responder. Solo nombre. Cada equipo edita el suyo y coordinación edita todos.</p><div class="grid" style="margin-top:16px">${TEAMS.map((t,i)=>{const r=staff[t]||[];return `<div class="card"><div class="hd"><h3>${esc(t)}</h3><span class="m">${plural(r.length,"entrenador","entrenadores")}</span></div><div class="tags" style="margin-bottom:10px">${r.map((n,j)=>`<span class="tag">${esc(n)}${canTeam(t)?`<button data-act="prm" data-t="${i}" data-j="${j}" aria-label="Quitar a ${esc(n)}">×</button>`:""}</span>`).join("")||`<span class="m">Sin entrenadores todavía.</span>`}</div>${canTeam(t)?`<div style="display:flex;gap:6px"><input id="padd-${i}" data-padd="${i}" placeholder="Nombre (o varios con comas)" aria-label="Añadir entrenador a ${esc(t)}"><button class="btn" data-act="padd" data-t="${i}">Añadir</button></div>`:""}</div>`}).join("")}</div>`;
+}
+async function pSend(){
+  const g=i=>$("#"+i).value.trim();
+  const d={solicita:g("f-sol"),rival:g("p-riv"),comp:g("p-comp"),cond:g("p-cond"),fecha:g("f-fec"),ini:g("f-ini"),conv:g("p-conv"),lugar:g("f-lug"),origen:g("f-ori"),cant:+g("f-n"),rol:g("p-rol"),obj:g("f-obj")};
+  if(!canW())return toast("Entra con el usuario de tu equipo para enviar solicitudes.");
+  if(!admin()&&d.solicita!==myteam)return toast("Solo puedes solicitar en nombre de tu equipo.");
+  if(!d.solicita||!d.rival||!d.comp||!d.cond||!d.fecha||!d.ini||!d.lugar||!d.origen||!d.cant)return toast("Completa los campos obligatorios (*).");
+  if(d.solicita===d.origen)return toast("El equipo que juega y el de origen deben ser distintos.");
+  if(d.conv&&d.conv>=d.ini)return toast("La convocatoria debe ser antes de la hora del partido.");
+  const n=Math.max(0,...pars.map(x=>x.n))+1,now=Date.now();
+  const s={...d,n,id:"par-"+String(n).padStart(3,"0"),estado:"pendiente",entrenadores:[],nota:"",creada:now,historial:[{ts:now,por:who(),t:"Solicitud enviada",d:`El cuerpo técnico de ${d.solicita} pide ${plural(d.cant,"entrenador","entrenadores")} para el partido contra ${d.rival}.`},{ts:now+1,t:"Pendiente de respuesta",d:`El equipo técnico de ${d.origen} debe confirmar disponibilidad.`}]};
+  await putPar(s);toast("Solicitud enviada.");location.hash=s.id;
+}
+async function pAnswer(ok){
+  const s0=pars.find(x=>x.id===location.hash.slice(1));const s=s0&&JSON.parse(JSON.stringify(s0));if(!s||!canAns(s))return toast("No tienes permiso para responder por este equipo.");
+  const nota=$("#r-nota").value.trim();
+  if(!ok){if(!nota)return toast("Indica el motivo del rechazo en la nota.");
+    s.estado="rechazada";s.nota=nota;s.historial.push({ts:Date.now(),por:who(),t:"Rechazada",d:`${s.origen} rechaza la solicitud. Motivo: ${nota}`})}
+  else{
+    const names=[...new Set([...document.querySelectorAll(".ck input:checked")].map(i=>i.value).concat($("#r-otras").value.split(",").map(x=>x.trim()).filter(Boolean)))];
+    if(!names.length)return toast("Elige o escribe al menos un entrenador para confirmar.");
+    s.estado="confirmada";s.entrenadores=names;s.nota=nota;s.historial.push({ts:Date.now(),por:who(),t:"Confirmada",d:`${s.origen} confirma ${plural(names.length,"entrenador","entrenadores")}: ${names.join(", ")}.`})}
+  await putPar(s);toast(ok?"Solicitud confirmada.":"Solicitud rechazada.");render();
+}
+async function addSt(i){
+  const e=$("#padd-"+i),t=TEAMS[i];if(!e||!canTeam(t))return;const nv=e.value.split(",").map(x=>x.trim()).filter(Boolean);if(!nv.length)return;
+  staff[t]=[...new Set([...(staff[t]||[]),...nv])];e.value="";await putStaff(i);render();
+}
+
+function render(){
+  const h=location.hash.slice(1)||"panel";
+  const P=/^(p-|par-)/.test(h);
+  const un=unread(),pun=punread(),bd=n=>n?`<span class="bd">${n}</span>`:"";
+  $("#tabs").innerHTML=`<a href="#panel" role="tab" aria-selected="${!P}"${P?"":' class="on"'}>Dinámica de jugadoras${bd(un)}</a><a href="#p-panel" role="tab" aria-selected="${P}"${P?' class="on"':""}>Entrenadores${bd(pun)}</a>`;
+  const load=`<div class="empty">Cargando…</div>`;
+  let v,act,names,body;
+  if(P){
+    v=NAVP.some(n=>n[0]===h)||h==="p-nueva"?h:/^par-\d+$/.test(h)?"p-det":"p-panel";
+    act=v==="p-det"||v==="p-nueva"?"p-solicitudes":v;
+    names={"p-panel":"Panel de partidos","p-avisos":"Avisos","p-solicitudes":"Solicitudes","p-nueva":"Nueva solicitud","p-calendario":"Calendario","p-staff":"Cuerpo técnico","p-det":"Detalle de solicitud"};
+    body=!ready?load:v==="p-panel"?vPPanel():v==="p-solicitudes"?vPList():v==="p-nueva"?vPNew():v==="p-avisos"?vPAv():v==="p-calendario"?vPCal():v==="p-staff"?vPStaff():vPDet(pars.find(x=>x.id===h));
+  }else{
+    v=NAV.some(n=>n[0]===h)||h==="nueva"?h:/^sol-\d+$/.test(h)?"det":"panel";
+    act=v==="det"||v==="nueva"?"solicitudes":v;
+    names={avisos:"Avisos",panel:"Panel de coordinación",solicitudes:"Solicitudes",nueva:"Nueva solicitud",calendario:"Calendario",equipos:"Equipos",det:"Detalle de solicitud"};
+    body=!ready?load:v==="panel"?vPanel():v==="solicitudes"?vList():v==="nueva"?vNew():v==="avisos"?vAv():v==="calendario"?vCal():v==="equipos"?vTeams():vDet(sols.find(x=>x.id===h));
+  }
+  $("#nav").innerHTML=(P?NAVP:NAV).map(n=>`<a href="#${n[0]}"${n[0]===act?' class="on"':""}>${n[1]}${n[0]==="avisos"?bd(un):n[0]==="p-avisos"?bd(pun):""}</a>`).join("");
+  const y=new Date(),a=y.getMonth()>=6?y.getFullYear():y.getFullYear()-1;
+  $("#m").innerHTML=`<div class="top"><span>${P?"Entrenadores":"Dinámica de jugadoras"} › <b>${names[v]}</b></span><span class="who">${whoBox()}<span class="chip">Temporada ${a}/${String(a+1).slice(2)}</span></span></div><div class="pg">${loginOpen&&!auth?loginForm():""}${ready&&noWrite&&!isEditor?`<div class="warn" style="margin:0 0 14px">Tu cuenta tiene acceso de solo lectura, así que puedes consultar pero no guardar cambios. Pide a coordinación que te dé permiso de edición.</div>`:ready&&perm==="lectura"&&!loginOpen?`<div class="warn" style="margin:0 0 14px">Solo puedes consultar. Entra con el usuario de tu equipo para crear o responder solicitudes.</div>`:""}${offline?`<div class="warn" style="margin:0 0 14px">No se pudo conectar con la base de datos. Revisa la conexión y recarga la página.</div>`:""}${body}</div>`;
+}
+function refresh(){const e=document.activeElement;if(e&&$("#m").contains(e)&&e.matches("input,textarea,select"))return;render()}
+
+async function send(){
+  const g=i=>$("#"+i).value.trim();
+  const d={solicita:g("f-sol"),origen:g("f-ori"),cant:+g("f-n"),perfil:g("f-per"),fecha:g("f-fec"),ini:g("f-ini"),fin:g("f-fin"),lugar:g("f-lug"),tipo:g("f-tip"),obj:g("f-obj")};
+  if(!canW())return toast("Entra con el usuario de tu equipo para enviar solicitudes.");
+  if(!admin()&&d.solicita!==myteam)return toast("Solo puedes solicitar en nombre de tu equipo.");
+  if(!d.solicita||!d.origen||!d.cant||!d.fecha||!d.ini||!d.fin||!d.lugar||!d.tipo)return toast("Completa los campos obligatorios (*).");
+  if(d.solicita===d.origen)return toast("El equipo que solicita y el de origen deben ser distintos.");
+  if(d.fin<=d.ini)return toast("La hora de fin debe ser posterior a la de inicio.");
+  const n=Math.max(0,...sols.map(x=>x.n))+1,now=Date.now();
+  const s={...d,n,id:"sol-"+String(n).padStart(3,"0"),estado:"pendiente",jugadoras:[],nota:"",creada:now,historial:[{ts:now,por:who(),t:"Solicitud enviada",d:`El cuerpo técnico de ${d.solicita} creó la solicitud.`},{ts:now+1,t:"Pendiente de respuesta",d:`El equipo técnico de ${d.origen} debe confirmar disponibilidad.`}]};
+  await putSol(s);toast("Solicitud enviada.");location.hash=s.id;
+}
+async function answer(ok){
+  const s0=sols.find(x=>x.id===location.hash.slice(1));const s=s0&&JSON.parse(JSON.stringify(s0));if(!s||!canAns(s))return toast("No tienes permiso para responder por este equipo.");
+  const nota=$("#r-nota").value.trim();
+  if(!ok){if(!nota)return toast("Indica el motivo del rechazo en la nota.");
+    s.estado="rechazada";s.nota=nota;s.historial.push({ts:Date.now(),por:who(),t:"Rechazada",d:`${s.origen} rechaza la solicitud. Motivo: ${nota}`})}
+  else{
+    const names=[...new Set([...document.querySelectorAll(".ck input:checked")].map(i=>i.value).concat($("#r-otras").value.split(",").map(x=>x.trim()).filter(Boolean)))];
+    if(!names.length)return toast("Elige o escribe al menos una jugadora para confirmar.");
+    s.estado="confirmada";s.jugadoras=names;s.nota=nota;s.historial.push({ts:Date.now(),por:who(),t:"Confirmada",d:`${s.origen} confirma ${plural(names.length,"jugadora","jugadoras")}: ${names.join(", ")}.`})}
+  await putSol(s);toast(ok?"Solicitud confirmada.":"Solicitud rechazada.");render();
+}
+async function addPl(i){
+  const e=$("#add-"+i),t=TEAMS[i];if(!e||!canTeam(t))return;const nv=e.value.split(",").map(x=>x.trim()).filter(Boolean);if(!nv.length)return;
+  rosters[t]=[...new Set([...(rosters[t]||[]),...nv])];e.value="";await putRoster(i);render();
+}
+document.addEventListener("click",e=>{
+  const g=e.target.closest("[data-go]");if(g){location.hash=g.dataset.go;return}
+  const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
+  if(a==="login"){loginOpen=true;render();const t=$("#lg-t");if(t)t.focus();window.scrollTo(0,0)}else if(a==="cancelLogin"){loginOpen=false;render()}else if(a==="doLogin")doLogin();else if(a==="logout")logout();else if(a==="send")send();else if(a==="conf")answer(true);else if(a==="rej")answer(false);
+  else if(a==="read"){try{localStorage.setItem(seenKey(),String(Date.now()))}catch(x){}render()}else if(a==="add")addPl(+b.dataset.t);
+  else if(a==="psend")pSend();else if(a==="pconf")pAnswer(true);else if(a==="prej")pAnswer(false);else if(a==="padd")addSt(+b.dataset.t);
+  else if(a==="pread"){try{localStorage.setItem(pseenKey(),String(Date.now()))}catch(x){}render()}
+  else if(a==="prm"){const i=+b.dataset.t,t=TEAMS[i];staff[t]=(staff[t]||[]).filter((_,j)=>j!==+b.dataset.j);putStaff(i);render()}
+  else if(a==="rm"){const i=+b.dataset.t,t=TEAMS[i];rosters[t]=(rosters[t]||[]).filter((_,j)=>j!==+b.dataset.j);putRoster(i);render()}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="lg-k"){e.preventDefault();doLogin();return}if(e.key==="Enter"&&e.target.dataset&&e.target.dataset.add!==undefined){e.preventDefault();addPl(+e.target.dataset.add)}if(e.key==="Enter"&&e.target.dataset&&e.target.dataset.padd!==undefined){e.preventDefault();addSt(+e.target.dataset.padd)}});
+document.addEventListener("change",e=>{if(e.target.id==="flt"){filter=e.target.value;render()}if(e.target.id==="pflt"){pfilter=e.target.value;render()}});
+window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0)});
+
+function gMsg(t,body){const g=$("#gate");g.style.display="grid";$("#gMsg").textContent=t;$("#gBody").innerHTML=body||""}
+let unsub=[];
+async function init(){
+  A.onAuthStateChanged(fauth,async user=>{
+    unsub.forEach(f=>f());unsub=[];
+    if(!user){try{localStorage.setItem("fb_zona","dinamicas")}catch(e){}location.replace("index.html");return}
+    const e=String(user.email||"").toLowerCase(),c=e.endsWith(DOM)?e.slice(0,-DOM.length):"";
+    const pass=user.providerData.some(p=>p.providerId==="password")&&!user.providerData.some(p=>p.providerId==="google.com");
+    cuentaU=c||e;isEditor=false;auth="";
+    if(pass){
+      if(!CUENTAS[c]){gMsg("Esta cuenta no pertenece a ningún equipo de la cantera.",'<button class="btn" data-act="logout">Cerrar sesión</button>');return}
+      auth=CUENTAS[c];
+      try{const a=await F.getDoc(F.doc(fdb,"control","acceso"));const d=a.exists()?a.data():{};
+        if(d.todo||d.cerradoCantera||d["cerrado_"+c]){gMsg("El acceso a la plataforma está cerrado temporalmente por la administradora.",'<button class="btn" data-act="logout">Cerrar sesión</button>');return}}catch(x){}
+    }else isEditor=true;
+    setPerm();db=fsDb;
+    try{await F.getDocs(F.query(F.collection(fdb,"din_solicitudes"),F.limit(1)))}catch(x){gMsg(x.code==="permission-denied"?"Esta cuenta todavía no tiene permiso para entrar en Dinámicas.":"No se pudo conectar con la base de datos ("+(x.code||x.message)+").",'<button class="btn" data-act="logout">Cerrar sesión</button>');return}
+    $("#gate").style.display="none";render();
+    const t=setTimeout(()=>{ready=true;offline=true;render()},10000);
+    unsub.push(db.collection("solicitudes").onSnapshot(s=>{clearTimeout(t);offline=false;ready=true;sols=s.docs.map(d=>d.data()).sort((a,b)=>b.n-a.n);refresh()},()=>{clearTimeout(t);ready=true;offline=true;refresh()}));
+    unsub.push(db.collection("equipos").onSnapshot(s=>{const r={};s.docs.forEach(d=>{const x=d.data();r[x.team]=x.jugadoras||[]});rosters=r;refresh()},()=>{}));
+    unsub.push(db.collection("partidos").onSnapshot(s=>{pars=s.docs.map(d=>d.data()).sort((a,b)=>b.n-a.n);refresh()},()=>{}));
+    unsub.push(db.collection("staff").onSnapshot(s=>{const r={};s.docs.forEach(d=>{const x=d.data();r[x.team]=x.entrenadores||[]});staff=r;refresh()},()=>{}));
+  });
+}
+init();
+</script>
+</body>
+</html>

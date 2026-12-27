@@ -400,6 +400,15 @@ Aparece al iniciar sesión porque la app pide permiso de lectura de hojas de cá
 
 ---
 
+## 4 quater. Dinámicas (`dinamicas.html`)
+
+Web interna para coordinar qué jugadoras de la cantera entrenan con otros equipos («Dinámica de jugadoras») y con qué entrenadores cuenta cada partido («Entrenadores»). Antes era una página aparte en Claude; desde el 27/12/2026 forma parte de esta web.
+
+- **Entrada**: en la pantalla de inicio, botón «Dinámicas» → equipo → contraseña. Son las mismas cuentas de la cantera (`femeninoc`, `juvenila`, `cadetea`, `cadeteb`, `infantila`, `infantilb`, `alevina`, `alevinb`, `benjamin`). La administradora entra con Google (botón «Dinámicas» de la barra superior) y actúa como Coordinación.
+- **Permisos** (los aplica la web): cada equipo crea solicitudes en su nombre, responde las que le piden a él y edita su plantilla y su cuerpo técnico; Coordinación puede hacerlo todo. «Filial» no tiene cuenta propia: lo gestiona Coordinación.
+- **Datos**: colecciones `din_solicitudes`, `din_equipos`, `din_partidos` y `din_staff`, en formato `{j: JSON, mod}`.
+- **Control de acceso**: los interruptores «Toda la cantera» y los de cada equipo también cierran Dinámicas.
+
 ## 8 bis. Cómo se actualizan los datos de la federación
 
 La FFCV no permite consultar sus datos desde otra web, así que la actualización la hace Claude desde el navegador del Mac:

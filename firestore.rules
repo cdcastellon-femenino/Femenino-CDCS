@@ -67,10 +67,16 @@ service cloud.firestore {
       allow create: if nuevoSuyo();
       allow update: if suyo() && nuevoSuyo();
     }
-    // Femenino A: colecciones que empiezan por a_ · Femenino B: el resto (salvo las de la cantera)
+    // Dinámicas (solicitudes de jugadoras y de entrenadores entre equipos de la cantera):
+    // todas las cuentas de la cantera leen y escriben; la web limita qué puede hacer cada equipo
+    match /din_solicitudes/{doc} { allow read, write: if cantera(); }
+    match /din_equipos/{doc} { allow read, write: if cantera(); }
+    match /din_partidos/{doc} { allow read, write: if cantera(); }
+    match /din_staff/{doc} { allow read, write: if cantera(); }
+    // Femenino A: colecciones que empiezan por a_ · Femenino B: el resto (salvo las de la cantera y Dinámicas)
     match /{coleccion}/{doc} {
       allow read, write: if (equipoA() && coleccion.matches('a_.*'))
-                         || (equipoB() && !coleccion.matches('a_.*') && !coleccion.matches('cantera_.*')
+                         || (equipoB() && !coleccion.matches('a_.*') && !coleccion.matches('cantera_.*') && !coleccion.matches('din_.*')
                              && !(coleccion in ['blobs', 'control', 'accesos']));
     }
   }

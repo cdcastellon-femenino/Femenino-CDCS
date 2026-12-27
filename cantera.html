@@ -167,7 +167,7 @@ function pintarCabecera(){
  $('#tabs').innerHTML=v.map(([k,t])=>`<button data-x="vista" data-v="${k}" aria-current="${S.vista===k||(S.vista==='editar'&&k==='informes')}">${t}</button>`).join('');
  const eq=$('#eqs');eq.hidden=!(S.rol==='admin'&&['informes','jugadoras','editar'].includes(S.vista));
  eq.innerHTML=EQUIPOS.map(([k,t])=>`<button data-x="eq" data-v="${k}" aria-current="${S.eq===k}">${t}</button>`).join('');
- $('#hdBtns').innerHTML=(S.rol==='admin'?'<a href="index.html"><button class="mini">Femenino A / B</button></a>':'')+`<button class="mini" data-x="salir">Cerrar sesión (${esc(cuentaDe(S.user)||S.user.email)})</button>`}
+ $('#hdBtns').innerHTML='<a href="dinamicas.html"><button class="mini">Dinámicas</button></a>'+(S.rol==='admin'?'<a href="index.html"><button class="mini">Femenino A / B</button></a>':'')+`<button class="mini" data-x="salir">Cerrar sesión (${esc(cuentaDe(S.user)||S.user.email)})</button>`}
 function render(){pintarCabecera();const v=S.vista;
  if(v==='informes')rInformes();else if(v==='jugadoras')rJugadoras();else if(v==='resumen')rResumen();else if(v==='plantilla')rPlantilla();else if(v==='editar')rEditor()}
 
